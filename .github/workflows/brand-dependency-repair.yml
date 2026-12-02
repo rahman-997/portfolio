@@ -1,14 +1,14 @@
 name: Cross-spawn dependency repair evidence
 on:
-  push:
-    branches:
-      - feat/personal-brand-2027-20261202
+  pull_request:
+    branches: [main]
     paths:
       - .github/workflows/brand-dependency-repair.yml
 permissions:
   contents: read
 jobs:
   resolve:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feat/personal-brand-2027-20261202'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
