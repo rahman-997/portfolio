@@ -59,6 +59,11 @@ export default function PortfolioExperience({locale}:{locale:Locale}) {
               {studio.cv} <span aria-hidden="true">↓</span>
             </a>
           </div>
+          <nav className={styles.profileLinks} aria-label={locale==="ar"?"حساباتي الرسمية":locale==="tr"?"Profil bağlantılarım":"My profiles"} data-brand-profiles>
+            <a href={PROFILE_LINKS.github} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+            <a href={PROFILE_LINKS.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
+            <a href={PROFILE_LINKS.instagram} target="_blank" rel="noopener noreferrer">Instagram <span aria-hidden="true">↗</span></a>
+          </nav>
           <ul className={styles.heroProof} aria-label={studio.proofLabel}>
             {studio.proof.map((item)=><li key={item} data-hero-proof>{item}</li>)}
           </ul>
