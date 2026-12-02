@@ -103,6 +103,13 @@ for (const route of ["index.html", "ar/index.html", "tr/index.html"]) {
   const link = [...html.matchAll(/<a\b[^>]*>/gi)].map(match => match[0])
     .find(tag => tag.includes('data-personal-instagram') &&
       tag.includes('href="https://www.instagram.com/eng.rahman97/"'));
+  const profileNav = html.match(/<nav\b[^>]*data-brand-profiles[^>]*>[\s\S]*?<\/nav>/i)?.[0];
+  for (const url of ["https://github.com/rahman-997", "https://www.linkedin.com/in/abdulrahman-hajjar-5430281a1/", "https://www.instagram.com/eng.rahman97/"]) {
+    const anchor = profileNav && [...profileNav.matchAll(/<a\b[^>]*>/gi)].map(match => match[0]).find(tag => tag.includes('href="' + url + '"'));
+    if (!anchor || !anchor.includes('target="_blank"') || !anchor.includes('rel="noopener noreferrer"')) {
+      throw new Error("Hero profile navigation missing or unsafe: " + route + " " + url);
+    }
+  }
   if (!link || !link.includes('target="_blank"') ||
       !link.includes('rel="noopener noreferrer"') || !link.includes('aria-label="')) {
     throw new Error("Personal Instagram link missing or unsafe: " + route);
