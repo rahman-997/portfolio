@@ -867,3 +867,11 @@
 .projectActions .projectPrimary{width:100%;justify-content:space-between;gap:.4rem;background:var(--surface2);border:1px solid var(--line);padding:.6rem .75rem;border-radius:10px;min-height:44px;line-height:1.5}
 .projectActions .projectPrimary:hover{border-color:var(--accent)}
 .studyLanguage{margin-inline-start:auto;font-size:.62rem;color:var(--muted);letter-spacing:.03em}
+
+/* Compact, static social navigation: no third-party scripts or embeds. */
+.profileLinks{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .9rem;margin-top:.4rem;max-width:100%}
+.profileLinks a{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;padding-inline:.15rem;color:var(--ink);font-size:.78rem;font-weight:750;text-decoration:underline;text-underline-offset:.24em;text-decoration-color:var(--gold)}
+.profileLinks a:hover{color:var(--gold)}
+.profileLinks a:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+.profileLinks a span{color:var(--gold);font-size:.85em}
+@media(max-width:340px){.profileLinks{gap:.2rem .55rem}.profileLinks a{font-size:.73rem}}
