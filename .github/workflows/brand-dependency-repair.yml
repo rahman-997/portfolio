@@ -1,0 +1,41 @@
+name: Cross-spawn dependency repair evidence
+on:
+  push:
+    branches:
+      - feat/personal-brand-2027-20261202
+    paths:
+      - .github/workflows/brand-dependency-repair.yml
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version-file: .node-version
+      - run: npm install --global npm@11.19.1
+      - name: Resolve official patched lock entry
+        shell: bash
+        run: |
+          cp package-lock.json /tmp/portfolio-before.json
+          npm update cross-spawn --package-lock-only --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          import assert from 'node:assert/strict';
+          const before = JSON.parse(readFileSync('/tmp/portfolio-before.json', 'utf8'));
+          const after = JSON.parse(readFileSync('package-lock.json', 'utf8'));
+          const patched = after.packages['node_modules/cross-spawn'];
+          assert.match(patched.version, /^7\.(?:[1-9]|[1-9]\d+)\.\d+$/);
+          assert.match(patched.integrity, /^sha512-/);
+          assert.equal(new URL(patched.resolved).hostname, 'registry.npmjs.org');
+          const keys = new Set([...Object.keys(before.packages), ...Object.keys(after.packages)]);
+          const changes = [...keys].filter(k => JSON.stringify(before.packages[k]) !== JSON.stringify(after.packages[k])).map(k => ({ path: k, entry: after.packages[k] ?? null }));
+          console.log('LOCK_REPAIR_EVIDENCE=' + JSON.stringify(changes));
+          NODE
+      - name: Audit patched dependency graph
+        run: npm audit --audit-level=moderate --registry=https://registry.npmjs.org
