@@ -97,6 +97,17 @@ if (!homeHtml.includes(`<link rel="canonical" href="${canonicalHost}/"`)) {
   throw new Error("Homepage canonical URL must use the primary Render portfolio hostname");
 }
 
+// Personal brand links must be rendered as real, safe links in all three locales.
+for (const route of ["index.html", "ar/index.html", "tr/index.html"]) {
+  const html = readFileSync(join(outDir, route), "utf8");
+  const link = [...html.matchAll(/<a\b[^>]*>/gi)].map(match => match[0])
+    .find(tag => tag.includes('data-personal-instagram') &&
+      tag.includes('href="https://www.instagram.com/eng.rahman97/"'));
+  if (!link || !link.includes('target="_blank"') ||
+      !link.includes('rel="noopener noreferrer"') || !link.includes('aria-label="')) {
+    throw new Error("Personal Instagram link missing or unsafe: " + route);
+  }
+}
 // Premium product theatre must remain fully static-exportable and source-backed.
 for (const marker of [
   "data-featured-showcase",
