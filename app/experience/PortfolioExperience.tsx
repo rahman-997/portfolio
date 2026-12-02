@@ -1,3 +1,4 @@
+import Image from "next/image";
 import AIAtlas from "../ai-atlas";
 import MobileNavigation from "./MobileNavigation";
 import FeaturedShowcase from "./FeaturedShowcase";
@@ -23,7 +24,7 @@ export default function PortfolioExperience({locale}:{locale:Locale}) {
     <a className={styles.skip} href="#main">{t.skip}</a>
     <header className={styles.header}>
       <a className={styles.brand} href="#top" aria-label="Abdulrahman Hajar">
-        <span className={styles.monogram}>AH<span className={styles.markDot}>.</span></span>
+        <span className={styles.monogram} data-rahman-signature><Image src="/favicon.svg" width={48} height={48} alt="" unoptimized /></span>
         <span className={styles.brandText}><strong>Abdulrahman Hajar</strong><small>{t.role}</small></span>
       </a>
       <nav className={styles.nav} aria-label={locale==="ar"?"التنقل الرئيسي":locale==="tr"?"Ana gezinme":"Primary navigation"}>
