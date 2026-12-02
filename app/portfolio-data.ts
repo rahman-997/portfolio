@@ -4,6 +4,7 @@ export const THEME_COLOR = "#07100f";
 
 export const PROFILE_LINKS = {
   github: "https://github.com/rahman-997",
+  instagram: "https://www.instagram.com/eng.rahman97/",
   linkedin: "https://www.linkedin.com/in/abdulrahman-hajjar-5430281a1/",
 } as const;
 
