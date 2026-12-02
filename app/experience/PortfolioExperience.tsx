@@ -122,6 +122,7 @@ export default function PortfolioExperience({locale}:{locale:Locale}) {
         <div className={styles.actions}>
           <a className={styles.primaryAction} href={PROFILE_LINKS.github} target="_blank" rel="noopener noreferrer">{t.github} ↗</a>
           <a className={styles.secondaryAction} href={PROFILE_LINKS.linkedin} target="_blank" rel="noopener noreferrer">{t.linkedIn} ↗</a>
+          <a className={styles.secondaryAction} href={PROFILE_LINKS.instagram} target="_blank" rel="noopener noreferrer" aria-label={locale==="ar"?"الحساب الشخصي على إنستغرام":locale==="tr"?"Kişisel Instagram profili":"Personal Instagram profile"} data-personal-instagram>Instagram <span aria-hidden="true">↗</span></a>
         </div>
       </section>
     </main>
