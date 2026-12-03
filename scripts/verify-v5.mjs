@@ -113,3 +113,11 @@ for (const path of ["resume","work/fitflow","work/mizan","work/bookhaven","work/
   check(html.includes("data-standalone-theme"),path+": standalone appearance control missing");
 }
 console.log("V14 standalone appearance controls verified.");
+
+for (const path of ["resume","work/fitflow","work/mizan","work/bookhaven","work/eventify","work/venues-api"]) {
+  const html=readFileSync("out/"+path+"/index.html","utf8");
+  const fragment=path==="resume"?"about":"work";
+  check(html.includes("data-reader-navigation") && html.includes('href="/ar/#'+fragment+'"') && html.includes('href="/tr/#'+fragment+'"'),path+": missing native language return navigation");
+  if(path!=="resume") check(html.includes("data-localized-study-summary") && html.includes('lang="ar" dir="rtl"') && html.includes('lang="tr" dir="ltr"'),path+": missing localized overview");
+}
+console.log("V15 localized reader navigation and summaries verified.");

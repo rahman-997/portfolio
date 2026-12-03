@@ -473,6 +473,8 @@ with sync_playwright() as pw:
         try:
             page.goto(BASE + "/resume/", wait_until="networkidle")
             page.locator('html[data-theme="light"][lang="en"][dir="ltr"]').wait_for()
+            reader = page.locator("[data-reader-navigation]")
+            check(reader.locator('a[href="/ar/#about"]').count() == 1 and reader.locator('a[href="/tr/#about"]').count() == 1, f"{name}: resume locale links missing")
             control = page.locator("[data-standalone-theme]")
             check(control.is_visible(), f"{name}: missing resume theme control")
             check(page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 2, f"{name}: resume overflow")
@@ -485,7 +487,10 @@ with sync_playwright() as pw:
             page.locator('html[data-theme="light"]').wait_for()
             page.reload(wait_until="networkidle")
             page.locator('html[data-theme="light"]').wait_for()
-            page.goto(BASE + "/ar/", wait_until="networkidle")
+            reader = page.locator("[data-reader-navigation]")
+            check(reader.locator('[data-localized-study-summary] section[lang="ar"][dir="rtl"]').count() == 1 and reader.locator('[data-localized-study-summary] section[lang="tr"]').count() == 1, f"{name}: missing bilingual project summary")
+            reader.locator('a[href="/ar/#work"]').click()
+            page.wait_for_url(BASE + "/ar/#work")
             page.locator('html[data-theme="light"][lang="ar"][dir="rtl"]').wait_for()
             report.append({"case":name,"status":"pass"})
         except Exception as exc:

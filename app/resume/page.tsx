@@ -4,6 +4,7 @@ import Image from "next/image";
 import { PROFILE_LINKS, PROJECT_LIST } from "../portfolio-data";
 import styles from "./resume.module.css";
 import StandaloneAppearance from "../experience/StandaloneAppearance";
+import ReaderNavigation from "../experience/ReaderNavigation";
 
 export const metadata: Metadata = {
   title: "Résumé — Abdulrahman Hajar | Frontend Engineer & UI/UX Designer",
@@ -36,6 +37,7 @@ export default function ResumePage() {
           <StandaloneAppearance className={styles.appearanceButton}/>
         </div>
       </header>
+      <ReaderNavigation fragment="about"/>
 
       <section className={styles.hero}>
         <div>
