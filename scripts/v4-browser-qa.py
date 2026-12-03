@@ -253,6 +253,19 @@ with sync_playwright() as pw:
                     brief_text = download.path().read_text(encoding="utf-8")
                     check(all(f"{i}." in brief_text for i in range(1, 6)) and "linkedin.com/in/" in brief_text,
                           f"{name}: downloaded project brief content incomplete")
+                    builder = page.locator("[data-brief-builder]")
+                    builder.locator("summary").click()
+                    generate = builder.locator("[data-brief-generate]")
+                    check(generate.is_disabled(), f"{name}: empty brief download enabled")
+                    builder.locator('[data-brief-field="0"]').fill("QA local brief — مثال")
+                    check(generate.is_enabled(), f"{name}: brief download not enabled")
+                    with page.expect_download(timeout=15000) as generated_info:
+                        generate.click()
+                    generated = generated_info.value
+                    check(generated.suggested_filename == f"my-project-brief-{locale}.txt" and "QA local brief — مثال" in generated.path().read_text(encoding="utf-8"), f"{name}: generated local brief incorrect")
+                    builder.locator("[data-brief-clear]").click()
+                    check(generate.is_disabled() and builder.locator('[data-brief-field="0"]').input_value() == "", f"{name}: brief draft not cleared")
+                    builder.locator("summary").click()
                     check(page.locator("#faq details").count() == 4,
                           f"{name}: FAQ details unavailable")
                     faq_first = page.locator("#faq details").first

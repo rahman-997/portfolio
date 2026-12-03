@@ -3,6 +3,7 @@ import type { Locale } from "./locale";
 import { extraSections } from "./extra-sections";
 import { INQUIRY_COPY } from "./inquiry-copy";
 import styles from "./sections.module.css";
+import BriefBuilder from "./BriefBuilder";
 
 type Props={locale:Locale};
 
@@ -87,6 +88,7 @@ export function CollaborateSection({locale}:Props){
         <p id="inquiry-note">{brief.note}</p>
       </div>
     </section>
+    <BriefBuilder locale={locale}/>
   </section>;
 }
 

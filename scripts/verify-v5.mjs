@@ -121,3 +121,9 @@ for (const path of ["resume","work/fitflow","work/mizan","work/bookhaven","work/
   if(path!=="resume") check(html.includes("data-localized-study-summary") && html.includes('lang="ar" dir="rtl"') && html.includes('lang="tr" dir="ltr"'),path+": missing localized overview");
 }
 console.log("V15 localized reader navigation and summaries verified.");
+
+for(const file of ["out/index.html","out/ar/index.html","out/tr/index.html"]){
+  const html=readFileSync(file,"utf8");
+  check(html.includes("data-brief-builder") && (html.match(/data-brief-field=/g)??[]).length===4 && html.includes("data-brief-generate"),file+": missing local project brief builder");
+}
+console.log("V19 local brief builder verified across three static routes.");
