@@ -555,7 +555,7 @@ with sync_playwright() as pw:
                 check(page.evaluate("location.hash") == "#architecture" and page.locator("#architecture").count() == 1, f"{name}: native contents navigation failed")
                 related = page.locator("[data-related-studies]")
                 check(related.locator('a[href^="/work/"]').count() == 4 and related.locator(f'a[href="/work/{slug}/"]').count() == 0, f"{name}: related case studies invalid")
-                if slug in ("fitflow", "mizan"):
+                if slug in ("fitflow", "mizan", "bookhaven", "eventify", "venues-api"):
                     for language, direction in (("ar","rtl"),("tr","ltr")):
                         translated = page.locator(f'[data-study-translation="{language}"]')
                         check(translated.count() == 1 and translated.get_attribute("dir") == direction, f"{name}: translated case study missing")

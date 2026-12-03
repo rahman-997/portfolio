@@ -7,7 +7,7 @@ export type Translation = {
 };
 
 // Translations of the existing English engineering evidence, not new product claims.
-export const TRANSLATIONS: Partial<Record<ProjectSlug,Record<"ar"|"tr",Translation>>> = {
+export const TRANSLATIONS: Record<ProjectSlug,Record<"ar"|"tr",Translation>> = {
   fitflow:{
     ar:{
       summary:"منتج لياقة قابل للتثبيت يضم توصيات مخصصة وتمارين بفترات موجهة وتتبعاً أسبوعياً وحفظاً محلياً على الجهاز، مع دعم إمكانية الوصول ووظائف أساسية جاهزة للاستخدام دون اتصال.",
@@ -55,5 +55,269 @@ export const TRANSLATIONS: Partial<Record<ProjectSlug,Record<"ar"|"tr",Translati
       availability:"Doğrulanmış herkese açık demo bağlantısı yoktur; kaynak kodu ve vaka çalışması incelenebilir.",
       capture:"25 Kasım 2026 tarihinde İstanbul saatiyle alınan, örnek işlemler ve iki nakit akışı eğrisi içeren yerel statik derleme ekran görüntüsü."
     }
+  },
+  "eventify": {
+  "ar": {
+    "summary": "منصة فعاليات موجهة للإنتاج تشمل المصادقة ومسارات المنظمين والحجز وقوائم الانتظار، مع PostgreSQL وRedis ومهام BullMQ وفحوص التشغيل.",
+    "problem": "يتعقد حجز الفعاليات عند ضرورة الحفاظ على اتساق السعة والإلغاء وقوائم الانتظار وإعادة المحاولة والمصادقة وحالة الذاكرة المؤقتة والمهام الخلفية. يهدف المشروع لإظهار حالات الفشل بدلاً من إخفائها خلف CRUD.",
+    "solution": "يفصل النظام الحالة العلائقية المرجعية عن البنية القابلة للاستبدال. يحفظ PostgreSQL حالة المنتج الدائمة، ويدعم Redis التخزين المؤقت وتحديد المعدلات وتنسيق الطوابير. يحفظ صندوق صادر PostgreSQL نية تنفيذ المهام قبل إرسالها إلى عمال BullMQ.",
+    "architecture": [
+      "React/Vite PWA ثم HTTPS JSON ثم Express API",
+      "المسار ثم المتحكم ثم الخدمة ثم المستودع أو مصدر البيانات",
+      "PostgreSQL للحالة المرجعية؛ Redis للتخزين المؤقت وتحديد المعدلات وتنسيق الطوابير",
+      "صندوق صادر PostgreSQL ثم عامل BullMQ للمهام الخلفية المستديمة"
+    ],
+    "decisions": [
+      [
+        "المرجعية قبل التسريع",
+        "PostgreSQL مصدر الحقيقة، بينما Redis بنية مؤقتة مشتركة يمكن أن تتعطل دون إعادة تعريف حالة المنتج."
+      ],
+      [
+        "استمرارية نية التنفيذ",
+        "تُكتب مهام التأكيد وقوائم الانتظار المهمة إلى صندوق الصادر قبل إرسالها للطابور كي لا تضيع النية عند إعادة تشغيل Redis أو العامل."
+      ],
+      [
+        "تشغيل قابل للتشخيص",
+        "تتيح فحوص السلامة والجاهزية والمقاييس ومعرفات الطلبات والسجلات المهيكلة وفحوص الاعتماديات والإغلاق المنظم مراقبة التشغيل."
+      ]
+    ],
+    "reliability": [
+      "قراءات cache-aside مع الرجوع إلى PostgreSQL",
+      "إعادة المحاولة والتأخير التدريجي في BullMQ",
+      "ترقية قوائم الانتظار بمهام مستديمة",
+      "فصل السلامة عن الجاهزية",
+      "فحص زمن استجابة الاعتماديات",
+      "تحليل الأمان في CI"
+    ],
+    "evidence": [
+      "اختبارات التكامل",
+      "قواعد البنية Dependency-cruiser",
+      "Semgrep وCodeQL",
+      "فحوص API والعامل",
+      "التحقق من PWA",
+      "التحقق من بناء الإنتاج"
+    ],
+    "availability": "معاينة محدودة للواجهة؛ لا تثبت عمل جميع مسارات الحجز والمصادقة أو توفرها حالياً.",
+    "capture": "لا تُعرض لقطة غير متحقق منها."
+  },
+  "tr": {
+    "summary": "Kimlik doğrulama, organizatör akışları, rezervasyon ve bekleme listeleri; PostgreSQL, Redis, BullMQ arka plan işleri ve operasyon kontrolleri içeren üretim odaklı etkinlik platformu.",
+    "problem": "Kapasite, iptal, bekleme listeleri, yeniden deneme, kimlik doğrulama, ortak önbellek ve arka plan yan etkileri tutarlı kalmalıdır. Amaç bu hata durumlarını CRUD arayüzünün arkasında gizlemek yerine göstermektir.",
+    "solution": "Yetkili ilişkisel durum değiştirilebilir altyapıdan ayrılır. PostgreSQL kalıcı ürün durumunu tutar; Redis önbellek, hız sınırı ve kuyruk koordinasyonunu destekler. PostgreSQL outbox, önemli eşzamansız işlerin BullMQ işçilerine gönderilmesinden önce iş niyetini saklar.",
+    "architecture": [
+      "React/Vite PWA → HTTPS JSON → Express API",
+      "Rota → denetleyici → servis → depo/veri kaynağı",
+      "Yetkili durum için PostgreSQL; önbellek, hız sınırı ve kuyruk koordinasyonu için Redis",
+      "Kalıcı arka plan yan etkileri için PostgreSQL outbox → BullMQ işçisi"
+    ],
+    "decisions": [
+      [
+        "Hızlandırmadan önce veri otoritesi",
+        "PostgreSQL doğruluk kaynağıdır. Redis, ürün durumunu değiştirmeden arızalanabilen geçici ortak altyapıdır."
+      ],
+      [
+        "Kalıcı eşzamansız iş niyeti",
+        "Önemli onay ve bekleme listesi işleri kuyruğa gönderilmeden outbox'a yazılır; Redis veya işçi yeniden başlatıldığında niyet kaybolmaz."
+      ],
+      [
+        "Teşhis edilebilir çalışma ortamı",
+        "Sağlık, hazırlık, metrikler, istek kimlikleri, yapılandırılmış günlükler, bağımlılık kontrolleri ve kontrollü kapanış gözlemlenebilirliği sağlar."
+      ]
+    ],
+    "reliability": [
+      "PostgreSQL geri dönüşlü cache-aside okumaları",
+      "BullMQ yeniden deneme ve kademeli bekleme",
+      "Kalıcı işlerle bekleme listesi ilerletme",
+      "Sağlık ve hazırlık ayrımı",
+      "Bağımlılık gecikme kontrolleri",
+      "CI güvenlik analizi"
+    ],
+    "evidence": [
+      "Entegrasyon testleri",
+      "Dependency-cruiser mimari kuralları",
+      "Semgrep ve CodeQL",
+      "API ve işçi çalışma kontrolleri",
+      "PWA doğrulaması",
+      "Üretim derlemesi doğrulaması"
+    ],
+    "availability": "Sınırlı arayüz önizlemesi; tüm rezervasyon ve kimlik doğrulama akışlarını veya güncel erişilebilirliği kanıtlamaz.",
+    "capture": "Doğrulanmamış ekran görüntüsü gösterilmez."
   }
+},
+  "bookhaven": {
+  "ar": {
+    "summary": "نظام تجارة إلكترونية متكامل يشمل اكتشاف المنتجات والمصادقة والأدوار وقائمة الرغبات والسلة والمراجعات وإتمام الشراء والطلبات والمخزون والإدارة باستخدام Next.js وExpress.",
+    "problem": "لا يصبح متجر الكتب مقنعاً إلا عندما تتفق مسارات العملاء والتشغيل على قواعد العمل نفسها. يجب أن تعمل السلة وإتمام الشراء وانتقالات الطلبات والمخزون والمراجعات وإجراءات الإدارة كنظام واحد لا كشاشات معزولة.",
+    "solution": "يتولى Next.js واجهة المنتج وحدود جلسة المتصفح، ويتولى Express واجهات API المحققة والتفويض وقواعد العمل والحفظ في MongoDB. تشمل الانتقالات القفل والتعويض وتغييرات الحالة المقيدة واستعادة المخزون.",
+    "architecture": [
+      "المتصفح ثم Next.js App Router",
+      "معالجات Next.js BFF ثم Express 5 API",
+      "تحقق Zod ومصادقة JWT وأدوار العميل والإدارة RBAC",
+      "الخدمات ونماذج Mongoose ثم MongoDB"
+    ],
+    "decisions": [
+      [
+        "حدود واضحة",
+        "Next.js للواجهة والجلسة، وExpress لقواعد العمل والتفويض والتحقق والحفظ."
+      ],
+      [
+        "انتقالات تجارية أكثر أماناً",
+        "قفل إتمام الشراء وانتقالات الطلب المقيدة والتعويض واستعادة المخزون تقلل التكرار وعدم الاتساق."
+      ],
+      [
+        "نشر مجاني قابل للمراجعة",
+        "يدعم النشر MongoDB Atlas وقاعدة تجريبية مضمّنة احتياطية لفحص المسار ضمن بيئة بلا تكلفة إضافية."
+      ]
+    ],
+    "reliability": [
+      "قفل تزامن إتمام الشراء",
+      "تعويض عند فشل إتمام الشراء",
+      "انتقالات ذرية لحالة الطلب",
+      "لقطات تاريخية للعنوان والسعر",
+      "استعادة المخزون عند الإلغاء الصحيح",
+      "مسار السلامة والجاهزية"
+    ],
+    "evidence": [
+      "اختبارات API باستخدام Jest وSupertest",
+      "فحص الأنواع وبناء الواجهة والخلفية",
+      "Helmet وCORS وتحديد المعدلات",
+      "عقد OpenAPI 3.1",
+      "مسارات تشغيل الإدارة",
+      "GitHub Actions CI"
+    ],
+    "availability": "معاينة عامة؛ لا يُضمن توفر الخدمة حالياً أو اكتمال الوظائف.",
+    "capture": "لقطة حقيقية للمتجر العام دون مصادقة بتاريخ 24 تشرين الثاني 2026؛ لم يُفتح حساب عميل."
+  },
+  "tr": {
+    "summary": "Next.js ve Express üzerinde ürün keşfi, kimlik doğrulama, roller, istek listesi, sepet, değerlendirmeler, ödeme adımı, siparişler, stok ve yönetimi kapsayan ticaret sistemi.",
+    "problem": "Kitap mağazası ancak müşteri ve operasyon akışları aynı iş kurallarında birleştiğinde inandırıcı olur. Sepet, ödeme adımı, sipariş geçişleri, stok, değerlendirmeler ve yönetici işlemleri ayrı ekranlar değil tek sistem gibi davranmalıdır.",
+    "solution": "Next.js ürün arayüzünü ve tarayıcı oturum sınırını; Express doğrulanmış API'leri, yetkilendirmeyi, iş kurallarını ve MongoDB kalıcılığını üstlenir. Geçişler kilitleme, telafi, korumalı durum değişiklikleri ve stok geri yükleme yollarını içerir.",
+    "architecture": [
+      "Tarayıcı → Next.js App Router",
+      "Next.js BFF rota işleyicileri → Express 5 API",
+      "Zod doğrulaması, JWT ve müşteri/yönetici RBAC",
+      "Servisler ve Mongoose modelleri → MongoDB"
+    ],
+    "decisions": [
+      [
+        "Net sınırlar",
+        "Next.js arayüzü ve oturumu; Express iş kuralları, yetkilendirme, doğrulama ve kalıcılığı üstlenir."
+      ],
+      [
+        "Daha güvenli ticaret geçişleri",
+        "Ödeme adımı kilidi, korumalı sipariş geçişleri, telafi ve stok geri yükleme yinelenen veya tutarsız işlemleri azaltır."
+      ],
+      [
+        "İncelenebilir ücretsiz dağıtım",
+        "MongoDB Atlas ve gömülü demo veritabanı yedeği, akışın sıfır ek maliyetli altyapıda incelenmesini sağlar."
+      ]
+    ],
+    "reliability": [
+      "Ödeme adımı eşzamanlılık kilidi",
+      "Başarısız ödeme adımında telafi",
+      "Atomik sipariş geçişleri",
+      "Geçmiş başlık/fiyat kayıtları",
+      "Geçerli iptalde stok geri yükleme",
+      "Sağlık ve hazırlık rotası"
+    ],
+    "evidence": [
+      "Jest ve Supertest API testleri",
+      "Tip kontrolü ve ön uç/arka uç derlemeleri",
+      "Helmet, CORS ve hız sınırlama",
+      "OpenAPI 3.1 sözleşmesi",
+      "Yönetici operasyon akışları",
+      "GitHub Actions CI"
+    ],
+    "availability": "Herkese açık demo; güncel erişilebilirlik ve tüm işlevlerin çalışması garanti edilmez.",
+    "capture": "24 Kasım 2026 tarihinde oturum gerektirmeyen demodan alınmış gerçek mağaza görüntüsü; müşteri hesabına erişilmemiştir."
+  }
+},
+  "venues-api": {
+  "ar": {
+    "summary": "خدمة REST باستخدام Express 5 توضح التحقق الصارم وتوزيع المسؤوليات والأخطاء المتوقعة وموارد UUID وحدود الحفظ واختبارات عقود HTTP.",
+    "problem": "يصعب توسيع واجهات API الصغيرة عند جمع المسارات والتحقق وقواعد العمل والحفظ ومعالجة الأخطاء في طبقة واحدة. الهدف إبقاء خدمة CRUD مفهومة مع حدود هندسية تراعي الإنتاج.",
+    "solution": "تستخدم الخدمة مسارات ذات إصدارات ووسيط Zod للمدخلات ومتحكمات لترجمة HTTP وخدمات لقواعد العمل والحفظ ومعالجة مركزية للأخطاء ومعرفات UUID يولدها الخادم ومسار JSON معزول للاختبارات.",
+    "architecture": [
+      "طلب HTTP ثم المسار والتحقق",
+      "المتحكم لترجمة HTTP فقط",
+      "الخدمة لقواعد العمل وحدود الحفظ",
+      "مخزن JSON قابل للضبط مع حفظ معزول للاختبارات"
+    ],
+    "decisions": [
+      [
+        "مسؤوليات موزعة",
+        "تربط المسارات نقاط النهاية بمخططات التحقق، وتترجم المتحكمات HTTP، وتتولى الخدمات قواعد العمل والحفظ."
+      ],
+      [
+        "التحقق قبل منطق العمل",
+        "يتحقق Zod من الأجسام والمعاملات والاستعلامات قبل وصول المدخلات غير الصالحة إلى الخدمة."
+      ],
+      [
+        "حد واحد للأخطاء",
+        "يتولى الوسيط المركزي تنسيق أخطاء HTTP المتوقعة وغير المتوقعة دون تكرار المعالجة في المتحكمات."
+      ]
+    ],
+    "reliability": [
+      "قاعدة تفرد غير حساسة لحالة الأحرف",
+      "معرفات UUID وطوابع زمنية يولدها الخادم",
+      "ملف حفظ قابل للضبط",
+      "بيانات اختبارات معزولة",
+      "صيغة أخطاء HTTP متوقعة",
+      "نقطة نهاية السلامة"
+    ],
+    "evidence": [
+      "اختبارات مستوى الخدمة",
+      "اختبارات عقود HTTP فعلية",
+      "TypeScript الصارم",
+      "فحص الأنواع والاختبار والبناء",
+      "واجهة API ذات إصدارات",
+      "التحقق عبر CI"
+    ],
+    "availability": "نقطة نهاية السلامة تشير إلى إمكانية الوصول فقط ولا تثبت صحة جميع وظائف API.",
+    "capture": "لا تُعرض لقطة غير متحقق منها."
+  },
+  "tr": {
+    "summary": "Sıkı doğrulama, katmanlı sorumluluklar, öngörülebilir hatalar, UUID kaynakları, kalıcılık sınırları ve HTTP sözleşme testleri sunan Express 5 REST servisi.",
+    "problem": "Yönlendirme, doğrulama, iş kuralları, kalıcılık ve hata işleme tek katmanda birleştiğinde küçük API'leri genişletmek zorlaşır. Amaç üretim odaklı sınırlarla kompakt CRUD servisini anlaşılır tutmaktır.",
+    "solution": "Servis sürümlü rotalar, dış girdiler için Zod, HTTP çevirisi için denetleyiciler, iş kuralları ve kalıcılık için servisler, merkezi hata işleme, sunucuda üretilen UUID'ler ve izole JSON test kalıcılığı kullanır.",
+    "architecture": [
+      "HTTP isteği → rota ve doğrulama",
+      "Denetleyici → yalnızca HTTP çevirisi",
+      "Servis → iş kuralları ve kalıcılık sınırı",
+      "İzole test kalıcılığı olan yapılandırılabilir JSON deposu"
+    ],
+    "decisions": [
+      [
+        "Katmanlı sorumluluklar",
+        "Rotalar uç noktaları ve şemaları bağlar, denetleyiciler HTTP'yi çevirir, servisler iş kuralları ve kalıcılığı üstlenir."
+      ],
+      [
+        "İş mantığından önce doğrulama",
+        "Zod, geçersiz girdi servis katmanına girmeden gövdeleri, parametreleri ve sorguları doğrular."
+      ],
+      [
+        "Tek hata sınırı",
+        "Merkezi ara katman beklenen ve beklenmeyen HTTP hatalarını biçimlendirir; denetleyiciler aynı hata kodunu tekrarlamaz."
+      ]
+    ],
+    "reliability": [
+      "Büyük/küçük harften bağımsız benzersizlik",
+      "Sunucuda üretilen UUID ve zaman damgaları",
+      "Yapılandırılabilir kalıcılık dosyası",
+      "İzole test verileri",
+      "Öngörülebilir HTTP hata biçimi",
+      "Sağlık uç noktası"
+    ],
+    "evidence": [
+      "Servis düzeyinde testler",
+      "Gerçek HTTP sözleşme testleri",
+      "Katı TypeScript",
+      "Tip kontrolü/test/derleme iş akışı",
+      "Sürümlü API yüzeyi",
+      "CI destekli doğrulama"
+    ],
+    "availability": "Sağlık uç noktası erişilebilirliği gösterir; tüm API işlevlerinin doğruluğunu kanıtlamaz.",
+    "capture": "Doğrulanmamış ekran görüntüsü gösterilmez."
+  }
+}
 };
