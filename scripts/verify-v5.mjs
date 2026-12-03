@@ -130,3 +130,6 @@ console.log("V19 local brief builder verified across three static routes.");
 
 for(const slug of ["fitflow","mizan","bookhaven","eventify","venues-api"]){const html=readFileSync("out/work/"+slug+"/index.html","utf8");for(const locale of ["ar","tr"])check(html.includes('data-study-translation="'+locale+'"'),slug+": missing translated case study "+locale);for(const section of ["summary","problem","solution","architecture","decisions","reliability","evidence","availability"])check((html.match(new RegExp('data-translation-section="'+section+'"',"g"))??[]).length===2,slug+": incomplete translated section "+section);}
 console.log("V20 translated case study content verified.");
+
+{const html=readFileSync("out/resume/index.html","utf8");for(const locale of ["ar","tr"])check(html.includes('data-resume-translation="'+locale+'"'),"missing resume translation "+locale);for(const section of ["profile","education","skills","projects","contact"])check((html.match(new RegExp('data-resume-section="'+section+'"',"g"))??[]).length===2,"incomplete translated resume "+section);}
+console.log("V22 localized resume content verified.");

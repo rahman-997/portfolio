@@ -5,7 +5,7 @@ type Summary = {headline:string;description:string};
 
 export default function ReaderNavigation({fragment,arabic,turkish,hasTranslation=false}:{fragment:"work"|"about";arabic?:Summary;turkish?:Summary;hasTranslation?:boolean}) {
   return <aside className={styles.panel} data-reader-navigation aria-label="Portfolio language navigation">
-    <p className={styles.notice}>{hasTranslation?"English original with Arabic and Turkish case-study translations below.":"This page is in English. Explore the portfolio in your preferred language."}</p>
+    <p className={styles.notice}>{hasTranslation?(fragment==="about"?"English original with Arabic and Turkish résumé translations below.":"English original with Arabic and Turkish case-study translations below."):"This page is in English. Explore the portfolio in your preferred language."}</p>
     <nav aria-label="Portfolio languages" className={styles.links}>
       <Link prefetch={false} href={`/#${fragment}`} lang="en">English</Link>
       <Link prefetch={false} href={`/ar/#${fragment}`} lang="ar" dir="rtl">العربية</Link>
