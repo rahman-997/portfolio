@@ -25,7 +25,7 @@ export default function PortfolioExperience({locale}:{locale:Locale}) {
     <header className={styles.header}>
       <a className={styles.brand} href="#top" aria-label="Abdulrahman Hajar">
         <span className={styles.monogram} data-rahman-signature><Image src="/favicon.svg" width={48} height={48} alt="" unoptimized /></span>
-        <span className={styles.brandText}><strong>Abdulrahman Hajar</strong><small>{t.role}</small></span>
+        <span className={styles.brandText}><strong className={styles.editorialName}>Abdulrahman Hajar</strong><small>{t.role}</small></span>
       </a>
       <nav className={styles.nav} aria-label={locale==="ar"?"التنقل الرئيسي":locale==="tr"?"Ana gezinme":"Primary navigation"}>
         <a href="#work">{t.navWork}</a>
@@ -132,6 +132,6 @@ export default function PortfolioExperience({locale}:{locale:Locale}) {
         </div>
       </section>
     </main>
-    <footer className={styles.footer}><span>AH. <b>Abdulrahman Hajar</b> © 2026</span><a href="#top">{t.top} ↑</a></footer>
+    <footer className={styles.footer}><span className={styles.editorialFooter}><Image src="/favicon.svg" width={28} height={28} alt="" unoptimized /><b>Abdulrahman Hajar</b> © 2026</span><a href="#top">{t.top} ↑</a></footer>
   </div>;
 }

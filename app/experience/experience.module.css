@@ -879,3 +879,8 @@
 /* Flat personal signature; the same master SVG is used in browser chrome. */
 .monogram{padding:0;border:0;background:transparent;overflow:hidden}
 .monogram img{display:block;width:100%;height:100%;object-fit:contain}
+
+/* Editorial identity preview — typography and signature only. */
+.brandText .editorialName{font-family:Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:-.035em}
+.editorialFooter{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
+.editorialFooter img{flex:none;border-radius:5px}

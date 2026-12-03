@@ -23,6 +23,7 @@ const requiredPaths = [
   "icons/icon-512.png",
   "icons/icon-maskable-512.png",
   "icons/apple-touch-icon.png",
+  "icons/instagram-avatar.png",
   "opengraph-image",
   "twitter-image",
   "Abdulrahman-Hajar-Resume.pdf",
@@ -289,6 +290,7 @@ for (const [path, expected] of [
   ["icons/icon-512.png", [512, 512]],
   ["icons/icon-maskable-512.png", [512, 512]],
   ["icons/apple-touch-icon.png", [180, 180]],
+  ["icons/instagram-avatar.png", [512, 512]],
 ]) {
   const actual = pngDimensions(join(outDir, path));
   if (actual[0] !== expected[0] || actual[1] !== expected[1]) {
