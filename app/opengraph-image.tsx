@@ -8,7 +8,7 @@ export default function OpenGraphImage() {
     <div style={{display:"flex",flexDirection:"column",width:"100%",height:"100%",padding:"48px 64px",background:"#1D1D1D",color:"#F7F3E8",justifyContent:"space-between"}}>
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",borderBottom:"1px solid #655D55",paddingBottom:24}}>
         <div style={{display:"flex",alignItems:"center",gap:18}}>
-          <svg width="68" height="68" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#262626"/><path fill="#F7F3E8" fillRule="evenodd" d="M14 13L31 13L37 14L42 16L45 20L46 24L45 28L42 31L36 34L31 35L36 39L42 44L48 47L54 48L57 47L53 50L48 51L42 50L36 47L30 42L23 35L23 41L22 45L19 48L14 50L16 45L16 17L14 15L11 13ZM23 16L30 16L35 17L38 20L39 24L38 28L35 31L30 33L23 34Z"/><polygon fill="#F1B4A5" points="29,44 33,48 29,52 25,48"/></svg>
+          <svg width="68" height="68" viewBox="0 0 128 128"><rect width="128" height="128" rx="23" fill="#262626"/><path fill="#F7F3E8" fillRule="evenodd" d="M28 26H73L101 54L73 82H62L98 104H69L46 83V104H28Z M46 43V65H66L77 54L66 43Z"/><path fill="#F1B4A5" d="M92 23H104V35H92Z"/></svg>
           <div style={{display:"flex",flexDirection:"column",gap:6}}><span style={{fontSize:22,fontWeight:700}}>Abdulrahman Hajar</span><span style={{fontSize:15,color:"#C7BFB2",letterSpacing:2}}>ENG.RAHMAN / ISTANBUL</span></div>
         </div>
         <span style={{fontSize:16,color:"#F1B4A5",letterSpacing:3}}>SELECTED WORK</span>

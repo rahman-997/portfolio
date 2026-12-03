@@ -273,7 +273,7 @@ if (!fitflowHtml.includes("https://fitflow-gym.onrender.com")) {
 
 const manifest = JSON.parse(readFileSync(join(outDir, "manifest.webmanifest"), "utf8"));
 for (const key of ["background_color", "theme_color"]) {
-  if (manifest[key] !== "#07100f") throw new Error(`Manifest ${key} must match the portfolio theme color`);
+  if (manifest[key] !== "#1D1D1D") throw new Error(`Manifest ${key} must match the portfolio theme color`);
 }
 
 for (const expected of [
@@ -394,3 +394,6 @@ for (const required of [
 console.log(
   `Export verification passed: ${requiredPaths.length} required outputs, identity/canonical checks, internal links, branded PWA icons, social metadata, manifest consistency, résumé PDF sanity checks, and Render/Netlify hosting contracts.`,
 );
+
+const axisSource = readFileSync(join(outDir,"favicon.svg"),"utf8");
+if(!axisSource.includes("M28 26H73L101 54L73 82H62L98 104H69L46 83V104H28Z M46 43V65H66L77 54L66 43Z")||!axisSource.includes('M92 23H104V35H92Z'))throw new Error("AXIS signature drift");
