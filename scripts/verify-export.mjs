@@ -135,7 +135,9 @@ for (const marker of [
 const spotlightSource = readFileSync(join(root, "app/experience/FeaturedShowcase.tsx"), "utf8");
 for (const marker of [
   'aria-pressed={selected === item.id}',
-  'onClick={() => setSelected(item.id)}',
+  'onClick={() => { if (selected !== item.id) { setHasSelected(true); setSelected(item.id); } }}',
+  'data-user-selected={hasSelected ? "true" : "false"}',
+  'const [hasSelected, setHasSelected] = useState(false);',
   "/projects/mizan-live-dashboard.webp",
   "prefers-reduced-motion",
 ]) {
@@ -145,6 +147,12 @@ for (const marker of [
   if (!source.includes(marker)) {
     throw new Error("Featured showcase interaction/accessibility contract missing: " + marker);
   }
+}
+
+// The first server-rendered image must remain static; later motion is opt-in.
+if (!homeHtml.includes('data-active-project="fitflow" data-user-selected="false"') &&
+    !/<[^>]*data-user-selected="false"[^>]*data-active-project="fitflow"/.test(homeHtml)) {
+  throw new Error("Initial featured project must not run a user-triggered transition");
 }
 
 // The initial hero screenshot must win network priority over optional work
