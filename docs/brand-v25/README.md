@@ -1,0 +1,3 @@
+# AXIS — V25 social review
+
+Eight redesigned editable vectors: five portrait posts and three vertical stories. The concepts now use five distinct layouts (large signature, stacked engineering layers, project index, numbered process, collaboration prompt). Secondary type enlarged; meaningful content replaces excess blank space. V23 highlight covers and draft captions remain separate review sources. No private projects, screenshots or new claims. Candidate logo is not deployed. Rasterize and inspect actual text bounds and crops before publication; no current Instagram review or owner approval implied.
