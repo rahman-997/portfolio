@@ -13,6 +13,7 @@ for(const language of ["en","ar","tr"]){
   if(language==="ar")check(/<html[^>]*dir="rtl"/.test(html),"Missing document RTL direction");
   check(html.includes('id="ai-lab"'),"Missing AI Atlas: "+path);
   check(html.includes('id="work"'),"Missing project gallery: "+path);
+  check(html.includes('id="portfolio-project-sort"') && html.includes('value="study"') && html.includes('value="name"'),"Missing project sorting controls: "+path);
   check(html.includes('id="portfolio-availability"') && html.includes('id="portfolio-availability-note"'),"Missing availability filter and disclosure: "+path);
   for (const [kind,count] of [["demo",3],["limited",1],["source",2],["api",1]]) {
     check((html.match(new RegExp('data-availability="'+kind+'"','g'))??[]).length===count,"Wrong availability count for "+kind+": "+path);

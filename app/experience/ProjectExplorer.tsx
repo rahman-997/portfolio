@@ -8,10 +8,19 @@ import styles from "./experience.module.css";
 import { AVAILABILITY_COPY, availabilityOf, type AvailabilityFilter } from "./availability";
 
 type Filter = "all" | ProjectGroup;
+type Sort = "featured" | "name" | "study";
+const SORT_COPY: Record<Locale, {label:string; featured:string; name:string; study:string}> = {
+  en:{label:"Sort projects",featured:"Featured order",name:"Name A–Z",study:"Case studies first"},
+  ar:{label:"ترتيب المشاريع",featured:"الترتيب المختار",name:"حسب الاسم",study:"دراسات الحالة أولاً"},
+  tr:{label:"Projeleri sırala",featured:"Öne çıkan sıra",name:"Ada göre A–Z",study:"Önce vaka çalışmaları"},
+};
+const PROJECT_ORDER = new Map(PUBLIC_PROJECTS.map((project,index)=>[project.id,index]));
 export default function ProjectExplorer({locale,labels:t}:{locale:Locale;labels:CatalogLabels}) {
   const [filter,setFilter] = useState<Filter>("all");
   const [query,setQuery] = useState("");
   const [availability,setAvailability] = useState<AvailabilityFilter>("all");
+  const [sort,setSort] = useState<Sort>("featured");
+  const sortCopy = SORT_COPY[locale];
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const focusSearch = (event: KeyboardEvent) => {
@@ -57,7 +66,10 @@ export default function ProjectExplorer({locale,labels:t}:{locale:Locale;labels:
       .join(" ").toLocaleLowerCase(locale);
     return searchable.includes(normalizedQuery);
   });
-  const resetSearch = () => { setQuery(""); setFilter("all"); setAvailability("all"); inputRef.current?.focus(); };
+  const ordered = [...filtered];
+  if (sort === "name") ordered.sort((a,b)=>a.name.localeCompare(b.name,"en",{sensitivity:"base"}));
+  if (sort === "study") ordered.sort((a,b)=>Number(Boolean(b.study))-Number(Boolean(a.study)));
+  const resetSearch = () => { setQuery(""); setFilter("all"); setAvailability("all"); setSort("featured"); inputRef.current?.focus(); };
   return <>
     <div className={styles.projectToolbar}>
       <div className={styles.filterList} role="group" aria-label={t.projectEyebrow}>
@@ -93,10 +105,17 @@ export default function ProjectExplorer({locale,labels:t}:{locale:Locale;labels:
       </select>
       <p id="portfolio-availability-note">{access.note}</p>
     </div>
+    <div className={styles.gallerySort}>
+      <label htmlFor="portfolio-project-sort">{sortCopy.label}</label>
+      <select id="portfolio-project-sort" value={sort} aria-controls="portfolio-project-results"
+        onChange={event=>setSort(event.target.value as Sort)}>
+        {(["featured","name","study"] as const).map(value=><option key={value} value={value}>{sortCopy[value]}</option>)}
+      </select>
+    </div>
     <div className={styles.projectGrid} id="portfolio-project-results">
-      {filtered.map((p,index)=><article className={styles.project} key={p.id} data-project-id={p.id}>
+      {ordered.map(p=><article className={styles.project} key={p.id} data-project-id={p.id}>
         <div className={styles.cardTop}>
-          <span className={styles.projectNumber}>{String(index+1).padStart(2,"0")} · {cardCopy.group[p.group]}</span>
+          <span className={styles.projectNumber}>{String((PROJECT_ORDER.get(p.id) ?? 0)+1).padStart(2,"0")} · {cardCopy.group[p.group]}</span>
           <span className={p.original?styles.originalTag:styles.forkTag}>{p.original?t.original:t.fork}</span>
         </div>
         {p.cover ? <figure className={styles.projectMedia} data-project-capture="real"><div className={styles.projectPreview}><Image unoptimized src={p.cover} alt={`${p.name} — ${previewLabel}`} width={1280} height={720} sizes="(max-width: 680px) calc(100vw - 40px), (max-width: 1020px) 45vw, 420px" loading="lazy" fetchPriority="low" decoding="async" className={styles.projectPreviewImage}/></div><figcaption>{cardCopy.screenshot}</figcaption></figure> : <div className={styles.projectMedia} data-project-capture="unavailable"><div className={styles.projectPlaceholder} aria-hidden="true"><span>{cardCopy.group[p.group]}</span><strong>{p.name}</strong></div><span className={styles.captureCaption}>{cardCopy.noCapture}</span></div>}

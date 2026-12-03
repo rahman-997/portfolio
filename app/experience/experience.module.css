@@ -908,3 +908,15 @@
 .contactStar{font-family:Georgia,"Times New Roman",serif;transform:none;opacity:.10;pointer-events:none}
 @media(max-width:680px){.heroText{padding-inline-start:12px}.hero h1{line-height:1.15}}
 @media(prefers-reduced-motion:reduce){.profileLinks a{transition:none}}
+
+/* V8 editorial project index: stable identifiers and accessible sorting. */
+.gallerySort{display:flex;align-items:center;justify-content:flex-end;gap:.75rem;flex-wrap:wrap;margin:0 0 1.25rem}
+.gallerySort label{font-size:.78rem;font-weight:750;color:var(--ink)}
+.gallerySort select{min-height:44px;max-width:100%;padding:.6rem .85rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:.8rem}
+.gallerySort select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.project{border-radius:12px;box-shadow:none;border-block-start:2px solid var(--line)}
+.projectMedia .projectPreview,.projectMedia .projectPlaceholder{border-radius:6px}
+.project h3{font-weight:720;letter-spacing:-.035em}
+.projectNumber{font-variant-numeric:tabular-nums}
+@media(max-width:680px){.gallerySort{justify-content:space-between}.gallerySort select{flex:1;min-width:0}}
+@media(prefers-reduced-motion:reduce){.project:hover,.project:hover .projectPreviewImage{transform:none}}

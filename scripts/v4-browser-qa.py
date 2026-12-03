@@ -278,6 +278,18 @@ with sync_playwright() as pw:
                               work.locator(f'[data-availability="{kind}"]').count() == count,
                               f"{name}: availability filter {kind} mismatch")
                     availability.select_option("all")
+                    sort_control = page.locator("#portfolio-project-sort")
+                    check(sort_control.count() == 1, f"{name}: project sort control missing")
+                    initial_ids = work.locator("article").evaluate_all("(els) => els.map(e => e.dataset.projectId)")
+                    sort_control.select_option("name")
+                    page.wait_for_function("() => document.querySelector('#work article')?.dataset.projectId === 'bookbookhaven'")
+                    check(work.locator("article").count() == 7, f"{name}: sorting changed project count")
+                    sort_control.select_option("study")
+                    page.wait_for_function("() => document.querySelector('#work article')?.dataset.projectId === 'fitflow-gym'")
+                    check(work.locator("article").evaluate_all("(els) => els.slice(0,5).every(e => e.querySelector('[data-card-study]'))"), f"{name}: case study sorting failed")
+                    sort_control.select_option("featured")
+                    page.wait_for_function("(ids) => JSON.stringify([...document.querySelectorAll('#work article')].map(e => e.dataset.projectId)) === JSON.stringify(ids)", arg=initial_ids)
+
                     check(work.locator("article").count() == 7, f"{name}: availability reset failed")
                     search = page.get_by_role("searchbox")
                     check(search.count() == 1 and search.is_visible(),
