@@ -14,6 +14,8 @@ import { PUBLIC_PROJECTS } from "../../experience/projects";
 import { availabilityOf } from "../../experience/availability";
 import StandaloneAppearance from "../../experience/StandaloneAppearance";
 import ReaderNavigation from "../../experience/ReaderNavigation";
+import LocalizedStudy from "./LocalizedStudy";
+import { TRANSLATIONS } from "./study-translations";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -120,7 +122,8 @@ export default async function CaseStudyPage({ params }: PageProps) {
         <Link className={styles.brand} href="/" aria-label="Back to Abdulrahman Hajar portfolio"><Image src="/favicon.svg" width={38} height={38} alt="" unoptimized data-study-brand /><strong>Abdulrahman Hajar</strong></Link>
         <div className={styles.studyHeaderActions}><Link className={styles.back} href="/#work">← Selected work</Link><StandaloneAppearance className={styles.appearanceButton}/></div>
       </header>
-      <ReaderNavigation fragment="work" arabic={card?.text.ar} turkish={card?.text.tr}/>
+      <ReaderNavigation fragment="work" arabic={card?.text.ar} turkish={card?.text.tr} hasTranslation={Boolean(TRANSLATIONS[slug as ProjectSlug])}/>
+      <LocalizedStudy slug={slug as ProjectSlug} source={study.source}/>
 
       <article className={styles.article}>
         <section className={styles.hero}>

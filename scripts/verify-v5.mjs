@@ -127,3 +127,6 @@ for(const file of ["out/index.html","out/ar/index.html","out/tr/index.html"]){
   check(html.includes("data-brief-builder") && (html.match(/data-brief-field=/g)??[]).length===4 && html.includes("data-brief-generate"),file+": missing local project brief builder");
 }
 console.log("V19 local brief builder verified across three static routes.");
+
+for(const slug of ["fitflow","mizan"]){const html=readFileSync("out/work/"+slug+"/index.html","utf8");for(const locale of ["ar","tr"])check(html.includes('data-study-translation="'+locale+'"'),slug+": missing translated case study "+locale);for(const section of ["summary","problem","solution","architecture","decisions","reliability","evidence","availability"])check((html.match(new RegExp('data-translation-section="'+section+'"',"g"))??[]).length===2,slug+": incomplete translated section "+section);}
+console.log("V20 translated case study content verified.");
