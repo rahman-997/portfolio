@@ -73,7 +73,10 @@ with sync_playwright() as pw:
                           f"{name}: project preview controls missing")
                     check(fitflow_tab.get_attribute("aria-pressed") == "true",
                           f"{name}: featured project initial state missing")
+                    check(stage.locator('[data-active-project="fitflow"]').get_attribute("data-user-selected") == "false", f"{name}: initial LCP image must not animate")
                     mizan_tab.click()
+                    check(stage.locator('[data-active-project="mizan"]').get_attribute("data-user-selected") == "true", f"{name}: user-driven project transition not marked")
+                    check(stage.locator('[data-active-project="mizan"] img').evaluate("(el) => getComputedStyle(el).animationName") == "none", f"{name}: reduced motion must suppress project transition")
                     check(mizan_tab.get_attribute("aria-pressed") == "true" and
                           fitflow_tab.get_attribute("aria-pressed") == "false",
                           f"{name}: featured tab did not switch")
