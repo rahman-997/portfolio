@@ -14,7 +14,7 @@ export default function LocalizedResume({skills,projects}:{skills:readonly strin
     const labels:Readonly<Record<string,string>>=t.skillLabels;
     return <details key={locale} className={styles.resumeTranslation} lang={locale} dir={locale==="ar"?"rtl":"ltr"} data-resume-translation={locale}>
       <summary>{t.title}</summary>
-      <div className={styles.translationBody}>
+      <div className={styles.translationBody} id={`resume-${locale}`}>
         <h2>{t.name}</h2><strong>{t.role}</strong><p>{t.intro}</p>
         <section data-resume-section="profile"><h3>{t.profileTitle}</h3><p>{t.profile}</p></section>
         <section data-resume-section="education"><h3>{t.educationTitle}</h3><p>{t.education}</p><p>{t.location}</p></section>

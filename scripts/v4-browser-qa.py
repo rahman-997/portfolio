@@ -498,6 +498,10 @@ with sync_playwright() as pw:
                 check(translated.locator("[data-resume-section]").count() == 5 and translated.locator('[data-resume-section="projects"]').is_visible(), f"{name}: incomplete resume translation")
                 check(page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 2, f"{name}: translated resume overflow")
                 translated.locator("summary").click()
+            page.locator('[data-translation-links] a[href="#resume-ar"]').click()
+            page.wait_for_function("document.querySelector('[data-resume-translation=ar]').open")
+            check(page.evaluate("location.hash") == "#resume-ar", f"{name}: direct resume fragment missing")
+            page.locator('[data-resume-translation="ar"] summary').click()
             control = page.locator("[data-standalone-theme]")
             check(control.is_visible(), f"{name}: missing resume theme control")
             check(page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 2, f"{name}: resume overflow")
@@ -569,6 +573,10 @@ with sync_playwright() as pw:
                         translated.locator("summary").click()
                         check(translated.locator('[data-translation-section="architecture"]').is_visible() and translated.locator("[data-translation-section]").count() == 8, f"{name}: translated content incomplete")
                         translated.locator("summary").click()
+                page.locator('[data-translation-links] a[href="#study-tr"]').click()
+                page.wait_for_function("document.querySelector('[data-study-translation=tr]').open")
+                check(page.evaluate("location.hash") == "#study-tr", f"{name}: direct study fragment missing")
+                page.locator('[data-study-translation="tr"] summary').click()
                 expected_availability = {"fitflow":"demo","bookhaven":"demo","mizan":"source","eventify":"limited","venues-api":"api"}[slug]
                 check(page.locator(f'[data-study-availability="{expected_availability}"]').count() == 1,
                       f"{name}: availability disclosure missing")

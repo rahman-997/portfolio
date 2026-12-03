@@ -133,3 +133,6 @@ console.log("V20 translated case study content verified.");
 
 {const html=readFileSync("out/resume/index.html","utf8");for(const locale of ["ar","tr"])check(html.includes('data-resume-translation="'+locale+'"'),"missing resume translation "+locale);for(const section of ["profile","education","skills","projects","contact"])check((html.match(new RegExp('data-resume-section="'+section+'"',"g"))??[]).length===2,"incomplete translated resume "+section);}
 console.log("V22 localized resume content verified.");
+
+for(const route of ["resume","work/fitflow","work/mizan","work/bookhaven","work/eventify","work/venues-api"]){const html=readFileSync("out/"+route+"/index.html","utf8");const prefix=route==="resume"?"resume":"study";for(const lang of ["ar","tr"]){const id=prefix+"-"+lang;check(html.includes('href="#'+id+'"') && html.includes('id="'+id+'"'),route+": missing direct translation navigation "+lang);}}
+console.log("V26 translation fragment targets verified.");
