@@ -302,6 +302,18 @@ with sync_playwright() as pw:
                     check(work.locator("article").count() == 1 and
                           work.locator("article h3").first.inner_text() == "Mizan Finance",
                           f"{name}: project search failed to find Mizan")
+                    work.locator('button[data-project-view="list"]').click()
+                    check(work.locator('[data-project-layout="list"]').count() == 1 and
+                          work.locator("article").count() == 1 and
+                          not work.locator("article figure").is_visible(),
+                          f"{name}: compact layout lost filtered results or failed to hide media")
+                    work.locator('button[data-project-view="gallery"]').click()
+                    check(work.locator('[data-project-layout="gallery"]').count() == 1 and
+                          work.locator("article figure").is_visible(),
+                          f"{name}: gallery layout did not restore media")
+                    work.locator("button[data-project-reset]").click()
+                    check(work.locator("article").count() == 7 and search.input_value() == "" and availability.input_value() == "all",
+                          f"{name}: explicit filter reset failed")
                     search.fill("not-a-real-project-928364")
                     check(work.locator("article").count() == 0 and
                           work.locator("[data-empty-project-results]").is_visible(),

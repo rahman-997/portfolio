@@ -9,6 +9,12 @@ import { AVAILABILITY_COPY, availabilityOf, type AvailabilityFilter } from "./av
 
 type Filter = "all" | ProjectGroup;
 type Sort = "featured" | "name" | "study";
+type View = "gallery" | "list";
+const VIEW_COPY: Record<Locale,{label:string;gallery:string;list:string;reset:string}> = {
+  en:{label:"Project display",gallery:"Gallery",list:"Compact list",reset:"Reset project filters"},
+  ar:{label:"طريقة عرض المشاريع",gallery:"معرض",list:"قائمة مختصرة",reset:"إعادة ضبط عوامل التصفية"},
+  tr:{label:"Proje görünümü",gallery:"Galeri",list:"Kompakt liste",reset:"Proje filtrelerini sıfırla"},
+};
 const SORT_COPY: Record<Locale, {label:string; featured:string; name:string; study:string}> = {
   en:{label:"Sort projects",featured:"Featured order",name:"Name A–Z",study:"Case studies first"},
   ar:{label:"ترتيب المشاريع",featured:"الترتيب المختار",name:"حسب الاسم",study:"دراسات الحالة أولاً"},
@@ -21,6 +27,9 @@ export default function ProjectExplorer({locale,labels:t}:{locale:Locale;labels:
   const [availability,setAvailability] = useState<AvailabilityFilter>("all");
   const [sort,setSort] = useState<Sort>("featured");
   const sortCopy = SORT_COPY[locale];
+  const [view,setView] = useState<View>("gallery");
+  const viewCopy = VIEW_COPY[locale];
+  const hasFilters = filter !== "all" || query !== "" || availability !== "all" || sort !== "featured";
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const focusSearch = (event: KeyboardEvent) => {
@@ -112,7 +121,14 @@ export default function ProjectExplorer({locale,labels:t}:{locale:Locale;labels:
         {(["featured","name","study"] as const).map(value=><option key={value} value={value}>{sortCopy[value]}</option>)}
       </select>
     </div>
-    <div className={styles.projectGrid} id="portfolio-project-results">
+    <div className={styles.galleryViewBar}>
+      <div className={styles.galleryViewGroup} role="group" aria-label={viewCopy.label}>
+        {(["gallery","list"] as const).map(value=><button type="button" key={value} data-project-view={value}
+          aria-controls="portfolio-project-results" aria-pressed={view===value} onClick={()=>setView(value)}>{viewCopy[value]}</button>)}
+      </div>
+      {hasFilters && <button type="button" className={styles.galleryReset} data-project-reset onClick={resetSearch}>{viewCopy.reset}</button>}
+    </div>
+    <div className={styles.projectGrid} id="portfolio-project-results" data-project-layout={view}>
       {ordered.map(p=><article className={styles.project} key={p.id} data-project-id={p.id}>
         <div className={styles.cardTop}>
           <span className={styles.projectNumber}>{String((PROJECT_ORDER.get(p.id) ?? 0)+1).padStart(2,"0")} · {cardCopy.group[p.group]}</span>
