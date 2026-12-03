@@ -82,9 +82,9 @@ export default function ProjectExplorer({locale,labels:t}:{locale:Locale;labels:
     tr: "Gerçek proje arayüzü önizlemesi",
   }[locale];
   const cardCopy = {
-    en: { screenshot:"Real interface capture", noCapture:"No reviewed screenshot", studyLanguage:"English case study", group:{product:"Digital product",backend:"Backend system",tools:"Developer tooling"}, demo:"Open public demo", api:"API health endpoint" },
-    ar: { screenshot:"لقطة من الواجهة الحقيقية", noCapture:"لا توجد لقطة مراجَعة", studyLanguage:"دراسة بالإنجليزية", group:{product:"منتج رقمي",backend:"نظام خلفي",tools:"أدوات للمطورين"}, demo:"فتح الديمو العام", api:"نقطة فحص حالة API" },
-    tr: { screenshot:"Gerçek arayüz görüntüsü", noCapture:"İncelenmiş ekran görüntüsü yok", studyLanguage:"İngilizce proje incelemesi", group:{product:"Dijital ürün",backend:"Arka uç sistemi",tools:"Geliştirici araçları"}, demo:"Herkese açık demoyu aç", api:"API sağlık uç noktası" },
+    en: { screenshot:"Real interface capture", noCapture:"No reviewed screenshot", studyLanguage:"English, Arabic and Turkish", group:{product:"Digital product",backend:"Backend system",tools:"Developer tooling"}, demo:"Open public demo", api:"API health endpoint" },
+    ar: { screenshot:"لقطة من الواجهة الحقيقية", noCapture:"لا توجد لقطة مراجَعة", studyLanguage:"العربية والإنجليزية والتركية", group:{product:"منتج رقمي",backend:"نظام خلفي",tools:"أدوات للمطورين"}, demo:"فتح الديمو العام", api:"نقطة فحص حالة API" },
+    tr: { screenshot:"Gerçek arayüz görüntüsü", noCapture:"İncelenmiş ekran görüntüsü yok", studyLanguage:"Türkçe, İngilizce ve Arapça", group:{product:"Dijital ürün",backend:"Arka uç sistemi",tools:"Geliştirici araçları"}, demo:"Herkese açık demoyu aç", api:"API sağlık uç noktası" },
   }[locale];
   const normalizedQuery = query.trim().toLocaleLowerCase(locale);
   const filtered = PUBLIC_PROJECTS.filter(p => {
@@ -179,7 +179,7 @@ export default function ProjectExplorer({locale,labels:t}:{locale:Locale;labels:
         <p>{p.text[locale].description}</p>
         <div className={styles.pillRow}>{p.stack.map(v=><span key={v}>{v}</span>)}</div>
         <div className={styles.projectActions}>
-          {p.study?<a href={p.study} className={styles.projectPrimary} data-card-study aria-label={`${t.caseStudy} · ${p.name} · ${cardCopy.studyLanguage}`}>{t.caseStudy}<span className={styles.studyLanguage} aria-hidden="true">EN</span><span aria-hidden="true">↗</span></a>:null}
+          {p.study?<a href={p.study} className={styles.projectPrimary} data-card-study aria-label={`${t.caseStudy} · ${p.name} · ${cardCopy.studyLanguage}`}>{t.caseStudy}<span className={styles.studyLanguage} aria-hidden="true">EN · AR · TR</span><span aria-hidden="true">↗</span></a>:null}
           {p.demo?<a href={p.demo} target="_blank" rel="noopener noreferrer">{p.demoNotice ? ({en:"Interface preview · limited",ar:"معاينة الواجهة · محدودة",tr:"Arayüz önizlemesi · sınırlı"}[locale]) : p.group==="backend" ? cardCopy.api : cardCopy.demo}<span aria-hidden="true">↗</span></a>:null}
           <a href={p.source} target="_blank" rel="noopener noreferrer">{t.source}<span aria-hidden="true">↗</span></a>
           <a href={`#project-${p.id}`} data-project-permalink aria-label={`${indexCopy.link} · ${p.name}`}>{indexCopy.link}<span aria-hidden="true">#</span></a>
