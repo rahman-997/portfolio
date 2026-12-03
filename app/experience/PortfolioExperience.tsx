@@ -6,7 +6,7 @@ import { PROFILE_LINKS } from "../portfolio-data";
 import { PUBLIC_PROJECT_COUNT, PUBLIC_CASE_STUDY_COUNT } from "./projects";
 import ProjectExplorer from "./ProjectExplorer";
 import ExperienceControls from "./ExperienceControls";
-import { EvidenceSection, ProcessSection, CollaborateSection, FaqSection } from "./PortfolioExtraSections";
+import { DevelopmentProjects, EvidenceSection, ProcessSection, CollaborateSection, FaqSection } from "./PortfolioExtraSections";
 import { extraSections } from "./extra-sections";
 import type { Locale } from "./locale";
 import { TEXT } from "./locale";
@@ -87,6 +87,7 @@ export default function PortfolioExperience({locale}:{locale:Locale}) {
           <div><h2>{t.projectTitle}</h2><p>{t.projectLead}</p></div>
         </div>
         <ProjectExplorer locale={locale} labels={{filterAll:t.filterAll,filterProduct:t.filterProduct,filterBackend:t.filterBackend,filterTools:t.filterTools,projectEyebrow:t.projectEyebrow,projectCount:t.projectCount,original:t.original,fork:t.fork,caseStudy:t.caseStudy,source:t.source,repoNotice:t.repoNotice,otherLocaleNote:t.otherLocaleNote}}/>
+        <DevelopmentProjects locale={locale}/>
       </section>
 
       <EvidenceSection locale={locale}/>

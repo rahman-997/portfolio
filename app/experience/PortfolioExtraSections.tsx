@@ -7,6 +7,37 @@ import BriefBuilder from "./BriefBuilder";
 
 type Props={locale:Locale};
 
+const developmentProjects = [
+  { name: "SalesPilot AI", en: "CRM and sales follow-up workflows", ar: "إدارة علاقات العملاء ومتابعة فرص البيع", tr: "Müşteri ilişkileri ve satış takibi" },
+  { name: "TABZEST", en: "Restaurant service and itemized bill splitting", ar: "خدمة الطاولات وتقسيم الفاتورة حسب الأصناف", tr: "Masa servisi ve kalem bazında hesap paylaşımı" },
+  { name: "Smart QR Pager", en: "QR-based service requests for cafés and restaurants", ar: "طلبات خدمة عبر QR للمقاهي والمطاعم", tr: "Kafe ve restoranlar için QR ile servis çağrısı" },
+  { name: "SıraHazır Core / PULSE", en: "Queue management, appointments and service desks", ar: "إدارة الطوابير والمواعيد وشبابيك الخدمة", tr: "Sıra, randevu ve hizmet noktası yönetimi" },
+  { name: "HajarCare ClinicOS", en: "Clinic operations and staff workflows", ar: "تنظيم العمليات اليومية للعيادات وسير عمل الموظفين", tr: "Klinik operasyonları ve çalışan iş akışları" },
+  { name: "HAJAR Studio", en: "Digital products for small businesses, including menus and website templates", ar: "منتجات رقمية للمشاريع الصغيرة تشمل قوائم الطعام وقوالب المواقع", tr: "Küçük işletmeler için dijital menüler ve web sitesi şablonları" },
+  { name: "ATHRUA Studio", en: "Tools for working with local data and exporting CSV files", ar: "أدوات للتعامل مع البيانات المحلية وتصدير ملفات CSV", tr: "Yerel verilerle çalışma ve CSV dışa aktarma araçları" },
+  { name: "Digital Rug MAX", en: "A floating desktop workspace for organizing files", ar: "مساحة عائمة على سطح المكتب لتنظيم الملفات", tr: "Dosyaları düzenlemek için yüzen masaüstü çalışma alanı" },
+  { name: "Media Transfer Studio", en: "A utility for transferring photos and media files", ar: "أداة لنقل الصور وملفات الوسائط", tr: "Fotoğraf ve medya dosyalarını aktarma aracı" },
+  { name: "Analysis Studio", en: "A workspace for software analysis and architecture review", ar: "مساحة لتحليل البرمجيات ومراجعة بنيتها", tr: "Yazılım analizi ve mimari inceleme ortamı" },
+  { name: "ARENA X", en: "Sports fixtures, competition browsing and data-source health", ar: "متابعة المباريات والبطولات وحالة مصادر البيانات الرياضية", tr: "Maç takvimi, turnuvalar ve veri kaynağı durumu" },
+  { name: "AURA", en: "A multilingual creator-community platform", ar: "منصة مجتمعية متعددة اللغات لصنّاع المحتوى", tr: "İçerik üreticileri için çok dilli topluluk platformu" },
+  { name: "KIVYRO Movement Studio", en: "Fitness and movement training", ar: "تنظيم تمارين اللياقة والحركة", tr: "Fitness ve hareket antrenmanları" },
+  { name: "LIMAVYRA", en: "Children’s animation and Arabic dubbing", ar: "إنتاج رسوم متحركة للأطفال ودبلجة عربية", tr: "Çocuklar için animasyon ve Arapça seslendirme" },
+  { name: "RANA", en: "A medical study companion for organizing learning materials", ar: "رفيق دراسي لتنظيم مواد تعلّم الطب", tr: "Tıp eğitimi materyallerini düzenlemek için çalışma asistanı" },
+] as const;
+
+export function DevelopmentProjects({locale}:Props) {
+  const title = {en: "Projects in development", ar: "مشاريع قيد التطوير", tr: "Geliştirme aşamasındaki projeler"}[locale];
+  return <section className={styles.process} aria-labelledby="development-projects-heading">
+    <div className={styles.intro}><h2 id="development-projects-heading">{title}</h2></div>
+    <ul className={styles.processGrid}>
+      {developmentProjects.map(project => <li key={project.name} className={styles.processStep}>
+        <h3 dir="auto">{project.name}</h3><p>{project[locale]}</p>
+      </li>)}
+    </ul>
+  </section>;
+}
+
+
 export function EvidenceSection({locale}:Props){
   const t=extraSections[locale].evidence;
   return <section id="highlights" className={styles.evidence} aria-labelledby="highlights-heading">
