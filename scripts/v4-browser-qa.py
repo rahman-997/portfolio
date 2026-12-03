@@ -321,6 +321,14 @@ with sync_playwright() as pw:
                     work.locator("[data-empty-project-results] button").click()
                     check(work.locator("article").count() == 7 and search.input_value() == "" and availability.input_value() == "all",
                           f"{name}: clearing project search failed")
+                    project_index = work.locator("[data-project-index]")
+                    project_index.locator("summary").click()
+                    check(project_index.locator("a").count() == 7, f"{name}: project index count")
+                    project_index.locator('a[href="#project-mizan-finance"]').click()
+                    check(page.evaluate("location.hash") == "#project-mizan-finance" and
+                          work.locator("#project-mizan-finance").count() == 1,
+                          f"{name}: native project deep link failed")
+                    project_index.locator("summary").click()
                     page.locator("#ai-lab").scroll_into_view_if_needed()
                     check(page.locator("#ai-lab").get_attribute("data-atlas-motion") == "paused" and
                           page.locator("#ai-lab animateMotion").count() == 0,

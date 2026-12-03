@@ -935,3 +935,12 @@
 .projectGrid[data-project-layout="list"] .cardTop{margin-block-end:.75rem}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.galleryViewGroup button,.galleryReset{transition:background-color .16s,border-color .16s}.galleryReset:hover{border-color:var(--accent)}}
 @media(max-width:680px){.projectGrid[data-project-layout="list"] .project{padding:1rem}.galleryViewBar{align-items:flex-start}}
+
+/* V10 — native, shareable project fragments and a keyboard-friendly index. */
+.projectIndex{margin:0 0 1.25rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0 .85rem;color:var(--ink)}
+.projectIndex summary{cursor:pointer;min-height:44px;padding:.75rem 0;font-size:.82rem;font-weight:700}
+.projectIndex ul{display:flex;flex-wrap:wrap;gap:.15rem .9rem;list-style:none;margin:0;padding:0 0 .65rem}
+.projectIndex a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px;color:var(--ink);font-size:.8rem}
+.projectIndex a:focus-visible,.projectIndex summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.project[id]{scroll-margin-top:110px}
+.project:target{outline:2px solid var(--accent);outline-offset:3px}

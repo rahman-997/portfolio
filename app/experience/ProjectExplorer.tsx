@@ -20,6 +20,11 @@ const SORT_COPY: Record<Locale, {label:string; featured:string; name:string; stu
   ar:{label:"ترتيب المشاريع",featured:"الترتيب المختار",name:"حسب الاسم",study:"دراسات الحالة أولاً"},
   tr:{label:"Projeleri sırala",featured:"Öne çıkan sıra",name:"Ada göre A–Z",study:"Önce vaka çalışmaları"},
 };
+const INDEX_COPY: Record<Locale,{title:string;link:string}> = {
+  en:{title:"Jump to a project",link:"Project link"},
+  ar:{title:"انتقل إلى مشروع",link:"رابط المشروع"},
+  tr:{title:"Projeye git",link:"Proje bağlantısı"},
+};
 const PROJECT_ORDER = new Map(PUBLIC_PROJECTS.map((project,index)=>[project.id,index]));
 export default function ProjectExplorer({locale,labels:t}:{locale:Locale;labels:CatalogLabels}) {
   const [filter,setFilter] = useState<Filter>("all");
@@ -29,6 +34,7 @@ export default function ProjectExplorer({locale,labels:t}:{locale:Locale;labels:
   const sortCopy = SORT_COPY[locale];
   const [view,setView] = useState<View>("gallery");
   const viewCopy = VIEW_COPY[locale];
+  const indexCopy = INDEX_COPY[locale];
   const hasFilters = filter !== "all" || query !== "" || availability !== "all" || sort !== "featured";
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -128,8 +134,12 @@ export default function ProjectExplorer({locale,labels:t}:{locale:Locale;labels:
       </div>
       {hasFilters && <button type="button" className={styles.galleryReset} data-project-reset onClick={resetSearch}>{viewCopy.reset}</button>}
     </div>
+    {ordered.length > 0 && <details className={styles.projectIndex} data-project-index>
+      <summary>{indexCopy.title}</summary>
+      <ul>{ordered.map(p=><li key={p.id}><a href={`#project-${p.id}`}>{p.name}</a></li>)}</ul>
+    </details>}
     <div className={styles.projectGrid} id="portfolio-project-results" data-project-layout={view}>
-      {ordered.map(p=><article className={styles.project} key={p.id} data-project-id={p.id}>
+      {ordered.map(p=><article className={styles.project} key={p.id} id={`project-${p.id}`} tabIndex={-1} data-project-id={p.id}>
         <div className={styles.cardTop}>
           <span className={styles.projectNumber}>{String((PROJECT_ORDER.get(p.id) ?? 0)+1).padStart(2,"0")} · {cardCopy.group[p.group]}</span>
           <span className={p.original?styles.originalTag:styles.forkTag}>{p.original?t.original:t.fork}</span>
@@ -144,6 +154,7 @@ export default function ProjectExplorer({locale,labels:t}:{locale:Locale;labels:
           {p.study?<a href={p.study} className={styles.projectPrimary} data-card-study aria-label={`${t.caseStudy} · ${p.name} · ${cardCopy.studyLanguage}`}>{t.caseStudy}<span className={styles.studyLanguage} aria-hidden="true">EN</span><span aria-hidden="true">↗</span></a>:null}
           {p.demo?<a href={p.demo} target="_blank" rel="noopener noreferrer">{p.demoNotice ? ({en:"Interface preview · limited",ar:"معاينة الواجهة · محدودة",tr:"Arayüz önizlemesi · sınırlı"}[locale]) : p.group==="backend" ? cardCopy.api : cardCopy.demo}<span aria-hidden="true">↗</span></a>:null}
           <a href={p.source} target="_blank" rel="noopener noreferrer">{t.source}<span aria-hidden="true">↗</span></a>
+          <a href={`#project-${p.id}`} data-project-permalink aria-label={`${indexCopy.link} · ${p.name}`}>{indexCopy.link}<span aria-hidden="true">#</span></a>
         </div>
         {p.demoNotice ? <p className={styles.projectDemoNotice} data-demo-notice>{p.demoNotice[locale]}</p> : null}
       </article>)}
