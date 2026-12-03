@@ -107,3 +107,9 @@ for (const slug of ["fitflow","mizan","bookhaven","eventify","venues-api"]) {
   for (const id of ["problem","solution","architecture","decisions","reliability","evidence"]) check(html.includes('id="'+id+'"') && html.includes('href="#'+id+'"'),slug+": missing case study section "+id);
 }
 console.log("V12 case study navigation verified across five static pages.");
+
+for (const path of ["resume","work/fitflow","work/mizan","work/bookhaven","work/eventify","work/venues-api"]) {
+  const html=readFileSync("out/"+path+"/index.html","utf8");
+  check(html.includes("data-standalone-theme"),path+": standalone appearance control missing");
+}
+console.log("V14 standalone appearance controls verified.");

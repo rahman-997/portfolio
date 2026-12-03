@@ -12,6 +12,7 @@ import {
 import styles from "./case-study.module.css";
 import { PUBLIC_PROJECTS } from "../../experience/projects";
 import { availabilityOf } from "../../experience/availability";
+import StandaloneAppearance from "../../experience/StandaloneAppearance";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -109,14 +110,14 @@ export default async function CaseStudyPage({ params }: PageProps) {
   };
 
   return (
-    <main className={styles.page}>
+    <main className={styles.page} lang="en" dir="ltr">
       {[caseStudyJsonLd, breadcrumbJsonLd].map((data, index) => (
         <script key={index} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />
       ))}
 
       <header className={styles.header}>
         <Link className={styles.brand} href="/" aria-label="Back to Abdulrahman Hajar portfolio"><Image src="/favicon.svg" width={38} height={38} alt="" unoptimized data-study-brand /><strong>Abdulrahman Hajar</strong></Link>
-        <Link className={styles.back} href="/#work">← Selected work</Link>
+        <div className={styles.studyHeaderActions}><Link className={styles.back} href="/#work">← Selected work</Link><StandaloneAppearance className={styles.appearanceButton}/></div>
       </header>
 
       <article className={styles.article}>

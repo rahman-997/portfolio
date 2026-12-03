@@ -464,6 +464,34 @@ with sync_playwright() as pw:
             failures.append({"case":locale+"-no-js","error":str(exc)})
         finally:
             context.close()
+    # Direct standalone routes must restore a stored theme and retain it across navigation.
+    for width in (320, 1280):
+        context = browser.new_context(viewport={"width":width,"height":820}, reduced_motion="reduce")
+        context.add_init_script("if (!localStorage.getItem('portfolio-appearance')) localStorage.setItem('portfolio-appearance', 'light');")
+        page = context.new_page()
+        name = f"standalone-appearance-{width}"
+        try:
+            page.goto(BASE + "/resume/", wait_until="networkidle")
+            page.locator('html[data-theme="light"][lang="en"][dir="ltr"]').wait_for()
+            control = page.locator("[data-standalone-theme]")
+            check(control.is_visible(), f"{name}: missing resume theme control")
+            check(page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 2, f"{name}: resume overflow")
+            control.click()
+            page.locator('html[data-theme="dark"]').wait_for()
+            check(page.evaluate("localStorage.getItem('portfolio-appearance')") == "dark", f"{name}: theme not stored")
+            page.goto(BASE + "/work/fitflow/", wait_until="networkidle")
+            page.locator('html[data-theme="dark"][lang="en"][dir="ltr"]').wait_for()
+            page.locator("[data-standalone-theme]").click()
+            page.locator('html[data-theme="light"]').wait_for()
+            page.reload(wait_until="networkidle")
+            page.locator('html[data-theme="light"]').wait_for()
+            page.goto(BASE + "/ar/", wait_until="networkidle")
+            page.locator('html[data-theme="light"][lang="ar"][dir="rtl"]').wait_for()
+            report.append({"case":name,"status":"pass"})
+        except Exception as exc:
+            failures.append({"case":name,"error":str(exc)})
+        finally:
+            context.close()
     # Case-study QA: project pages are part of the portfolio experience.
     # Check the actual rendered heading text bounds, not only document scrollWidth
     # (overflow:hidden could otherwise hide a clipped heading).

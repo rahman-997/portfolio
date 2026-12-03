@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { PROFILE_LINKS, PROJECT_LIST } from "../portfolio-data";
 import styles from "./resume.module.css";
+import StandaloneAppearance from "../experience/StandaloneAppearance";
 
 export const metadata: Metadata = {
   title: "Résumé — Abdulrahman Hajar | Frontend Engineer & UI/UX Designer",
@@ -23,7 +24,7 @@ const featuredProjects = [...PROJECT_LIST].sort((a,b) => featuredOrder.indexOf(a
 
 export default function ResumePage() {
   return (
-    <main className={styles.page}>
+    <main className={styles.page} lang="en" dir="ltr">
       <header className={styles.header}>
         <Link className={styles.brand} href="/" aria-label="Back to Abdulrahman Hajar portfolio">
           <Image src="/favicon.svg" width={38} height={38} alt="" unoptimized data-resume-brand /><strong>Abdulrahman Hajar</strong>
@@ -32,6 +33,7 @@ export default function ResumePage() {
           <Link href="/#work">Selected work</Link>
           <a href="/Abdulrahman-Hajar-Frontend-Resume.html" target="_blank" rel="noopener noreferrer">Frontend print view ↗</a>
           <a href="/Abdulrahman-Hajar-Frontend-Resume.pdf" download>Download Frontend CV ↓</a>
+          <StandaloneAppearance className={styles.appearanceButton}/>
         </div>
       </header>
 

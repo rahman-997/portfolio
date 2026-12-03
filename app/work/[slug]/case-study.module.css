@@ -89,3 +89,11 @@
 .inquiry{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;margin-top:1.25rem;text-decoration:underline!important;text-underline-offset:3px;color:var(--accent)!important;font-weight:750}
 @media(max-width:640px){.contents,.related{width:calc(100% - 28px)}.relatedGrid{grid-template-columns:minmax(0,1fr)}.contents ol{gap:0 1rem}.hero h1{letter-spacing:-.045em}.decisionGrid article:before{margin-bottom:1rem}}
 @media print{.page{--bg:#fff;--panel:#fff;--ink:#111;--muted:#333;--line:#ddd;--line-strong:#999;--accent:#333;background:#fff;color:#111}.contents,.related{display:none}.header{position:static}}
+
+.appearanceButton{display:inline-grid;place-items:center;flex:none;width:44px;min-height:44px;padding:0;border:1px solid var(--line-strong);border-radius:8px;background:var(--panel);color:var(--ink);font-size:1.15rem;cursor:pointer}
+.appearanceButton:hover{border-color:var(--accent)}
+.appearanceButton:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media print{.appearanceButton{display:none}}
+
+.studyHeaderActions{display:flex;align-items:center;gap:.5rem;min-width:0}
+.studyHeaderActions .back{max-width:none;white-space:normal}
