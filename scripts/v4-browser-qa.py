@@ -499,6 +499,13 @@ with sync_playwright() as pw:
                     caption = page.locator("article figure figcaption")
                     check(caption.count() == 1 and len(caption.inner_text().strip()) > 12,
                           f"{name}: missing project image description")
+                check(page.locator("[data-study-brand]").count() == 1, f"{name}: editorial identity missing")
+                contents = page.locator("[data-study-contents]")
+                check(contents.locator("a").count() == 6, f"{name}: contents links missing")
+                contents.locator('a[href="#architecture"]').click()
+                check(page.evaluate("location.hash") == "#architecture" and page.locator("#architecture").count() == 1, f"{name}: native contents navigation failed")
+                related = page.locator("[data-related-studies]")
+                check(related.locator('a[href^="/work/"]').count() == 4 and related.locator(f'a[href="/work/{slug}/"]').count() == 0, f"{name}: related case studies invalid")
                 expected_availability = {"fitflow":"demo","bookhaven":"demo","mizan":"source","eventify":"limited","venues-api":"api"}[slug]
                 check(page.locator(f'[data-study-availability="{expected_availability}"]').count() == 1,
                       f"{name}: availability disclosure missing")

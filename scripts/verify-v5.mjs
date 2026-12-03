@@ -100,3 +100,10 @@ for(const file of clientChunks){
   for(const phrase of serverOnlyCopy) check(!js.includes(phrase),"Server-only copy leaked into browser chunk: "+file+" ("+phrase+")");
 }
 console.log("Client chunk copy isolation verified across "+clientChunks.length+" JS files.");
+
+for (const slug of ["fitflow","mizan","bookhaven","eventify","venues-api"]) {
+  const html=readFileSync("out/work/"+slug+"/index.html","utf8");
+  check(html.includes("data-study-brand") && html.includes("data-study-contents") && html.includes("data-related-studies"),slug+": missing editorial case study navigation");
+  for (const id of ["problem","solution","architecture","decisions","reliability","evidence"]) check(html.includes('id="'+id+'"') && html.includes('href="#'+id+'"'),slug+": missing case study section "+id);
+}
+console.log("V12 case study navigation verified across five static pages.");
