@@ -884,3 +884,27 @@
 .brandText .editorialName{font-family:Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:-.035em}
 .editorialFooter{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
 .editorialFooter img{flex:none;border-radius:5px}
+
+/* V7 editorial palette — local fonts only, no extra runtime or network requests. */
+.page,:global(html[data-theme="dark"]) .page{
+  --canvas:#1D1D1D;--surface:#262626;--surface2:#32302E;
+  --ink:#F7F3E8;--muted:#C7BFB2;--line:rgba(247,243,232,.23);
+  --accent:#F1B4A5;--accentInk:#251713;--gold:#D8B8A3;
+  --cardShadow:0 20px 50px rgba(0,0,0,.18);--softGlow:rgba(166,58,52,.12);
+}
+:global(html[data-theme="light"]) .page{
+  --canvas:#F7F3E8;--surface:#FFFCF5;--surface2:#EEE8DC;
+  --ink:#1D1D1D;--muted:#57534F;--line:rgba(29,29,29,.22);
+  --accent:#96332D;--accentInk:#FFFFFF;--gold:#78463D;
+  --cardShadow:0 16px 44px rgba(29,29,29,.08);--softGlow:rgba(166,58,52,.07);
+}
+.heroBackdrop{background:none;mask-image:none;-webkit-mask-image:none;opacity:0}
+.heroText{border-inline-start:2px solid var(--accent);padding-inline-start:clamp(14px,2vw,26px)}
+.hero h1{font-weight:680;letter-spacing:-.055em;line-height:1.1}
+.page[dir="rtl"] .hero h1,.page[dir="rtl"] .hero h1 em{letter-spacing:normal;line-height:1.25}
+.hero h1 em{color:var(--accent);font-weight:500}
+.heroEyebrow{letter-spacing:.055em}
+.liveDot{border-radius:0;transform:rotate(45deg);box-shadow:none}
+.contactStar{font-family:Georgia,"Times New Roman",serif;transform:none;opacity:.10;pointer-events:none}
+@media(max-width:680px){.heroText{padding-inline-start:12px}.hero h1{line-height:1.15}}
+@media(prefers-reduced-motion:reduce){.profileLinks a{transition:none}}

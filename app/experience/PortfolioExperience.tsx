@@ -42,7 +42,7 @@ export default function PortfolioExperience({locale}:{locale:Locale}) {
     </header>
 
     <main id="main">
-      <section id="top" className={styles.hero}>
+      <section id="top" className={styles.hero} data-editorial-hero>
         <div className={styles.heroBackdrop} aria-hidden="true"/>
         <div className={styles.heroText}>
           <p className={styles.heroEyebrow}><span className={styles.liveDot}/>{t.hello}</p>
@@ -121,8 +121,8 @@ export default function PortfolioExperience({locale}:{locale:Locale}) {
       <FaqSection locale={locale}/>
 
       <section className={styles.contact}>
-        <span className={styles.contactStar} aria-hidden="true">✳</span>
-        <p>{locale==="ar"?"لنصنع شيئاً / AH":locale==="tr"?"BİRLİKTE ÜRETELİM / AH":"LET'S BUILD / AH"}</p>
+        <span className={styles.contactStar} aria-hidden="true">R.</span>
+        <p>{locale==="ar"?"لنصنع شيئاً / RAHMAN":locale==="tr"?"BİRLİKTE ÜRETELİM / RAHMAN":"LET'S BUILD / RAHMAN"}</p>
         <h2>{t.endTitle}</h2>
         <p className={styles.contactLead}>{t.endText}</p>
         <div className={styles.actions}>

@@ -101,6 +101,7 @@ if (!homeHtml.includes(`<link rel="canonical" href="${canonicalHost}/"`)) {
 // Personal brand links must be rendered as real, safe links in all three locales.
 for (const route of ["index.html", "ar/index.html", "tr/index.html"]) {
   const html = readFileSync(join(outDir, route), "utf8");
+  if (!html.includes("data-editorial-hero")) throw new Error("Editorial hero missing: " + route);
   if (!html.includes("data-rahman-signature") || !html.includes('src="/favicon.svg"')) {
     throw new Error("Personal signature missing: " + route);
   }
