@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { PROFILE_LINKS, PROJECT_LIST } from "../portfolio-data";
 import styles from "./resume.module.css";
 
@@ -25,11 +26,11 @@ export default function ResumePage() {
     <main className={styles.page}>
       <header className={styles.header}>
         <Link className={styles.brand} href="/" aria-label="Back to Abdulrahman Hajar portfolio">
-          <span>AH</span><strong>Abdulrahman Hajar</strong>
+          <Image src="/favicon.svg" width={38} height={38} alt="" unoptimized data-resume-brand /><strong>Abdulrahman Hajar</strong>
         </Link>
         <div className={styles.headerActions}>
           <Link href="/#work">Selected work</Link>
-          <a href="/Abdulrahman-Hajar-Frontend-Resume.html" target="_blank" rel="noreferrer">Frontend print view ↗</a>
+          <a href="/Abdulrahman-Hajar-Frontend-Resume.html" target="_blank" rel="noopener noreferrer">Frontend print view ↗</a>
           <a href="/Abdulrahman-Hajar-Frontend-Resume.pdf" download>Download Frontend CV ↓</a>
         </div>
       </header>
@@ -46,8 +47,8 @@ export default function ResumePage() {
           <div><span>Role</span><strong>Frontend Engineer · UI/UX Designer · Full-Stack Developer</strong></div>
           <div><span>Education</span><strong>Computer Engineering · Nişantaşı University</strong></div>
           <div><span>Location</span><strong>Istanbul, Türkiye</strong></div>
-          <div><span>GitHub</span><a href={PROFILE_LINKS.github} target="_blank" rel="noreferrer">github.com/rahman-997 ↗</a></div>
-          <div><span>LinkedIn</span><a href={PROFILE_LINKS.linkedin} target="_blank" rel="noreferrer">LinkedIn profile ↗</a></div>
+          <div><span>GitHub</span><a href={PROFILE_LINKS.github} target="_blank" rel="noopener noreferrer">github.com/rahman-997 ↗</a></div>
+          <div><span>LinkedIn</span><a href={PROFILE_LINKS.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn profile ↗</a></div>
         </aside>
       </section>
 
