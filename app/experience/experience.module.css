@@ -944,3 +944,9 @@
 .projectIndex a:focus-visible,.projectIndex summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .project[id]{scroll-margin-top:110px}
 .project:target{outline:2px solid var(--accent);outline-offset:3px}
+
+/* V11 — explicit recovery of a filtered-out native project link. */
+.projectRecovery{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin:0 0 1rem;padding:.9rem 1rem;border:1px solid var(--accent);border-radius:8px;background:var(--surface);color:var(--ink)}
+.projectRecovery p{margin:0;font-size:.83rem;line-height:1.6}
+.projectRecovery button{min-height:44px;max-width:100%;padding:.6rem .85rem;border:1px solid var(--accent);border-radius:7px;background:var(--accent);color:var(--accentInk);font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+.projectRecovery button:focus-visible,.project:focus-visible{outline:2px solid var(--accent);outline-offset:4px}

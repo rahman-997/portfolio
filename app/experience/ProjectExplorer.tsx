@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import Image from "next/image";
 import type { Locale } from "./locale";
 import type { CatalogLabels } from "./client-labels";
@@ -25,6 +26,17 @@ const INDEX_COPY: Record<Locale,{title:string;link:string}> = {
   ar:{title:"انتقل إلى مشروع",link:"رابط المشروع"},
   tr:{title:"Projeye git",link:"Proje bağlantısı"},
 };
+const RECOVERY_COPY: Record<Locale,{hidden:string;show:string}> = {
+  en:{hidden:"The linked project is hidden by your current filters.",show:"Clear filters and open project"},
+  ar:{hidden:"المشروع المرتبط مخفي بسبب عوامل التصفية الحالية.",show:"مسح عوامل التصفية وفتح المشروع"},
+  tr:{hidden:"Bağlantıdaki proje mevcut filtreler nedeniyle gizli.",show:"Filtreleri temizle ve projeyi aç"},
+};
+function subscribeToHash(notify:()=>void) {
+  window.addEventListener("hashchange",notify);
+  return ()=>window.removeEventListener("hashchange",notify);
+}
+const readHash = ()=>window.location.hash;
+const serverHash = ()=>"";
 const PROJECT_ORDER = new Map(PUBLIC_PROJECTS.map((project,index)=>[project.id,index]));
 export default function ProjectExplorer({locale,labels:t}:{locale:Locale;labels:CatalogLabels}) {
   const [filter,setFilter] = useState<Filter>("all");
@@ -36,6 +48,8 @@ export default function ProjectExplorer({locale,labels:t}:{locale:Locale;labels:
   const viewCopy = VIEW_COPY[locale];
   const indexCopy = INDEX_COPY[locale];
   const hasFilters = filter !== "all" || query !== "" || availability !== "all" || sort !== "featured";
+  const hash = useSyncExternalStore(subscribeToHash,readHash,serverHash);
+  const recoveryCopy = RECOVERY_COPY[locale];
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const focusSearch = (event: KeyboardEvent) => {
@@ -84,7 +98,17 @@ export default function ProjectExplorer({locale,labels:t}:{locale:Locale;labels:
   const ordered = [...filtered];
   if (sort === "name") ordered.sort((a,b)=>a.name.localeCompare(b.name,"en",{sensitivity:"base"}));
   if (sort === "study") ordered.sort((a,b)=>Number(Boolean(b.study))-Number(Boolean(a.study)));
-  const resetSearch = () => { setQuery(""); setFilter("all"); setAvailability("all"); setSort("featured"); inputRef.current?.focus(); };
+  const linkedProject = PUBLIC_PROJECTS.find(p=>hash===`#project-${p.id}`);
+  const hiddenProject = linkedProject && !ordered.some(p=>p.id===linkedProject.id) ? linkedProject : undefined;
+  const clearFilters = () => { setQuery(""); setFilter("all"); setAvailability("all"); setSort("featured"); };
+  const resetSearch = () => { clearFilters(); inputRef.current?.focus(); };
+  const recoverProject = () => {
+    if (!hiddenProject) return;
+    flushSync(clearFilters);
+    const target = document.getElementById(`project-${hiddenProject.id}`);
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:"start",behavior:"instant"});
+  };
   return <>
     <div className={styles.projectToolbar}>
       <div className={styles.filterList} role="group" aria-label={t.projectEyebrow}>
@@ -134,6 +158,10 @@ export default function ProjectExplorer({locale,labels:t}:{locale:Locale;labels:
       </div>
       {hasFilters && <button type="button" className={styles.galleryReset} data-project-reset onClick={resetSearch}>{viewCopy.reset}</button>}
     </div>
+    {hiddenProject && <div className={styles.projectRecovery} data-project-recovery>
+      <p role="status">{recoveryCopy.hidden} <strong>{hiddenProject.name}</strong></p>
+      <button type="button" onClick={recoverProject}>{recoveryCopy.show}</button>
+    </div>}
     {ordered.length > 0 && <details className={styles.projectIndex} data-project-index>
       <summary>{indexCopy.title}</summary>
       <ul>{ordered.map(p=><li key={p.id}><a href={`#project-${p.id}`}>{p.name}</a></li>)}</ul>

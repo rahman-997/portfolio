@@ -329,6 +329,16 @@ with sync_playwright() as pw:
                           work.locator("#project-mizan-finance").count() == 1,
                           f"{name}: native project deep link failed")
                     project_index.locator("summary").click()
+                    search.fill("FitFlow")
+                    recovery = work.locator("[data-project-recovery]")
+                    check(recovery.is_visible() and search.input_value() == "FitFlow" and
+                          work.locator("#project-mizan-finance").count() == 0,
+                          f"{name}: hidden linked project did not preserve filters or offer recovery")
+                    recovery.locator("button").click()
+                    check(search.input_value() == "" and work.locator("article").count() == 7 and
+                          work.locator("#project-mizan-finance").evaluate("(el) => document.activeElement === el") and
+                          recovery.count() == 0,
+                          f"{name}: linked project recovery or focus failed")
                     page.locator("#ai-lab").scroll_into_view_if_needed()
                     check(page.locator("#ai-lab").get_attribute("data-atlas-motion") == "paused" and
                           page.locator("#ai-lab animateMotion").count() == 0,
