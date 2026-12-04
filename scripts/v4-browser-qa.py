@@ -48,6 +48,7 @@ with sync_playwright() as pw:
                     check(directory.locator("#tabzest a").get_attribute("href") == "https://www.linkedin.com/feed/update/urn:li:activity:7534354177750278145/", f"{name}: TABZEST evidence link changed")
                     if label == "mobile":
                         check(directory.locator("[data-development-project]").evaluate_all("items => items.filter(i => !i.querySelector('a')).every(i => i.getBoundingClientRect().height <= 180)"), f"{name}: directory is not compact on mobile")
+                    check(page.locator("[data-portfolio-header]").count() == 1, f"{name}: expected exactly one main portfolio header")
                     stage = page.locator('[data-featured-showcase]')
                     check(stage.count() == 1, f"{name}: interactive project theatre missing")
                     visual_layout = stage.evaluate("""el => {
@@ -151,7 +152,7 @@ with sync_playwright() as pw:
                         }""")
                         check(bounds["left"] >= -2 and bounds["right"] <= vw + 2,
                               f"{name}: visible hero heading text spills outside mobile viewport ({bounds}, width={vw})")
-                        header_box = page.locator("header").bounding_box()
+                        header_box = page.locator("[data-portfolio-header]").bounding_box()
                         check(header_box is not None and header_box["height"] <= 90,
                               f"{name}: mobile header still takes multiple rows")
                         github_metric = page.locator('section[class*="metrics"] > a[href="https://github.com/rahman-997"]')
@@ -159,7 +160,7 @@ with sync_playwright() as pw:
                         check(github_box is not None and github_box["height"] <= 76 and
                               github_metric.evaluate("(el) => getComputedStyle(el).whiteSpace") == "nowrap",
                               f"{name}: GitHub metric URL wraps on mobile")
-                        check(page.locator("header button[title]").first.is_visible(),
+                        check(page.locator("[data-portfolio-header] button[title]").first.is_visible(),
                               f"{name}: theme toggle hidden on mobile")
                         menu = page.locator('button[aria-controls="portfolio-mobile-links"]')
                         check(menu.is_visible() and menu.get_attribute("aria-expanded") == "false",
@@ -377,7 +378,7 @@ with sync_playwright() as pw:
                     # Theme toggle must work and persist after page navigation.
                     button = page.locator('button[title*="theme"], button[title*="الوضع"], button[title*="temaya"]')
                     if button.count() == 0:
-                        button = page.locator("header button").first
+                        button = page.locator("[data-portfolio-header] button").first
                     button.click()
                     next_theme = "light" if theme == "dark" else "dark"
                     page.locator(f'html[data-theme="{next_theme}"]').wait_for(timeout=5000)
@@ -386,13 +387,13 @@ with sync_playwright() as pw:
                     page.reload(wait_until="networkidle")
                     page.locator(f'html[data-theme="{next_theme}"]').wait_for(timeout=15000)
                     # Toggle back to initial state before taking the reference screenshot.
-                    page.locator("header button").first.click()
+                    page.locator("[data-portfolio-header] button").first.click()
                     page.locator(f'html[data-theme="{theme}"]').wait_for(timeout=5000)
                     if label == "mobile":
                         page.add_script_tag(path=os.environ.get("ATLAS_AXE_SCRIPT", "node_modules/axe-core/axe.min.js"))
                         for section_id in ("header", "top", "work", "highlights", "process", "collaborate", "faq"):
                             violations = page.evaluate("""async (section) => {
-                                const root = section === "header" ? document.querySelector("header") : document.getElementById(section);
+                                const root = section === "header" ? document.querySelector("[data-portfolio-header]") : document.getElementById(section);
                                 const issues = await axe.run(root, {
                                     runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']},
                                     rules: {'region': {enabled: false}},
@@ -463,7 +464,7 @@ with sync_playwright() as pw:
         unexpected = [path for path in paths if path == "/ar" or path == "/tr" or
                       path.startswith(("/ar/", "/tr/", "/ar.txt", "/tr.txt", "/ar.rsc", "/tr.rsc"))]
         check(not unexpected, f"Unrequested locale routes downloaded: {unexpected}")
-        page.locator('header a[href="/ar/"]:visible').first.click()
+        page.locator('[data-portfolio-header] a[href="/ar/"]:visible').first.click()
         page.wait_for_url(BASE + "/ar/", timeout=15000)
         page.locator('html[lang="ar"][dir="rtl"]').wait_for(timeout=15000)
         report.append({"case":"locale-navigation-no-prefetch","status":"pass"})

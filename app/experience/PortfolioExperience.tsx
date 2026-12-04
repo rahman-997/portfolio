@@ -22,7 +22,7 @@ export default function PortfolioExperience({locale}:{locale:Locale}) {
   const studio=STUDIO_HERO[locale];
   return <div className={styles.page} lang={locale} dir={locale==="ar"?"rtl":"ltr"}>
     <a className={styles.skip} href="#main">{t.skip}</a>
-    <header className={styles.header}>
+    <header className={styles.header} data-portfolio-header="true">
       <a className={styles.brand} href="#top" aria-label="Abdulrahman Hajar">
         <span className={styles.monogram} data-rahman-signature><Image src="/favicon.svg" width={48} height={48} alt="" unoptimized /></span>
         <span className={styles.brandText}><strong className={styles.editorialName}>Abdulrahman Hajar</strong><small>{t.role}</small></span>

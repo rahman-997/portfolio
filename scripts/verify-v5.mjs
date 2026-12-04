@@ -142,3 +142,6 @@ console.log("V32 first-screen hierarchy verified.");
 
 for(const route of ["index.html","ar/index.html","tr/index.html"]){const html=readFileSync("out/"+route,"utf8");check(html.includes("data-development-directory")&&html.includes("data-development-count"),route+": development directory missing");const items=[...html.matchAll(/<li\b[^>]*\bdata-development-project="true"(?=[\s>])[^>]*>/g)];check(items.length===15,route+": development project inventory mismatch (found "+items.length+")");check(html.includes('id="tabzest"')&&html.includes("https://www.linkedin.com/feed/update/urn:li:activity:7534354177750278145/"),route+": TABZEST evidence anchor or link missing");}
 console.log("V33 development directory inventory verified.");
+
+for(const route of ["index.html","ar/index.html","tr/index.html"]){const html=readFileSync("out/"+route,"utf8");check((html.match(/<header\b[^>]*\bdata-portfolio-header="true"(?=[\s>])[^>]*>/g)??[]).length===1,route+": expected exactly one portfolio header");}
+console.log("V35 primary header scope verified.");
