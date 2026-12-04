@@ -30,7 +30,7 @@ export function DevelopmentProjects({locale}:Props) {
   return <section className={styles.developmentDirectory} data-development-directory aria-labelledby="development-projects-heading">
     <header className={styles.directoryHeader}><h2 id="development-projects-heading">{title}</h2><span data-development-count>{developmentProjects.length}</span></header>
     <ul className={styles.directoryGrid}>
-      {developmentProjects.map(project => <li key={project.name} id={"anchor" in project ? project.anchor : undefined} className={styles.directoryItem} data-development-project>
+      {developmentProjects.map(project => <li key={project.name} id={"anchor" in project ? project.anchor : undefined} className={styles.directoryItem} data-development-project="true">
         <h3 dir="auto">{project.name}</h3><p>{project[locale]}</p>
         {"demoPost" in project && <a className={styles.directoryLink} href={project.demoPost}>
           {{en: "Watch the TABZEST bill split on LinkedIn", ar: "شاهد تقسيم الفاتورة في TABZEST على لينكدإن", tr: "TABZEST ile hesap paylaşımını LinkedIn’de izleyin"}[locale]}
