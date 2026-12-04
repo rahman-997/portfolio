@@ -136,3 +136,6 @@ console.log("V22 localized resume content verified.");
 
 for(const route of ["resume","work/fitflow","work/mizan","work/bookhaven","work/eventify","work/venues-api"]){const html=readFileSync("out/"+route+"/index.html","utf8");const prefix=route==="resume"?"resume":"study";for(const lang of ["ar","tr"]){const id=prefix+"-"+lang;check(html.includes('href="#'+id+'"') && html.includes('id="'+id+'"'),route+": missing direct translation navigation "+lang);}}
 console.log("V26 translation fragment targets verified.");
+
+for(const route of ["resume","work/fitflow","work/mizan","work/bookhaven","work/eventify","work/venues-api"]){const html=readFileSync("out/"+route+"/index.html","utf8");check(html.indexOf("<h1")>=0&&html.indexOf("<h1")<html.indexOf("data-reader-navigation"),route+": title must precede expanded language panel");check(html.includes("data-hero-language-jump"),route+": missing compact language shortcuts");}
+console.log("V32 first-screen hierarchy verified.");

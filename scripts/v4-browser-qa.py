@@ -490,6 +490,8 @@ with sync_playwright() as pw:
             page.goto(BASE + "/resume/", wait_until="networkidle")
             page.locator('html[data-theme="light"][lang="en"][dir="ltr"]').wait_for()
             reader = page.locator("[data-reader-navigation]")
+            check(page.locator("h1").bounding_box()["y"] < reader.bounding_box()["y"], f"{name}: resume heading below language panel")
+            check(page.locator("[data-hero-language-jump] a").count() == 2, f"{name}: missing compact resume language shortcuts")
             check(reader.locator('a[href="/ar/#about"]').count() == 1 and reader.locator('a[href="/tr/#about"]').count() == 1, f"{name}: resume locale links missing")
             for language, direction in (("ar","rtl"),("tr","ltr")):
                 translated = page.locator(f'[data-resume-translation="{language}"]')
@@ -539,6 +541,8 @@ with sync_playwright() as pw:
                 title = page.locator("article h1")
                 check(title.count() == 1 and title.is_visible(),
                       f"{name}: missing visible title")
+                check(title.bounding_box()["y"] < page.locator("[data-reader-navigation]").bounding_box()["y"], f"{name}: project title below language panel")
+                check(page.locator("[data-hero-language-jump] a").count() == 2, f"{name}: missing compact case-study language shortcuts")
                 text_bounds = title.evaluate("""(el) => {
                     const range = document.createRange();
                     range.selectNodeContents(el);
@@ -589,6 +593,7 @@ with sync_playwright() as pw:
                 overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
                 check(overflow <= 2, f"{name}: horizontal overflow {overflow}px")
                 if width == 390 and slug in ("mizan", "fitflow", "bookhaven"):
+                    page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
                     page.screenshot(path=str(OUT/(name+".png")), animations="disabled")
                 report.append({"case":name,"status":"pass","overflow":overflow})
                 print("PASS", name, flush=True)

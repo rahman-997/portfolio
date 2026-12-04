@@ -38,8 +38,6 @@ export default function ResumePage() {
           <StandaloneAppearance className={styles.appearanceButton}/>
         </div>
       </header>
-      <ReaderNavigation fragment="about" hasTranslation/>
-      <LocalizedResume skills={skills} projects={featuredProjects}/>
 
       <section className={styles.hero}>
         <div>
@@ -48,6 +46,7 @@ export default function ResumePage() {
           <p className={styles.lede}>
             Frontend-focused software engineer and Computer Engineering student creating responsive React and Next.js products, accessible UI/UX, multilingual RTL interfaces, and reliable full-stack experiences.
           </p>
+          <nav className={styles.languageJump} aria-label="Read in another language" data-hero-language-jump><a href="#resume-ar" lang="ar" dir="rtl">العربية</a><a href="#resume-tr" lang="tr">Türkçe</a></nav>
         </div>
         <aside className={styles.snapshot} aria-label="Professional snapshot">
           <div><span>Role</span><strong>Frontend Engineer · UI/UX Designer · Full-Stack Developer</strong></div>
@@ -57,6 +56,9 @@ export default function ResumePage() {
           <div><span>LinkedIn</span><a href={PROFILE_LINKS.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn profile ↗</a></div>
         </aside>
       </section>
+
+      <ReaderNavigation fragment="about" hasTranslation/>
+      <LocalizedResume skills={skills} projects={featuredProjects}/>
 
       <div className={styles.content}>
         <section className={styles.section}>

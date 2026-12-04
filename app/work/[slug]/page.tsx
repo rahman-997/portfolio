@@ -122,14 +122,13 @@ export default async function CaseStudyPage({ params }: PageProps) {
         <Link className={styles.brand} href="/" aria-label="Back to Abdulrahman Hajar portfolio"><Image src="/favicon.svg" width={38} height={38} alt="" unoptimized data-study-brand /><strong>Abdulrahman Hajar</strong></Link>
         <div className={styles.studyHeaderActions}><Link className={styles.back} href="/#work">← Selected work</Link><StandaloneAppearance className={styles.appearanceButton}/></div>
       </header>
-      <ReaderNavigation fragment="work" arabic={card?.text.ar} turkish={card?.text.tr} hasTranslation={Boolean(TRANSLATIONS[slug as ProjectSlug])}/>
-      <LocalizedStudy slug={slug as ProjectSlug} source={study.source}/>
 
       <article className={styles.article}>
         <section className={styles.hero}>
           <p className={styles.eyebrow}>{study.eyebrow}</p>
           <h1>{study.name}</h1>
           <p className={styles.summary}>{study.summary}</p>
+          <nav className={styles.languageJump} aria-label="Read in another language" data-hero-language-jump><a href="#study-ar" lang="ar" dir="rtl">العربية</a><a href="#study-tr" lang="tr">Türkçe</a></nav>
           <div className={styles.actions}>
             {study.live ? <a href={study.live} target="_blank" rel="noopener noreferrer" data-study-demo={availability}>{demoLabel} ↗</a> : null}
             {study.runtime ? <a href={study.runtime} target="_blank" rel="noopener noreferrer">Runtime health ↗</a> : null}
@@ -139,6 +138,9 @@ export default async function CaseStudyPage({ params }: PageProps) {
           <div className={styles.stack}>{study.stack.map((item) => <span key={item}>{item}</span>)}</div>
           {study.cover ? <figure className={styles.cover}><Image unoptimized src={study.cover} alt={`${study.name} project preview`} width={coverDimensions.width} height={coverDimensions.height} sizes="(max-width: 1240px) calc(100vw - 48px), 1240px" priority /><figcaption className={styles.coverCaption}>{coverCaption}</figcaption></figure> : null}
         </section>
+
+      <ReaderNavigation fragment="work" arabic={card?.text.ar} turkish={card?.text.tr} hasTranslation={Boolean(TRANSLATIONS[slug as ProjectSlug])}/>
+      <LocalizedStudy slug={slug as ProjectSlug} source={study.source}/>
 
         <nav className={styles.contents} aria-label="Case study contents" data-study-contents>
           <p>IN THIS CASE STUDY</p>
