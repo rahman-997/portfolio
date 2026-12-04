@@ -43,6 +43,11 @@ with sync_playwright() as pw:
                     page.locator(f'html[data-theme="{theme}"]').wait_for(timeout=15000)
                     check(page.locator("html").get_attribute("lang") == locale,
                           f"{name}: wrong html lang")
+                    directory = page.locator("[data-development-directory]")
+                    check(directory.count() == 1 and directory.locator("[data-development-project]").count() == 15, f"{name}: incomplete development directory")
+                    check(directory.locator("#tabzest a").get_attribute("href") == "https://www.linkedin.com/feed/update/urn:li:activity:7534354177750278145/", f"{name}: TABZEST evidence link changed")
+                    if label == "mobile":
+                        check(directory.locator("[data-development-project]").evaluate_all("items => items.filter(i => !i.querySelector('a')).every(i => i.getBoundingClientRect().height <= 180)"), f"{name}: directory is not compact on mobile")
                     stage = page.locator('[data-featured-showcase]')
                     check(stage.count() == 1, f"{name}: interactive project theatre missing")
                     visual_layout = stage.evaluate("""el => {

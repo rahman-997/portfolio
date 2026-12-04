@@ -27,12 +27,12 @@ const developmentProjects = [
 
 export function DevelopmentProjects({locale}:Props) {
   const title = {en: "Projects in development", ar: "مشاريع قيد التطوير", tr: "Geliştirme aşamasındaki projeler"}[locale];
-  return <section className={styles.process} aria-labelledby="development-projects-heading">
-    <div className={styles.intro}><h2 id="development-projects-heading">{title}</h2></div>
-    <ul className={styles.processGrid}>
-      {developmentProjects.map(project => <li key={project.name} id={"anchor" in project ? project.anchor : undefined} className={styles.processStep}>
+  return <section className={styles.developmentDirectory} data-development-directory aria-labelledby="development-projects-heading">
+    <header className={styles.directoryHeader}><h2 id="development-projects-heading">{title}</h2><span data-development-count>{developmentProjects.length}</span></header>
+    <ul className={styles.directoryGrid}>
+      {developmentProjects.map(project => <li key={project.name} id={"anchor" in project ? project.anchor : undefined} className={styles.directoryItem} data-development-project>
         <h3 dir="auto">{project.name}</h3><p>{project[locale]}</p>
-        {"demoPost" in project && <a href={project.demoPost}>
+        {"demoPost" in project && <a className={styles.directoryLink} href={project.demoPost}>
           {{en: "Watch the TABZEST bill split on LinkedIn", ar: "شاهد تقسيم الفاتورة في TABZEST على لينكدإن", tr: "TABZEST ile hesap paylaşımını LinkedIn’de izleyin"}[locale]}
         </a>}
       </li>)}

@@ -139,3 +139,6 @@ console.log("V26 translation fragment targets verified.");
 
 for(const route of ["resume","work/fitflow","work/mizan","work/bookhaven","work/eventify","work/venues-api"]){const html=readFileSync("out/"+route+"/index.html","utf8");check(html.indexOf("<h1")>=0&&html.indexOf("<h1")<html.indexOf("data-reader-navigation"),route+": title must precede expanded language panel");check(html.includes("data-hero-language-jump"),route+": missing compact language shortcuts");}
 console.log("V32 first-screen hierarchy verified.");
+
+for(const route of ["index.html","ar/index.html","tr/index.html"]){const html=readFileSync("out/"+route,"utf8");check(html.includes("data-development-directory")&&html.includes("data-development-count"),route+": development directory missing");check((html.match(/data-development-project(?:=""|(?=[\s>]))/g)??[]).length===15,route+": development project inventory mismatch");check(html.includes('id="tabzest"')&&html.includes("https://www.linkedin.com/feed/update/urn:li:activity:7534354177750278145/"),route+": TABZEST evidence anchor or link missing");}
+console.log("V33 development directory inventory verified.");
