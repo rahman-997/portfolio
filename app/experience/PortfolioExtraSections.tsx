@@ -9,7 +9,7 @@ type Props={locale:Locale};
 
 const developmentProjects = [
   { name: "SalesPilot AI", en: "CRM and sales follow-up workflows", ar: "إدارة علاقات العملاء ومتابعة فرص البيع", tr: "Müşteri ilişkileri ve satış takibi" },
-  { name: "TABZEST", en: "Restaurant service and itemized bill splitting", ar: "خدمة الطاولات وتقسيم الفاتورة حسب الأصناف", tr: "Masa servisi ve kalem bazında hesap paylaşımı" },
+  { name: "TABZEST", anchor: "tabzest", demoPost: "https://www.linkedin.com/feed/update/urn:li:activity:7534354177750278145/", en: "Restaurant service and itemized bill splitting", ar: "خدمة الطاولات وتقسيم الفاتورة حسب الأصناف", tr: "Masa servisi ve kalem bazında hesap paylaşımı" },
   { name: "Smart QR Pager", en: "QR-based service requests for cafés and restaurants", ar: "طلبات خدمة عبر QR للمقاهي والمطاعم", tr: "Kafe ve restoranlar için QR ile servis çağrısı" },
   { name: "SıraHazır Core / PULSE", en: "Queue management, appointments and service desks", ar: "إدارة الطوابير والمواعيد وشبابيك الخدمة", tr: "Sıra, randevu ve hizmet noktası yönetimi" },
   { name: "HajarCare ClinicOS", en: "Clinic operations and staff workflows", ar: "تنظيم العمليات اليومية للعيادات وسير عمل الموظفين", tr: "Klinik operasyonları ve çalışan iş akışları" },
@@ -30,8 +30,11 @@ export function DevelopmentProjects({locale}:Props) {
   return <section className={styles.process} aria-labelledby="development-projects-heading">
     <div className={styles.intro}><h2 id="development-projects-heading">{title}</h2></div>
     <ul className={styles.processGrid}>
-      {developmentProjects.map(project => <li key={project.name} className={styles.processStep}>
+      {developmentProjects.map(project => <li key={project.name} id={"anchor" in project ? project.anchor : undefined} className={styles.processStep}>
         <h3 dir="auto">{project.name}</h3><p>{project[locale]}</p>
+        {"demoPost" in project && <a href={project.demoPost}>
+          {{en: "Watch the TABZEST bill split on LinkedIn", ar: "شاهد تقسيم الفاتورة في TABZEST على لينكدإن", tr: "TABZEST ile hesap paylaşımını LinkedIn’de izleyin"}[locale]}
+        </a>}
       </li>)}
     </ul>
   </section>;
