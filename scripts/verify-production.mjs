@@ -124,7 +124,9 @@ if (expectedSha && !homeHtml.includes(`data-deploy-commit="${expectedSha}"`)) {
 
 const manifestResponse = await request("/manifest.webmanifest");
 const manifest = await manifestResponse.json();
-if (manifest.theme_color !== "#07100f" || manifest.background_color !== "#07100f") {
+// Default to the review candidate identity; explicitly pin the legacy color when observing an older deployed commit.
+const expectedThemeColor = process.env.EXPECTED_THEME_COLOR ?? "#1D1D1D";
+if (manifest.theme_color !== expectedThemeColor || manifest.background_color !== expectedThemeColor) {
   throw new Error("Production manifest theme colors do not match the portfolio identity");
 }
 for (const icon of ["/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-maskable-512.png"]) {

@@ -70,7 +70,7 @@ jobs:
           exit "$audit_status"
 
       - name: Verify and package review-only static candidate
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/digital-studio-conversion-2026-11-24'
+        if: (github.event_name == 'push' && (github.ref == 'refs/heads/feat/digital-studio-conversion-2026-11-24' || github.ref == 'refs/heads/feat/personal-brand-2027-20261202')) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feat/personal-brand-2027-20261202')
         run: |
           node scripts/release-candidate.mjs create out release-manifest.json "$GITHUB_SHA"
           node scripts/release-candidate.mjs verify out release-manifest.json
@@ -84,7 +84,7 @@ jobs:
           node scripts/verify-candidate-http.mjs release-manifest.json http://127.0.0.1:4173
 
       - name: Upload static candidate for owner review (not deployment)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/digital-studio-conversion-2026-11-24'
+        if: (github.event_name == 'push' && (github.ref == 'refs/heads/feat/digital-studio-conversion-2026-11-24' || github.ref == 'refs/heads/feat/personal-brand-2027-20261202')) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feat/personal-brand-2027-20261202')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: portfolio-review-${{ github.sha }}

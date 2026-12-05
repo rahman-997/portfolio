@@ -1,0 +1,3 @@
+# V14 — Appearance continuity
+
+Shared appearance hook extracted from the already tested homepage implementation. English résumé and five English case study routes now restore the same stored theme, offer a 44px theme button and set English language/direction on entry. Existing locale and homepage defaults preserved. Print layouts unchanged in intent; mobile header adjusted to fit the extra control. Added browser assertions at 320px and 1280px for direct light entry, toggle, cross-page persistence, reload and Arabic RTL return. Added static assertions. No new dependencies or analytics. No production changes. Visual approval, actual-device review, complete V14 workflow results and original logo direction remain open. This is not a new logo.
