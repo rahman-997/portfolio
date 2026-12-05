@@ -53,10 +53,11 @@ export default function ProjectExplorer({locale,labels:t}:{locale:Locale;labels:
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const focusSearch = (event: KeyboardEvent) => {
-      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key !== "/" || !event.altKey || event.ctrlKey || event.metaKey ||
+          event.getModifierState("AltGraph") || event.isComposing || event.repeat || event.defaultPrevented) return;
       const target = event.target;
       if (target instanceof HTMLElement && (
-        target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
+        target.isContentEditable || target.closest('input, textarea, select, [role="textbox"]')
       )) return;
       event.preventDefault();
       inputRef.current?.focus();
@@ -72,9 +73,9 @@ export default function ProjectExplorer({locale,labels:t}:{locale:Locale;labels:
     {id:"tools",label:t.filterTools}
   ];
   const searchCopy = {
-    en: { label: "Search projects or technologies", placeholder: "Try React, Mizan or API…", clear: "Clear search", empty: "No matching projects. Try another keyword or reset the filters.", reset: "Show all projects", hint: "Press / to search" },
-    ar: { label: "ابحث عن مشروع أو تقنية", placeholder: "جرّب React أو Mizan أو API…", clear: "مسح البحث", empty: "ما لقينا مشاريع مطابقة. جرّب كلمة ثانية أو امسح الفلاتر.", reset: "عرض كل المشاريع", hint: "اضغط / للبحث" },
-    tr: { label: "Proje veya teknoloji ara", placeholder: "React, Mizan veya API deneyin…", clear: "Aramayı temizle", empty: "Eşleşen proje bulunamadı. Başka bir kelime deneyin veya filtreleri sıfırlayın.", reset: "Tüm projeleri göster", hint: "Aramak için / tuşuna basın" },
+    en: { label: "Search projects or technologies", placeholder: "Try React, Mizan or API…", clear: "Clear search", empty: "No matching projects. Try another keyword or reset the filters.", reset: "Show all projects", hint: "Press Alt + / to search" },
+    ar: { label: "ابحث عن مشروع أو تقنية", placeholder: "جرّب React أو Mizan أو API…", clear: "مسح البحث", empty: "ما لقينا مشاريع مطابقة. جرّب كلمة ثانية أو امسح الفلاتر.", reset: "عرض كل المشاريع", hint: "اضغط Alt + / للبحث" },
+    tr: { label: "Proje veya teknoloji ara", placeholder: "React, Mizan veya API deneyin…", clear: "Aramayı temizle", empty: "Eşleşen proje bulunamadı. Başka bir kelime deneyin veya filtreleri sıfırlayın.", reset: "Tüm projeleri göster", hint: "Aramak için Alt + / tuşlarına basın" },
   }[locale];
   const previewLabel = {
     en: "Real project interface preview",
@@ -127,9 +128,9 @@ export default function ProjectExplorer({locale,labels:t}:{locale:Locale;labels:
             value={query} placeholder={searchCopy.placeholder}
             onChange={event => setQuery(event.target.value)}
             onKeyDown={event => { if (event.key === "Escape" && query) { event.preventDefault(); setQuery(""); } }}
-            aria-controls="portfolio-project-results" />
+            aria-controls="portfolio-project-results" aria-keyshortcuts="Alt+/" />
           {query ? <button type="button" aria-label={searchCopy.clear}
-            onClick={() => { setQuery(""); inputRef.current?.focus(); }}>×</button> : <kbd aria-hidden="true">/</kbd>}
+            onClick={() => { setQuery(""); inputRef.current?.focus(); }}>×</button> : <kbd aria-hidden="true" dir="ltr">Alt + /</kbd>}
         </div>
       </div>
       <span className={styles.projectSearchHint}>{searchCopy.hint}</span>
