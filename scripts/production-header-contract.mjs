@@ -15,3 +15,39 @@ export function assessSecurityHeaders(headers) {
   });
   return {status:checks.every(item=>item.status==="pass")?"pass":"incomplete",checks};
 }
+
+
+export const PRODUCTION_HTML_ROUTES = Object.freeze([
+  "/", "/ar/", "/tr/", "/resume/", "/work/eventify/", "/work/bookhaven/",
+  "/work/fitflow/", "/work/mizan/", "/work/venues-api/",
+]);
+
+export function validateExpectedSha(value) {
+  if (value === null) return;
+  if (!/^[a-f0-9]{40}$/.test(value)) throw new Error("Expected full lowercase Git SHA");
+}
+
+// Verify each document, not just the homepage: mixed cache revisions are not a pass.
+export function assessProductionPage(path, html, headers, expectedSha) {
+  validateExpectedSha(expectedSha);
+  if (!PRODUCTION_HTML_ROUTES.includes(path)) throw new Error("Unexpected production HTML route: " + path);
+  const body = html.match(/<body\b[^>]*>/i)?.[0] ?? "";
+  const markers = [...body.matchAll(/\sdata-deploy-commit="([^"]+)"/g)];
+  const actual = markers.length === 1 ? markers[0][1] : null;
+  if (!actual || !/^[a-f0-9]{40}$/.test(actual)) throw new Error("Missing or invalid deploy marker: " + path);
+  if (expectedSha !== null && actual !== expectedSha) throw new Error("Deploy marker mismatch: " + path + " expected " + expectedSha + ", got " + actual);
+  return {path, commit:actual, ...assessSecurityHeaders(headers)};
+}
+
+export function assessProductionPageSet(pages, expectedSha) {
+  validateExpectedSha(expectedSha);
+  const seen = new Set();
+  for (const page of pages) {
+    if (!PRODUCTION_HTML_ROUTES.includes(page.path) || seen.has(page.path)) throw new Error("Duplicate or unexpected production page: " + page.path);
+    seen.add(page.path);
+    if (page.commit !== expectedSha && expectedSha !== null) throw new Error("Mixed revision: " + page.path);
+  }
+  for (const path of PRODUCTION_HTML_ROUTES) if (!seen.has(path)) throw new Error("Missing production page: " + path);
+  if (new Set(pages.map(page => page.commit)).size !== 1) throw new Error("Mixed production revisions");
+  return pages.filter(page => page.status !== "pass");
+}
