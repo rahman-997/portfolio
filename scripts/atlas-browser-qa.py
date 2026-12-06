@@ -64,7 +64,8 @@ def assert_accessibility_names(page, viewport):
         for node in tree
         if not node.get("ignored") and node.get("name")
     }
-    for expected in ("Explore Architecture", "Explore Interface", "Network",
+    for expected in ("PLAN Architecture", "UI Interface", "API Backend", "DB Data",
+                     "AI AI / MCP", "JOBS Async work", "QA Verification", "SHIP Delivery", "Network",
                      "Neural portrait", "System flow", "Previous discipline",
                      "Next discipline"):
         check(expected in available, f"{viewport}: missing accessible name: {expected}")
@@ -155,7 +156,7 @@ with sync_playwright() as playwright:
                 check(title_box is not None and title_box["x"] >= -2 and
                       title_box["x"] + title_box["width"] <= vw + 2,
                       f"{name}: hero heading box exceeds viewport width")
-            nodes = page.locator("#ai-lab button[aria-label^='Explore ']")
+            nodes = page.locator("#ai-lab button[data-atlas-node][aria-pressed]")
             check(nodes.count() == 8, f"{name}: expected 8 disciplines")
             network = page.locator("#ai-lab [role='group'][aria-label^='Select an engineering discipline']")
             # Measure the whole graph in one browser frame: separate bounding_box
@@ -166,7 +167,7 @@ with sync_playwright() as playwright:
                     x:r.left, y:r.top, width:r.width, height:r.height
                 });
                 const nodes = Array.from(root.querySelectorAll(
-                    'button[aria-label^="Explore "]'
+                    'button[data-atlas-node][aria-pressed]'
                 )).map(el => box(el.getBoundingClientRect()));
                 return {root:box(rect),nodes};
             }""")
@@ -182,11 +183,11 @@ with sync_playwright() as playwright:
                     check(not overlaps(boxes[i], boxes[j]),
                           f"{name}: nodes {i} and {j} overlap")
 
-            page.get_by_role("button", name="Explore Architecture").focus()
+            page.get_by_role("button", name="PLAN Architecture", exact=True).focus()
             page.keyboard.press("ArrowRight")
             check(page.get_by_role("heading", name="Interface", exact=True).count() == 1,
                   f"{name}: arrow key did not update inspector")
-            check(page.get_by_role("button", name="Explore Interface").evaluate(
+            check(page.get_by_role("button", name="UI Interface", exact=True).evaluate(
                 "(node) => node === document.activeElement"),
                   f"{name}: keyboard did not transfer focus")
             page.get_by_role("button", name="Next discipline").click()

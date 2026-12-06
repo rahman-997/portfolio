@@ -12,6 +12,10 @@ import {
 import styles from "./case-study.module.css";
 import { PUBLIC_PROJECTS } from "../../experience/projects";
 import { availabilityOf } from "../../experience/availability";
+import StandaloneAppearance from "../../experience/StandaloneAppearance";
+import ReaderNavigation from "../../experience/ReaderNavigation";
+import LocalizedStudy from "./LocalizedStudy";
+import { TRANSLATIONS } from "./study-translations";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -73,6 +77,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
         ? "Real public storefront screenshot captured from the unauthenticated demo on 24 November 2026. No customer account accessed."
         : "Project preview.";
 
+  const related = PROJECT_SLUGS.filter(item => item !== slug).map(item => ({ slug: item, name: PROJECTS[item].name, summary: PROJECTS[item].summary }));
   const canonicalUrl = `${SITE_URL}/work/${slug}/`;
   const caseStudyJsonLd = {
     "@context": "https://schema.org",
@@ -108,14 +113,14 @@ export default async function CaseStudyPage({ params }: PageProps) {
   };
 
   return (
-    <main className={styles.page}>
+    <main className={styles.page} lang="en" dir="ltr">
       {[caseStudyJsonLd, breadcrumbJsonLd].map((data, index) => (
         <script key={index} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />
       ))}
 
       <header className={styles.header}>
-        <Link className={styles.brand} href="/" aria-label="Back to Abdulrahman Hajar portfolio"><span>AH</span><strong>Abdulrahman Hajar</strong></Link>
-        <Link className={styles.back} href="/#work">← Selected work</Link>
+        <Link className={styles.brand} href="/" aria-label="Back to Abdulrahman Hajar portfolio"><Image src="/favicon.svg" width={38} height={38} alt="" unoptimized data-study-brand /><strong>Abdulrahman Hajar</strong></Link>
+        <div className={styles.studyHeaderActions}><Link className={styles.back} href="/#work">← Selected work</Link><StandaloneAppearance className={styles.appearanceButton}/></div>
       </header>
 
       <article className={styles.article}>
@@ -123,50 +128,64 @@ export default async function CaseStudyPage({ params }: PageProps) {
           <p className={styles.eyebrow}>{study.eyebrow}</p>
           <h1>{study.name}</h1>
           <p className={styles.summary}>{study.summary}</p>
+          <nav className={styles.languageJump} aria-label="Read in another language" data-hero-language-jump><a href="#study-ar" lang="ar" dir="rtl">العربية</a><a href="#study-tr" lang="tr">Türkçe</a></nav>
           <div className={styles.actions}>
             {study.live ? <a href={study.live} target="_blank" rel="noopener noreferrer" data-study-demo={availability}>{demoLabel} ↗</a> : null}
-            {study.runtime ? <a href={study.runtime} target="_blank" rel="noreferrer">Runtime health ↗</a> : null}
-            <a href={study.source} target="_blank" rel="noreferrer">Inspect source ↗</a>
+            {study.runtime ? <a href={study.runtime} target="_blank" rel="noopener noreferrer">Runtime health ↗</a> : null}
+            <a href={study.source} target="_blank" rel="noopener noreferrer">Inspect source ↗</a>
           </div>
           <p className={styles.evidenceNotice} data-study-availability={availability}>{evidenceNote}</p>
           <div className={styles.stack}>{study.stack.map((item) => <span key={item}>{item}</span>)}</div>
           {study.cover ? <figure className={styles.cover}><Image unoptimized src={study.cover} alt={`${study.name} project preview`} width={coverDimensions.width} height={coverDimensions.height} sizes="(max-width: 1240px) calc(100vw - 48px), 1240px" priority /><figcaption className={styles.coverCaption}>{coverCaption}</figcaption></figure> : null}
         </section>
 
-        <section className={styles.splitSection}>
+      <ReaderNavigation fragment="work" arabic={card?.text.ar} turkish={card?.text.tr} hasTranslation={Boolean(TRANSLATIONS[slug as ProjectSlug])}/>
+      <LocalizedStudy slug={slug as ProjectSlug} source={study.source}/>
+
+        <nav className={styles.contents} aria-label="Case study contents" data-study-contents>
+          <p>IN THIS CASE STUDY</p>
+          <ol>{[["problem","Problem"],["solution","Solution"],["architecture","Architecture"],["decisions","Engineering decisions"],["reliability","Reliability"],["evidence","Evidence"]].map(([id,label])=><li key={id}><a href={`#${id}`}>{label}</a></li>)}</ol>
+        </nav>
+        <section className={styles.splitSection} id="problem">
           <div><span>01</span><h2>Problem</h2></div>
           <p>{study.problem}</p>
         </section>
 
-        <section className={styles.splitSection}>
+        <section className={styles.splitSection} id="solution">
           <div><span>02</span><h2>Solution</h2></div>
           <p>{study.solution}</p>
         </section>
 
-        <section className={styles.architectureSection}>
+        <section className={styles.architectureSection} id="architecture">
           <div className={styles.sectionTitle}><span>03</span><h2>Architecture</h2></div>
           <div className={styles.architectureFlow}>{study.architecture.map((item, index) => <div key={item}><span>{String(index + 1).padStart(2, "0")}</span><p>{item}</p></div>)}</div>
         </section>
 
-        <section className={styles.section}>
+        <section className={styles.section} id="decisions">
           <div className={styles.sectionTitle}><span>04</span><h2>Engineering decisions</h2></div>
           <div className={styles.decisionGrid}>{study.decisions.map(([title, body]) => <article key={title}><h3>{title}</h3><p>{body}</p></article>)}</div>
         </section>
 
         <section className={styles.dualSection}>
-          <div>
+          <div id="reliability">
             <div className={styles.sectionTitle}><span>05</span><h2>Reliability</h2></div>
-            <div className={styles.signalList}>{study.reliability.map((item) => <div key={item}><i>✓</i><span>{item}</span></div>)}</div>
+            <div className={styles.signalList}>{study.reliability.map((item) => <div key={item}><i aria-hidden="true">✓</i><span>{item}</span></div>)}</div>
           </div>
-          <div>
+          <div id="evidence">
             <div className={styles.sectionTitle}><span>06</span><h2>Evidence</h2></div>
-            <div className={styles.signalList}>{study.evidence.map((item) => <div key={item}><i>↗</i><span>{item}</span></div>)}</div>
+            <div className={styles.signalList}>{study.evidence.map((item) => <div key={item}><i aria-hidden="true">↗</i><span>{item}</span></div>)}</div>
           </div>
         </section>
 
         <section className={styles.next}>
           <div><span>VERIFY IT</span><h2>The implementation is public.</h2><p>{"Review the source code, tests, architecture and implementation details. " + evidenceNote}</p></div>
-          <div className={styles.nextLinks}>{study.live ? <a href={study.live} target="_blank" rel="noopener noreferrer">{demoLabel} ↗</a> : null}<a href={study.source} target="_blank" rel="noreferrer">GitHub source ↗</a><Link href="/#work">More case studies →</Link></div>
+          <div className={styles.nextLinks}>{study.live ? <a href={study.live} target="_blank" rel="noopener noreferrer">{demoLabel} ↗</a> : null}<a href={study.source} target="_blank" rel="noopener noreferrer">GitHub source ↗</a><Link href="/#work">More case studies →</Link></div>
+        </section>
+        <section className={styles.related} aria-labelledby="related-studies" data-related-studies>
+          <p className={styles.eyebrow}>CONTINUE EXPLORING</p>
+          <h2 id="related-studies">More engineering case studies.</h2>
+          <div className={styles.relatedGrid}>{related.map(item=><Link key={item.slug} href={`/work/${item.slug}/`} prefetch={false}><strong>{item.name}</strong><span>{item.summary}</span><span className={styles.relatedAction}>Read case study <span aria-hidden="true">↗</span></span></Link>)}</div>
+          <Link className={styles.inquiry} href="/#collaborate">Discuss your project <span aria-hidden="true">↗</span></Link>
         </section>
       </article>
     </main>

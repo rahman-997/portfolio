@@ -1,17 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Abdulrahman Hajar AH mark">
-  <defs>
-    <linearGradient id="bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#10231d"/>
-      <stop offset="1" stop-color="#07100f"/>
-    </linearGradient>
-    <linearGradient id="accent" x1="11" y1="50" x2="55" y2="12" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#A8FFBE"/>
-      <stop offset="1" stop-color="#78DFFF"/>
-    </linearGradient>
-  </defs>
-  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg)" stroke="#2A4038" stroke-width="2"/>
-  <circle cx="51" cy="13" r="5" fill="#A8FFBE" opacity=".92"/>
-  <path d="M10 45 21.2 18h6.5L39 45h-6.3l-2.2-5.8H18.2L15.8 45H10Zm10.3-11.1h8.1l-4-10.7-4.1 10.7Z" fill="#F3F7F4"/>
-  <path d="M37 18h6v9.8h9V18h6v27h-6V33.5h-9V45h-6V18Z" fill="url(#accent)"/>
-  <rect x="10" y="51" width="44" height="3" rx="1.5" fill="url(#accent)" opacity=".95"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Rahman AXIS signature"><rect width="128" height="128" rx="23" fill="#1D1D1D"/><g transform="translate(64 64) scale(1) translate(-64 -64)"><path d="M28 26H73L101 54L73 82H62L98 104H69L46 83V104H28Z M46 43V65H66L77 54L66 43Z" fill="#F7F3E8" fill-rule="evenodd"/><path d="M92 23H104V35H92Z" fill="#F1B4A5"/></g></svg>

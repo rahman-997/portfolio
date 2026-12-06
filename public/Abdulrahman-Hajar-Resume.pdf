@@ -1,50 +1,36 @@
 %PDF-1.4
-%“Œ‹ž ReportLab Generated PDF document (opensource)
-1 0 obj
-<<
-/F1 2 0 R /F2 3 0 R
->>
-endobj
-2 0 obj
-<<
-/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
->>
-endobj
-3 0 obj
-<<
-/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
->>
-endobj
-4 0 obj
-<<
-/Contents 8 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 7 0 R /Resources <<
-/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
->> /Rotate 0 /Trans <<
+%ÂµÂ¶
 
->> 
-  /Type /Page
->>
+1 0 obj
+<</F1 2 0 R/F2 3 0 R>>
 endobj
+
+2 0 obj
+<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding/Name/F1>>
+endobj
+
+3 0 obj
+<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding/Name/F2>>
+endobj
+
+4 0 obj
+<</Type/Page/Contents 8 0 R/MediaBox[0 0 595.2756 841.8898]/Parent 7 0 R/Resources<</Font 1 0 R/ProcSet[/PDF/Text/ImageB/ImageC/ImageI]>>/Rotate 0/Trans<<>>>>
+endobj
+
 5 0 obj
-<<
-/PageMode /UseNone /Pages 7 0 R /Type /Catalog
->>
+<</Type/Catalog/PageMode/UseNone/Pages 7 0 R>>
 endobj
+
 6 0 obj
-<<
-/Author (Abdulrahman Hajar) /CreationDate (D:20260903140556+00'00') /Creator (anonymous) /Keywords (Software Engineer, Full-Stack Developer, AI, Interactive Systems, TypeScript, React, Next.js, Node.js, Express, PostgreSQL, MongoDB, Redis, CI/CD) /ModDate (D:20260903140556+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
-  /Subject (Software Engineer - Full-Stack Developer - AI & Interactive Systems) /Title (Abdulrahman Hajar - Software Engineer Resume) /Trapped /False
->>
+<</Author(Abdulrahman Hajar)/CreationDate(D:20260903140556+00'00')/Creator(anonymous)/Keywords(Software Engineer, Full-Stack Developer, AI, Interactive Systems, TypeScript, React, Next.js, Node.js, Express, PostgreSQL, MongoDB, Redis, CI/CD)/ModDate(D:20260903140556+00'00')/Producer(ReportLab PDF Library - \(opensource\))/Subject(Software Engineer - Full-Stack Developer - AI & Interactive Systems)/Title(Abdulrahman Hajar - Software Engineer Resume)/Trapped/False>>
 endobj
+
 7 0 obj
-<<
-/Count 1 /Kids [ 4 0 R ] /Type /Pages
->>
+<</Type/Pages/Count 1/Kids[4 0 R]>>
 endobj
+
 8 0 obj
-<<
-/Length 7596
->>
+<</Length 7595>>
 stream
 1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
 BT /F2 25 Tf 30 TL ET
@@ -61,7 +47,7 @@ BT /F1 7.5 Tf 9 TL ET
 BT 1 0 0 1 48.18898 752.5354 Tm (Portfolio: abdulrahman-hajar-portfolio.onrender.com   |   GitHub: github.com/rahman-997) Tj T* ET
 BT /F1 7.5 Tf 9 TL ET
 .360784 .411765 .388235 rg
-BT 1 0 0 1 48.18898 742.5354 Tm (LinkedIn: linkedin.com/in/abdulrahman-hajjar-5430281a1) Tj T* ET
+BT 1 0 0 1 48.18898 742.5354 Tm (LinkedIn: linkedin.com/in/abdulrahman-hajar-5430281a1) Tj T* ET
 .066667 .094118 .078431 RG
 1.1 w
 n 48.18898 733.5354 m 547.0866 733.5354 l S
@@ -215,29 +201,24 @@ BT /F1 7.2 Tf 8.64 TL ET
 .360784 .411765 .388235 rg
 BT 1 0 0 1 48.18898 28.34646 Tm (Abdulrahman Hajar - Software Engineer - Full-Stack Developer - AI & Interactive Systems) Tj T* ET
  
+
 endstream
 endobj
+
 xref
 0 9
 0000000000 65535 f 
-0000000061 00000 n 
-0000000102 00000 n 
-0000000209 00000 n 
-0000000321 00000 n 
-0000000524 00000 n 
-0000000592 00000 n 
-0000001098 00000 n 
-0000001157 00000 n 
-trailer
-<<
-/ID 
-[<f9d6b2ea2617c015fe32517b7c7f2c9d><f9d6b2ea2617c015fe32517b7c7f2c9d>]
-% ReportLab generated PDF document -- digest (opensource)
+0000000016 00000 n 
+0000000055 00000 n 
+0000000152 00000 n 
+0000000254 00000 n 
+0000000429 00000 n 
+0000000492 00000 n 
+0000000977 00000 n 
+0000001029 00000 n 
 
-/Info 6 0 R
-/Root 5 0 R
-/Size 9
->>
+trailer
+<</Size 9/Info 6 0 R/Root 5 0 R/ID[<F9D6B2EA2617C015FE32517B7C7F2C9D><0E411D7902B54BA0AEF4B4461D7F1367>]>>
 startxref
-8804
+8675
 %%EOF
