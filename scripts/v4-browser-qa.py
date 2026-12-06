@@ -45,6 +45,11 @@ with sync_playwright() as pw:
                           f"{name}: wrong html lang")
                     directory = page.locator("[data-development-directory]")
                     check(directory.count() == 1 and directory.locator("[data-development-project]").count() == 15, f"{name}: incomplete development directory")
+                    groups = directory.locator("[data-development-group]")
+                    check(groups.count() == 4, f"{name}: missing development categories")
+                    check(groups.evaluate_all("els => els.map(e => e.querySelectorAll('[data-development-project]').length)") == [6, 4, 3, 2], f"{name}: development category counts changed")
+                    ids = directory.locator("[data-development-project]").evaluate_all("els => els.map(e => e.id)")
+                    check(len(set(ids)) == 15 and all(ids) and "tabzest" in ids, f"{name}: development anchors missing or duplicated")
                     check(directory.locator("#tabzest a").get_attribute("href") == "https://www.linkedin.com/feed/update/urn:li:activity:7534354177750278145/", f"{name}: TABZEST evidence link changed")
                     if label == "mobile":
                         check(directory.locator("[data-development-project]").evaluate_all("items => items.filter(i => !i.querySelector('a')).every(i => i.getBoundingClientRect().height <= 180)"), f"{name}: directory is not compact on mobile")
