@@ -400,9 +400,10 @@ with sync_playwright() as pw:
                     page.locator(f'html[data-theme="{theme}"]').wait_for(timeout=5000)
                     if label == "mobile":
                         page.add_script_tag(path=os.environ.get("ATLAS_AXE_SCRIPT", "node_modules/axe-core/axe.min.js"))
-                        for section_id in ("header", "top", "work", "highlights", "process", "collaborate", "faq"):
+                        for section_id in ("header", "top", "work", "highlights", "process", "collaborate", "faq", "contact"):
                             violations = page.evaluate("""async (section) => {
                                 const root = section === "header" ? document.querySelector("[data-portfolio-header]") : document.getElementById(section);
+                                if (!root) throw new Error(`Missing accessibility audit section: ${section}`);
                                 const issues = await axe.run(root, {
                                     runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']},
                                     rules: {'region': {enabled: false}},

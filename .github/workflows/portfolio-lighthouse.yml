@@ -2,7 +2,7 @@ name: Portfolio Lighthouse Lab
 
 on:
   push:
-    branches: [main, feat/digital-studio-conversion-2026-11-24, 'fix/release-delivery-*', 'integration/portfolio-v37-release-20261206', 'integration/portfolio-v38-security-20261206']
+    branches: [main, feat/digital-studio-conversion-2026-11-24, 'fix/release-delivery-*', 'integration/portfolio-v37-release-20261206', 'integration/portfolio-v38-security-20261206', 'integration/portfolio-v39-accessibility-20261206']
   pull_request:
     branches: [main]
     paths:
