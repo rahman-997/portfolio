@@ -185,3 +185,13 @@ for (const route of ["index.html","ar/index.html","tr/index.html"]) {
   }
 }
 console.log("V47 grouped development directory and stable anchors verified.");
+
+// Public case studies must disclose documented free-host persistence limits.
+for (const [route, phrase] of [
+  ["work/bookhaven/index.html", "demo data may reset after sleep, restart, or redeployment"],
+  ["work/venues-api/index.html", "demo data may reset after restart or redeployment"],
+]) {
+  const html = readFileSync("out/" + route, "utf8");
+  check(html.includes(phrase), route + ": missing demo persistence limitation");
+}
+console.log("V53 documented demo persistence limits verified.");

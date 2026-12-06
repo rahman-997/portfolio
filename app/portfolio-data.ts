@@ -117,7 +117,7 @@ export const PROJECTS = {
       ],
       [
         "Reviewable free deployment",
-        "The deployment supports MongoDB Atlas and an embedded demo database fallback so the complete flow remains inspectable on a zero-cost portfolio stack.",
+        "The deployment supports MongoDB Atlas for durable data. The embedded database fallback is intended only for portfolio previews: demo data may reset after sleep, restart, or redeployment. The currently active storage mode has not been independently verified.",
       ],
     ],
     reliability: [
@@ -311,6 +311,10 @@ export const PROJECTS = {
       [
         "One error boundary",
         "Central error middleware owns expected and unexpected HTTP error formatting so controllers do not duplicate failure handling.",
+      ],
+      [
+        "Demo persistence boundary",
+        "The hosted demo uses an ephemeral filesystem: demo data may reset after restart or redeployment. The health endpoint is not evidence of durable storage.",
       ],
     ],
     reliability: [
