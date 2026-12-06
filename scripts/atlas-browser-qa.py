@@ -5,11 +5,12 @@ import os
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from atlas_live_marker import assert_expected_deploy
+from atlas_live_marker import assert_expected_deploy, validate_expected_sha
 
 BASE = os.environ.get("ATLAS_BASE_URL", "http://127.0.0.1:4173").rstrip("/")
 IS_LOCAL_EXPORT = BASE.startswith("http://127.0.0.1:") or BASE.startswith("http://localhost:")
 EXPECTED_SHA = os.environ.get("ATLAS_EXPECTED_SHA", "").strip()
+validate_expected_sha(EXPECTED_SHA, is_local=IS_LOCAL_EXPORT)
 AXE_SCRIPT = os.environ.get("ATLAS_AXE_SCRIPT", "node_modules/axe-core/axe.min.js")
 OUTPUT = Path(os.environ.get("ATLAS_QA_OUTPUT", "atlas-qa-artifacts"))
 OUTPUT.mkdir(parents=True, exist_ok=True)
