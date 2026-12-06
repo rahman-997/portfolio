@@ -1,3 +1,4 @@
+import Image from "next/image";
 import AIAtlas from "../ai-atlas";
 import MobileNavigation from "./MobileNavigation";
 import FeaturedShowcase from "./FeaturedShowcase";
@@ -5,7 +6,7 @@ import { PROFILE_LINKS } from "../portfolio-data";
 import { PUBLIC_PROJECT_COUNT, PUBLIC_CASE_STUDY_COUNT } from "./projects";
 import ProjectExplorer from "./ProjectExplorer";
 import ExperienceControls from "./ExperienceControls";
-import { EvidenceSection, ProcessSection, CollaborateSection, FaqSection } from "./PortfolioExtraSections";
+import { DevelopmentProjects, EvidenceSection, ProcessSection, CollaborateSection, FaqSection } from "./PortfolioExtraSections";
 import { extraSections } from "./extra-sections";
 import type { Locale } from "./locale";
 import { TEXT } from "./locale";
@@ -21,10 +22,10 @@ export default function PortfolioExperience({locale}:{locale:Locale}) {
   const studio=STUDIO_HERO[locale];
   return <div className={styles.page} lang={locale} dir={locale==="ar"?"rtl":"ltr"}>
     <a className={styles.skip} href="#main">{t.skip}</a>
-    <header className={styles.header}>
+    <header className={styles.header} data-portfolio-header="true">
       <a className={styles.brand} href="#top" aria-label="Abdulrahman Hajar">
-        <span className={styles.monogram}>AH<span className={styles.markDot}>.</span></span>
-        <span className={styles.brandText}><strong>Abdulrahman Hajar</strong><small>{t.role}</small></span>
+        <span className={styles.monogram} data-rahman-signature><Image src="/favicon.svg" width={48} height={48} alt="" unoptimized /></span>
+        <span className={styles.brandText}><strong className={styles.editorialName}>Abdulrahman Hajar</strong><small>{t.role}</small></span>
       </a>
       <nav className={styles.nav} aria-label={locale==="ar"?"التنقل الرئيسي":locale==="tr"?"Ana gezinme":"Primary navigation"}>
         <a href="#work">{t.navWork}</a>
@@ -41,7 +42,7 @@ export default function PortfolioExperience({locale}:{locale:Locale}) {
     </header>
 
     <main id="main">
-      <section id="top" className={styles.hero}>
+      <section id="top" className={styles.hero} data-editorial-hero>
         <div className={styles.heroBackdrop} aria-hidden="true"/>
         <div className={styles.heroText}>
           <p className={styles.heroEyebrow}><span className={styles.liveDot}/>{t.hello}</p>
@@ -59,6 +60,11 @@ export default function PortfolioExperience({locale}:{locale:Locale}) {
               {studio.cv} <span aria-hidden="true">↓</span>
             </a>
           </div>
+          <nav className={styles.profileLinks} aria-label={locale==="ar"?"حساباتي الرسمية":locale==="tr"?"Profil bağlantılarım":"My profiles"} data-brand-profiles>
+            <a href={PROFILE_LINKS.github} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+            <a href={PROFILE_LINKS.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
+            <a href={PROFILE_LINKS.instagram} target="_blank" rel="noopener noreferrer">Instagram <span aria-hidden="true">↗</span></a>
+          </nav>
           <ul className={styles.heroProof} aria-label={studio.proofLabel}>
             {studio.proof.map((item)=><li key={item} data-hero-proof>{item}</li>)}
           </ul>
@@ -81,6 +87,7 @@ export default function PortfolioExperience({locale}:{locale:Locale}) {
           <div><h2>{t.projectTitle}</h2><p>{t.projectLead}</p></div>
         </div>
         <ProjectExplorer locale={locale} labels={{filterAll:t.filterAll,filterProduct:t.filterProduct,filterBackend:t.filterBackend,filterTools:t.filterTools,projectEyebrow:t.projectEyebrow,projectCount:t.projectCount,original:t.original,fork:t.fork,caseStudy:t.caseStudy,source:t.source,repoNotice:t.repoNotice,otherLocaleNote:t.otherLocaleNote}}/>
+        <DevelopmentProjects locale={locale}/>
       </section>
 
       <EvidenceSection locale={locale}/>
@@ -114,17 +121,17 @@ export default function PortfolioExperience({locale}:{locale:Locale}) {
       <CollaborateSection locale={locale}/>
       <FaqSection locale={locale}/>
 
-      <section className={styles.contact}>
-        <span className={styles.contactStar} aria-hidden="true">✳</span>
-        <p>{locale==="ar"?"لنصنع شيئاً / AH":locale==="tr"?"BİRLİKTE ÜRETELİM / AH":"LET'S BUILD / AH"}</p>
+      <section id="contact" className={styles.contact}>
+        <p>{locale==="ar"?"لنصنع شيئاً / RAHMAN":locale==="tr"?"BİRLİKTE ÜRETELİM / RAHMAN":"LET'S BUILD / RAHMAN"}</p>
         <h2>{t.endTitle}</h2>
         <p className={styles.contactLead}>{t.endText}</p>
         <div className={styles.actions}>
           <a className={styles.primaryAction} href={PROFILE_LINKS.github} target="_blank" rel="noopener noreferrer">{t.github} ↗</a>
           <a className={styles.secondaryAction} href={PROFILE_LINKS.linkedin} target="_blank" rel="noopener noreferrer">{t.linkedIn} ↗</a>
+          <a className={styles.secondaryAction} href={PROFILE_LINKS.instagram} target="_blank" rel="noopener noreferrer" aria-label={locale==="ar"?"الحساب الشخصي على إنستغرام":locale==="tr"?"Kişisel Instagram profili":"Personal Instagram profile"} data-personal-instagram>Instagram <span aria-hidden="true">↗</span></a>
         </div>
       </section>
     </main>
-    <footer className={styles.footer}><span>AH. <b>Abdulrahman Hajar</b> © 2026</span><a href="#top">{t.top} ↑</a></footer>
+    <footer className={styles.footer}><span className={styles.editorialFooter}><Image src="/favicon.svg" width={28} height={28} alt="" unoptimized /><b>Abdulrahman Hajar</b> © 2026</span><a href="#top">{t.top} ↑</a></footer>
   </div>;
 }
