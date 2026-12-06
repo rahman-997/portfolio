@@ -1,0 +1,60 @@
+name: V38 targeted lockfile evidence
+on:
+  push:
+    branches: ['fix/portfolio-v38-lock-generation-20261206']
+permissions:
+  contents: read
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version-file: .node-version
+      - run: npm install --global npm@11.19.1
+      - name: Generate targeted lockfile using official npm registry
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp package.json "$RUNNER_TEMP/original-package.json"
+          cp package-lock.json "$RUNNER_TEMP/original-lock.json"
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const p=JSON.parse(fs.readFileSync('package.json','utf8'));
+          if(p.overrides) throw Error('Existing overrides need separate review');
+          p.overrides={'@typescript-eslint/typescript-estree':{minimatch:'11.0.10'}};
+          fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');
+          NODE
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org
+          cp "$RUNNER_TEMP/original-package.json" package.json
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const original=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+'/original-lock.json','utf8'));
+          const next=JSON.parse(fs.readFileSync('package-lock.json','utf8'));
+          const target='node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch';
+          assert.equal(original.packages[target].version,'11.0.9');
+          assert.equal(next.packages[target].version,'11.0.10');
+          assert.match(next.packages[target].integrity,/^sha512-/);
+          assert.equal(next.packages[target].resolved,'https://registry.npmjs.org/minimatch/-/minimatch-11.0.10.tgz');
+          const before=structuredClone(original);
+          before.packages[target]=next.packages[target];
+          assert.deepEqual(next,before,'Unrelated lockfile change: review manually');
+          console.log('VERIFIED_LOCK_ENTRY '+JSON.stringify(next.packages[target]));
+          NODE
+          git diff --exit-code -- package.json
+          git diff -- package-lock.json
+      - name: Verify restored manifest and audit all severities
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm audit --audit-level=low
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v38-regenerated-lock
+          path: package-lock.json
+          if-no-files-found: error
+          retention-days: 7
