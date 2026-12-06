@@ -30,8 +30,13 @@ export function summarizeBundle(readAsset, routes, reports) {
     const paths = scriptPaths(html);
     if (!paths.length) throw new Error("No emitted scripts: " + name);
     for (const path of paths) add(path).routes.push(name);
-    return { name, paths, emittedBytes: paths.reduce((n, p) => n + chunks.get(p).emittedBytes, 0),
-      gzipBytes: paths.reduce((n, p) => n + chunks.get(p).gzipBytes, 0) };
+    const emittedBytes = paths.reduce((n, p) => n + chunks.get(p).emittedBytes, 0);
+    const gzipBytes = paths.reduce((n, p) => n + chunks.get(p).gzipBytes, 0);
+    const document = Buffer.from(html, "utf8");
+    const htmlBytes = document.length;
+    const htmlGzipBytes = gzipSync(document).length;
+    return { name, paths, emittedBytes, gzipBytes, htmlBytes, htmlGzipBytes,
+      combinedBytes: htmlBytes + emittedBytes, combinedGzipBytes: htmlGzipBytes + gzipBytes };
   });
   const scenarios = reports.map(({ name, report }) => {
     const origin = new URL(report.finalUrl).origin;
@@ -50,7 +55,7 @@ export function summarizeBundle(readAsset, routes, reports) {
   });
   return {
     scope: "Emitted static HTML and local Lighthouse; not production field measurements.",
-    caveat: "HTML script references are not a complete network trace. Gzip sizes are local estimates. No module/package ownership or removable-code claim is made.",
+    caveat: "HTML script references are not a complete network trace. Combined sizes include the HTML and referenced JS only (including legacy polyfills), not CSS, images or additional requests. Gzip sizes are local estimates. No module/package ownership or removable-code claim is made.",
     pages, chunks: [...chunks.values()].sort((a, b) => b.gzipBytes - a.gzipBytes || a.path.localeCompare(b.path)), scenarios,
   };
 }
@@ -64,7 +69,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     lhPaths.map(path => ({ name: basename(path), report: JSON.parse(readFileSync(path, "utf8")) })));
   mkdirSync(dirname(reportPath), { recursive: true });
   writeFileSync(reportPath, JSON.stringify(evidence, null, 2) + "\n");
-  for (const page of evidence.pages) console.log("Initial HTML scripts:", page.name, page.paths.length, page.emittedBytes, "raw bytes;", page.gzipBytes, "gzip bytes");
+  for (const page of evidence.pages) {
+    console.log("Initial HTML scripts:", page.name, page.paths.length, page.emittedBytes, "raw bytes;", page.gzipBytes, "gzip bytes");
+    console.log("Document and scripts:", page.name, "HTML", page.htmlBytes, "raw bytes;", page.htmlGzipBytes, "gzip bytes; combined", page.combinedBytes, "raw bytes;", page.combinedGzipBytes, "gzip bytes");
+  }
   for (const chunk of evidence.chunks.slice(0, 8)) console.log("Chunk:", chunk.path, chunk.gzipBytes, "gzip bytes; routes:", chunk.routes.join(","));
   for (const scenario of evidence.scenarios) console.log("Lighthouse unused JS:", scenario.name, scenario.unused.map(row => row.path + "=" + row.estimatedUnusedBytes).join(", "));
 }

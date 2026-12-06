@@ -19,10 +19,21 @@ test("measures emitted assets and distinguishes HTML references from dynamic chu
   assert.equal(result.chunks.length, 2);
   assert.equal(result.pages[0].emittedBytes, 15);
   assert.ok(result.pages[0].gzipBytes > 0);
+  assert.equal(result.pages[0].htmlBytes, Buffer.byteLength(html));
+  assert.ok(result.pages[0].htmlGzipBytes > 0);
+  assert.equal(result.pages[0].combinedBytes, result.pages[0].htmlBytes + result.pages[0].emittedBytes);
+  assert.equal(result.pages[0].combinedGzipBytes, result.pages[0].htmlGzipBytes + result.pages[0].gzipBytes);
   for (const scenario of result.scenarios) assert.deepEqual(scenario.unused.map(row => row.referencedByHtml), [true, false]);
   assert.deepEqual(result.chunks.find(row => row.path === path).routes, ["en", "ar"]);
 });
 test("missing HTML scripts and unavailable assets fail explicitly", () => {
   assert.throws(() => summarizeBundle(() => Buffer.alloc(0), [{ name: "en", html: "" }], []), /No emitted scripts/);
   assert.throws(() => summarizeBundle(() => null, [{ name: "en", html }], []), /Missing emitted asset/);
+});
+
+test("counts UTF-8 document bytes, not character count", () => {
+  const localizedHtml = html + "<h1>مرحبا بالعالم</h1>";
+  const result = summarizeBundle(() => Buffer.from("x"), [{name: "ar", html: localizedHtml}], []);
+  assert.equal(result.pages[0].htmlBytes, Buffer.byteLength(localizedHtml));
+  assert.ok(result.pages[0].htmlBytes > localizedHtml.length);
 });

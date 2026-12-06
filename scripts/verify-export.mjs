@@ -134,6 +134,7 @@ for (const marker of [
   }
 }
 const spotlightSource = readFileSync(join(root, "app/experience/FeaturedShowcase.tsx"), "utf8");
+const spotlightData = readFileSync(join(root, "app/experience/featured-showcase-data.ts"), "utf8");
 for (const marker of [
   'aria-pressed={selected === item.id}',
   'onClick={() => { if (selected !== item.id) { setHasSelected(true); setSelected(item.id); } }}',
@@ -144,9 +145,17 @@ for (const marker of [
 ]) {
   const source = marker === "prefers-reduced-motion"
     ? readFileSync(join(root, "app/experience/FeaturedShowcase.module.css"), "utf8")
-    : spotlightSource;
+    : marker === "/projects/mizan-live-dashboard.webp" ? spotlightData : spotlightSource;
   if (!source.includes(marker)) {
     throw new Error("Featured showcase interaction/accessibility contract missing: " + marker);
+  }
+}
+
+// Verify the projected records reach the static page, not just the source file.
+for (const route of ["index.html", "ar/index.html", "tr/index.html"]) {
+  const html = readFileSync(join(outDir, route), "utf8");
+  for (const marker of ["/projects/fitflow-real-interface.webp", "/projects/mizan-live-dashboard.webp", 'data-showcase-project="mizan"']) {
+    if (!html.includes(marker)) throw new Error("Featured showcase data missing from " + route + ": " + marker);
   }
 }
 
