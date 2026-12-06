@@ -947,3 +947,8 @@
 .projectRecovery p{margin:0;font-size:.83rem;line-height:1.6}
 .projectRecovery button{min-height:44px;max-width:100%;padding:.6rem .85rem;border:1px solid var(--accent);border-radius:7px;background:var(--accent);color:var(--accentInk);font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
 .projectRecovery button:focus-visible,.project:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+
+/* V49: keep the editorial mark with the first text line, including RTL and narrow screens. */
+.heroEyebrow{display:grid;grid-template-columns:7px minmax(0,1fr);align-items:start;column-gap:.65rem;row-gap:0}
+.heroEyebrow .liveDot{margin-block-start:calc((1lh - 7px)/2)}
+.heroEyebrowCopy{min-width:0;overflow-wrap:anywhere}

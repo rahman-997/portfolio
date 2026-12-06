@@ -27,16 +27,26 @@ export function validateExpectedSha(value) {
   if (!/^[a-f0-9]{40}$/.test(value)) throw new Error("Expected full lowercase Git SHA");
 }
 
-// Verify each document, not just the homepage: mixed cache revisions are not a pass.
-export function assessProductionPage(path, html, headers, expectedSha) {
-  validateExpectedSha(expectedSha);
-  if (!PRODUCTION_HTML_ROUTES.includes(path)) throw new Error("Unexpected production HTML route: " + path);
+// Read only the actual opening body tag. Inline script strings are not evidence.
+export function readDeployCommit(html, path) {
   const body = html.match(/<body\b[^>]*>/i)?.[0] ?? "";
   const markers = [...body.matchAll(/\sdata-deploy-commit="([^"]+)"/g)];
   const actual = markers.length === 1 ? markers[0][1] : null;
   if (!actual || !/^[a-f0-9]{40}$/.test(actual)) throw new Error("Missing or invalid deploy marker: " + path);
-  if (expectedSha !== null && actual !== expectedSha) throw new Error("Deploy marker mismatch: " + path + " expected " + expectedSha + ", got " + actual);
-  return {path, commit:actual, ...assessSecurityHeaders(headers)};
+  return actual;
+}
+
+export function assertDeployCommit(html, path, expectedSha) {
+  validateExpectedSha(expectedSha);
+  const actual = readDeployCommit(html, path);
+  if (expectedSha !== null && actual !== expectedSha) throw new Error("Commit marker mismatch: " + path + " expected " + expectedSha + ", got " + actual);
+  return actual;
+}
+
+// Verify each document, not just the homepage: mixed cache revisions are not a pass.
+export function assessProductionPage(path, html, headers, expectedSha) {
+  if (!PRODUCTION_HTML_ROUTES.includes(path)) throw new Error("Unexpected production HTML route: " + path);
+  return {path, commit:assertDeployCommit(html, path, expectedSha), ...assessSecurityHeaders(headers)};
 }
 
 export function assessProductionPageSet(pages, expectedSha) {

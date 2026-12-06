@@ -47,7 +47,7 @@ export default function PortfolioExperience({locale}:{locale:Locale}) {
       <section id="top" className={styles.hero} data-editorial-hero>
         <div className={styles.heroBackdrop} aria-hidden="true"/>
         <div className={styles.heroText}>
-          <p className={styles.heroEyebrow}><span className={styles.liveDot}/>{t.hello}</p>
+          <p className={styles.heroEyebrow} data-hero-eyebrow><span className={styles.liveDot} aria-hidden="true" data-hero-eyebrow-mark/><span className={styles.heroEyebrowCopy} data-hero-eyebrow-copy>{t.hello}</span></p>
           <h1><span>{t.heroTop}</span> <em>{t.heroBottom}</em></h1>
           <p className={styles.lead}>{t.heroLead}</p>
           <div className={styles.heroActions} role="group" aria-label={studio.actionLabel} data-hero-actions>
