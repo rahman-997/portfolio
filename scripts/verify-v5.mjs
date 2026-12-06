@@ -100,3 +100,51 @@ for(const file of clientChunks){
   for(const phrase of serverOnlyCopy) check(!js.includes(phrase),"Server-only copy leaked into browser chunk: "+file+" ("+phrase+")");
 }
 console.log("Client chunk copy isolation verified across "+clientChunks.length+" JS files.");
+
+for (const slug of ["fitflow","mizan","bookhaven","eventify","venues-api"]) {
+  const html=readFileSync("out/work/"+slug+"/index.html","utf8");
+  check(html.includes("data-study-brand") && html.includes("data-study-contents") && html.includes("data-related-studies"),slug+": missing editorial case study navigation");
+  for (const id of ["problem","solution","architecture","decisions","reliability","evidence"]) check(html.includes('id="'+id+'"') && html.includes('href="#'+id+'"'),slug+": missing case study section "+id);
+}
+console.log("V12 case study navigation verified across five static pages.");
+
+for (const path of ["resume","work/fitflow","work/mizan","work/bookhaven","work/eventify","work/venues-api"]) {
+  const html=readFileSync("out/"+path+"/index.html","utf8");
+  check(html.includes("data-standalone-theme"),path+": standalone appearance control missing");
+}
+console.log("V14 standalone appearance controls verified.");
+
+for (const path of ["resume","work/fitflow","work/mizan","work/bookhaven","work/eventify","work/venues-api"]) {
+  const html=readFileSync("out/"+path+"/index.html","utf8");
+  const fragment=path==="resume"?"about":"work";
+  check(html.includes("data-reader-navigation") && html.includes('href="/ar/#'+fragment+'"') && html.includes('href="/tr/#'+fragment+'"'),path+": missing native language return navigation");
+  if(path!=="resume") check(html.includes("data-localized-study-summary") && html.includes('lang="ar" dir="rtl"') && html.includes('lang="tr" dir="ltr"'),path+": missing localized overview");
+}
+console.log("V15 localized reader navigation and summaries verified.");
+
+for(const file of ["out/index.html","out/ar/index.html","out/tr/index.html"]){
+  const html=readFileSync(file,"utf8");
+  check(html.includes("data-brief-builder") && (html.match(/data-brief-field=/g)??[]).length===4 && html.includes("data-brief-generate"),file+": missing local project brief builder");
+}
+console.log("V19 local brief builder verified across three static routes.");
+
+for(const slug of ["fitflow","mizan","bookhaven","eventify","venues-api"]){const html=readFileSync("out/work/"+slug+"/index.html","utf8");for(const locale of ["ar","tr"])check(html.includes('data-study-translation="'+locale+'"'),slug+": missing translated case study "+locale);for(const section of ["summary","problem","solution","architecture","decisions","reliability","evidence","availability"])check((html.match(new RegExp('data-translation-section="'+section+'"',"g"))??[]).length===2,slug+": incomplete translated section "+section);}
+console.log("V20 translated case study content verified.");
+
+{const html=readFileSync("out/resume/index.html","utf8");for(const locale of ["ar","tr"])check(html.includes('data-resume-translation="'+locale+'"'),"missing resume translation "+locale);for(const section of ["profile","education","skills","projects","contact"])check((html.match(new RegExp('data-resume-section="'+section+'"',"g"))??[]).length===2,"incomplete translated resume "+section);}
+console.log("V22 localized resume content verified.");
+
+for(const route of ["resume","work/fitflow","work/mizan","work/bookhaven","work/eventify","work/venues-api"]){const html=readFileSync("out/"+route+"/index.html","utf8");const prefix=route==="resume"?"resume":"study";for(const lang of ["ar","tr"]){const id=prefix+"-"+lang;check(html.includes('href="#'+id+'"') && html.includes('id="'+id+'"'),route+": missing direct translation navigation "+lang);}}
+console.log("V26 translation fragment targets verified.");
+
+for(const route of ["resume","work/fitflow","work/mizan","work/bookhaven","work/eventify","work/venues-api"]){const html=readFileSync("out/"+route+"/index.html","utf8");check(html.indexOf("<h1")>=0&&html.indexOf("<h1")<html.indexOf("data-reader-navigation"),route+": title must precede expanded language panel");check(html.includes("data-hero-language-jump"),route+": missing compact language shortcuts");}
+console.log("V32 first-screen hierarchy verified.");
+
+for(const route of ["index.html","ar/index.html","tr/index.html"]){const html=readFileSync("out/"+route,"utf8");check(html.includes("data-development-directory")&&html.includes("data-development-count"),route+": development directory missing");const items=[...html.matchAll(/<li\b[^>]*\bdata-development-project="true"(?=[\s>])[^>]*>/g)];check(items.length===15,route+": development project inventory mismatch (found "+items.length+")");check(html.includes('id="tabzest"')&&html.includes("https://www.linkedin.com/feed/update/urn:li:activity:7534354177750278145/"),route+": TABZEST evidence anchor or link missing");}
+console.log("V33 development directory inventory verified.");
+
+for(const route of ["index.html","ar/index.html","tr/index.html"]){const html=readFileSync("out/"+route,"utf8");check((html.match(/<header\b[^>]*\bdata-portfolio-header="true"(?=[\s>])[^>]*>/g)??[]).length===1,route+": expected exactly one portfolio header");}
+console.log("V35 primary header scope verified.");
+
+for(const route of ["index.html","ar/index.html","tr/index.html"]){const html=readFileSync("out/"+route,"utf8");check(/<section\b[^>]*\bid="contact"(?=[\s>])/.test(html),route+": missing contact audit root");check(!html.includes("experience_contactStar"),route+": low-contrast decorative contact text returned");check(html.includes('aria-label="01 FitFlow"')&&html.includes('aria-label="02 Mizan Finance"'),route+": showcase accessible names must include visible numbering");}
+console.log("V39 contact and showcase accessibility contract verified.");

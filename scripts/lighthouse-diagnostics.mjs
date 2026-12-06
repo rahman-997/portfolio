@@ -3,6 +3,15 @@ const numeric = value => typeof value === "number" && Number.isFinite(value) ? v
 const rows = audit => Array.isArray(audit?.details?.items) ? audit.details.items : [];
 const safeText = value => typeof value === "string" ? value.slice(0, 300) : null;
 
+// Retain only bounded, local resource paths; exclude query strings, credentials and HTML snippets.
+const localPath = (value, origin) => {
+  try {
+    const url = new URL(value, origin);
+    if (url.origin !== new URL(origin).origin || !/^https?:$/.test(url.protocol)) return null;
+    return safeText(url.pathname);
+  } catch { return null; }
+};
+
 export function lighthouseDiagnostics(report) {
   const audits = report?.audits ?? {};
   const lcpAudit = audits["lcp-breakdown-insight"] ?? audits["largest-contentful-paint-element"];
@@ -22,6 +31,12 @@ export function lighthouseDiagnostics(report) {
       if (!audit) return [];
       return [{id, score:numeric(audit.score), estimatedSavingsMs:numeric(audit.details?.overallSavingsMs ?? audit.metricSavings?.LCP ?? audit.metricSavings?.FCP), estimatedSavingsBytes:numeric(audit.details?.overallSavingsBytes)}];
     }),
-    totalByteWeight: numeric(audits["total-byte-weight"]?.numericValue)
+    totalByteWeight: numeric(audits["total-byte-weight"]?.numericValue),
+    unusedJavaScript: rows(audits["unused-javascript"]).slice(0, 12).map(item => ({path:localPath(item.url,report?.finalUrl),totalBytes:numeric(item.totalBytes),wastedBytes:numeric(item.wastedBytes)})),
+    accessibilityFailures: (report?.categories?.accessibility?.auditRefs ?? []).flatMap(ref => {
+      const audit = audits[ref.id];
+      if (!audit || typeof audit.score !== "number" || audit.score >= 1) return [];
+      return [{id:safeText(ref.id),score:numeric(audit.score),title:safeText(audit.title),selectors:rows(audit).slice(0, 8).map(item=>safeText(item.node?.selector)).filter(Boolean)}];
+    }).slice(0, 20)
   };
 }

@@ -100,6 +100,7 @@ const COPY = {
 export default function FeaturedShowcase({ locale }: { locale: Locale }) {
   const [selected, setSelected] = useState<FeaturedProject["id"]>("fitflow");
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [hasSelected, setHasSelected] = useState(false);
   const previewRef = useRef<HTMLDialogElement>(null);
   const openPreview = () => {
     setPreviewOpen(true);
@@ -121,7 +122,7 @@ export default function FeaturedShowcase({ locale }: { locale: Locale }) {
         </span>
       </div>
 
-      <div className={styles.screen} data-active-project={selected}>
+      <div className={styles.screen} data-active-project={selected} data-user-selected={hasSelected ? "true" : "false"}>
         <Image
           key={project.id}
           unoptimized
@@ -159,10 +160,10 @@ export default function FeaturedShowcase({ locale }: { locale: Locale }) {
             <button
               type="button"
               key={item.id}
-              onClick={() => setSelected(item.id)}
+              onClick={() => { if (selected !== item.id) { setHasSelected(true); setSelected(item.id); } }}
               className={selected === item.id ? styles.switchActive : styles.switch}
               aria-pressed={selected === item.id}
-              aria-label={item.name}
+              aria-label={`0${index + 1} ${item.name}`}
             >
               <span className={styles.switchNumber}>0{index + 1}</span>
               <span className={styles.switchName}>{item.name}</span>
