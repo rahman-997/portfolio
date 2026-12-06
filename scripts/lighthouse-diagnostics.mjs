@@ -22,6 +22,8 @@ export function lighthouseDiagnostics(report) {
       if (!audit) return [];
       return [{id, score:numeric(audit.score), estimatedSavingsMs:numeric(audit.details?.overallSavingsMs ?? audit.metricSavings?.LCP ?? audit.metricSavings?.FCP), estimatedSavingsBytes:numeric(audit.details?.overallSavingsBytes)}];
     }),
+    unusedJavaScriptFiles: rows(audits["unused-javascript"]).slice(0, 8).map(item=>({url:safeText(item.url),transferBytes:numeric(item.totalBytes),estimatedUnusedBytes:numeric(item.wastedBytes)})),
+    unusedCssFiles: rows(audits["unused-css-rules"]).slice(0, 8).map(item=>({url:safeText(item.url),transferBytes:numeric(item.totalBytes),estimatedUnusedBytes:numeric(item.wastedBytes)})),
     totalByteWeight: numeric(audits["total-byte-weight"]?.numericValue)
   };
 }

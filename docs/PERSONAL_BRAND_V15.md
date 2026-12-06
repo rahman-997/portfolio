@@ -1,0 +1,3 @@
+# V15 — Multilingual reader bridge
+
+Added static, keyboard-accessible links from the résumé and five English case studies to relevant sections of the English, Arabic and Turkish portfolio. Case study pages show the existing localized catalog headlines and descriptions in Arabic RTL and Turkish. Detailed case studies and résumé remain English, explicitly disclosed; this is not full translation. No extra client component, dependencies, third-party requests or production changes. Added static and browser assertions, including return to Arabic while preserving the theme. Exact-commit CI and physical-device visual approval remain required.
