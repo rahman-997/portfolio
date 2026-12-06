@@ -15,11 +15,11 @@ test("deduplicates local JS references and rejects foreign or traversing paths",
 });
 test("measures emitted assets and distinguishes HTML references from dynamic chunks", () => {
   const result = summarizeBundle(p => { assert.ok([path, dynamic].includes(p)); return Buffer.from("console.log(1);"); },
-    [{ name: "en", html }, { name: "ar", html }], [{ name: "en-gzip", report }]);
+    [{ name: "en", html }, { name: "ar", html }], [{ name: "en-gzip", report }, { name: "ar-gzip", report }]);
   assert.equal(result.chunks.length, 2);
   assert.equal(result.pages[0].emittedBytes, 15);
   assert.ok(result.pages[0].gzipBytes > 0);
-  assert.deepEqual(result.scenarios[0].unused.map(row => row.referencedByHtml), [true, false]);
+  for (const scenario of result.scenarios) assert.deepEqual(scenario.unused.map(row => row.referencedByHtml), [true, false]);
   assert.deepEqual(result.chunks.find(row => row.path === path).routes, ["en", "ar"]);
 });
 test("missing HTML scripts and unavailable assets fail explicitly", () => {

@@ -41,7 +41,7 @@ export function summarizeBundle(readAsset, routes, reports) {
       let url;
       try { url = new URL(item.url, origin); } catch { continue; }
       if (url.origin !== origin || !safePath(url.pathname)) continue;
-      const referencedByHtml = chunks.has(url.pathname);
+      const referencedByHtml = (chunks.get(url.pathname)?.routes.length ?? 0) > 0;
       const chunk = add(url.pathname);
       unused.push({ path: url.pathname, referencedByHtml, emittedBytes: chunk.emittedBytes,
         gzipBytes: chunk.gzipBytes, auditTotalBytes: numeric(item.totalBytes), estimatedUnusedBytes: numeric(item.wastedBytes) });
