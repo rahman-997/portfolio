@@ -3,65 +3,36 @@ import { basename, dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
 
-const safeFile = (file) => typeof file === "string" &&
-  /^static\/chunks\/[A-Za-z0-9_./-]+\.js$/.test(file) &&
-  !file.split("/").some(part => part === "." || part === ".." || part === "");
-const finite = value => typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
+const safePath = path => typeof path === "string" &&
+  /^\/_next\/static\/chunks\/[A-Za-z0-9_./-]+\.js$/.test(path) &&
+  !path.split("/").slice(1).some(part => part === "." || part === ".." || part === "");
+const numeric = value => typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
 
-// Publish package-level labels, never raw webpack identifiers or runner paths.
-export function classifyModule(name) {
-  if (typeof name !== "string") return "other/unknown";
-  const normalized = name.replaceAll("\\", "/");
-  const compiled = normalized.match(/(?:^|\/)node_modules\/next\/dist\/compiled\/([A-Za-z0-9_-]+)(?:\/|$)/);
-  if (compiled) return "next/compiled/" + compiled[1];
-  const matches = [...normalized.matchAll(/(?:^|\/)node_modules\/((?:@[A-Za-z0-9_.-]+\/)?[A-Za-z0-9_.-]+)(?:\/|$)/g)];
-  if (matches.length) return matches.at(-1)[1];
-  if (/^(?:\.\/)?app\//.test(normalized)) return "portfolio/app";
-  if (/webpack\/runtime\//.test(normalized)) return "webpack/runtime";
-  return "other/unknown";
+// Read emitted HTML and local Lighthouse requests, not internal webpack state.
+// This keeps the verified production compiler configuration unchanged.
+export function scriptPaths(html) {
+  if (typeof html !== "string") throw new TypeError("Expected emitted HTML");
+  return [...new Set([...html.matchAll(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi)]
+    .map(match => match[1]).filter(safePath))].sort();
 }
 
-function groupsFor(modules) {
-  const groups = new Map();
-  function visit(module) {
-    if (!module || typeof module !== "object") return;
-    const children = module.modules ?? module.children;
-    if (Array.isArray(children) && children.length) {
-      children.forEach(visit);
-      return; // Avoid counting a concatenated parent and its children twice.
-    }
-    const bytes = finite(module.size);
-    if (bytes === null) return;
-    const key = classifyModule(module.name);
-    const old = groups.get(key) ?? { group: key, estimatedModuleBytes: 0, modules: 0 };
-    old.estimatedModuleBytes += bytes;
-    old.modules++;
-    groups.set(key, old);
-  }
-  (Array.isArray(modules) ? modules : []).forEach(visit);
-  return [...groups.values()].sort((a, b) => b.estimatedModuleBytes - a.estimatedModuleBytes || a.group.localeCompare(b.group));
-}
-
-export function summarizeBundle(stats, readAsset, reports) {
-  if (!Array.isArray(stats?.chunks)) throw new Error("Missing client webpack chunk evidence");
+export function summarizeBundle(readAsset, routes, reports) {
   const chunks = new Map();
-  for (const chunk of stats.chunks) {
-    for (const file of (chunk.files ?? [])) {
-      if (!safeFile(file)) continue;
-      const asset = readAsset(file);
-      if (!Buffer.isBuffer(asset)) throw new Error("Missing emitted asset: " + file);
-      const path = "/_next/" + file;
-      const entry = {
-        path, emittedBytes: asset.length, gzipBytes: gzipSync(asset).length,
-        initial: chunk.initial === true, groups: groupsFor(chunk.modules),
-        filteredModules: finite(chunk.filteredModules),
-      };
-      if (chunks.has(path)) throw new Error("Duplicate emitted chunk: " + path);
-      chunks.set(path, entry);
+  function add(path) {
+    if (!chunks.has(path)) {
+      const asset = readAsset(path);
+      if (!Buffer.isBuffer(asset)) throw new Error("Missing emitted asset: " + path);
+      chunks.set(path, { path, emittedBytes: asset.length, gzipBytes: gzipSync(asset).length, routes: [] });
     }
+    return chunks.get(path);
   }
-  if (!chunks.size) throw new Error("No emitted JavaScript chunks found");
-  if (![...chunks.values()].some(chunk => chunk.groups.length)) throw new Error("Missing module attribution");
+  const pages = routes.map(({ name, html }) => {
+    const paths = scriptPaths(html);
+    if (!paths.length) throw new Error("No emitted scripts: " + name);
+    for (const path of paths) add(path).routes.push(name);
+    return { name, paths, emittedBytes: paths.reduce((n, p) => n + chunks.get(p).emittedBytes, 0),
+      gzipBytes: paths.reduce((n, p) => n + chunks.get(p).gzipBytes, 0) };
+  });
   const scenarios = reports.map(({ name, report }) => {
     const origin = new URL(report.finalUrl).origin;
     const items = report.audits?.["unused-javascript"]?.details?.items ?? [];
@@ -69,31 +40,31 @@ export function summarizeBundle(stats, readAsset, reports) {
     for (const item of items) {
       let url;
       try { url = new URL(item.url, origin); } catch { continue; }
-      if (url.origin !== origin || !url.pathname.startsWith("/_next/") || !safeFile(url.pathname.slice(7))) continue;
-      unused.push({
-        path: url.pathname, matched: chunks.has(url.pathname),
-        auditTotalBytes: finite(item.totalBytes), estimatedUnusedBytes: finite(item.wastedBytes),
-      });
+      if (url.origin !== origin || !safePath(url.pathname)) continue;
+      const referencedByHtml = chunks.has(url.pathname);
+      const chunk = add(url.pathname);
+      unused.push({ path: url.pathname, referencedByHtml, emittedBytes: chunk.emittedBytes,
+        gzipBytes: chunk.gzipBytes, auditTotalBytes: numeric(item.totalBytes), estimatedUnusedBytes: numeric(item.wastedBytes) });
     }
     return { name, unused };
   });
   return {
-    scope: "Client webpack build and local Lighthouse; not production field measurements.",
-    caveat: "Module estimates are not compressed transfer sizes or safe-removal estimates. Lighthouse unused bytes do not prove code is unnecessary.",
-    chunks: [...chunks.values()].sort((a, b) => b.gzipBytes - a.gzipBytes || a.path.localeCompare(b.path)),
-    scenarios,
+    scope: "Emitted static HTML and local Lighthouse; not production field measurements.",
+    caveat: "HTML script references are not a complete network trace. Gzip sizes are local estimates. No module/package ownership or removable-code claim is made.",
+    pages, chunks: [...chunks.values()].sort((a, b) => b.gzipBytes - a.gzipBytes || a.path.localeCompare(b.path)), scenarios,
   };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const [statsPath, outputDir, reportPath, ...lhPaths] = process.argv.slice(2);
-  if (!statsPath || !outputDir || !reportPath || !lhPaths.length) throw new Error("Expected stats, export, output and Lighthouse reports");
-  const readJson = path => JSON.parse(readFileSync(path, "utf8"));
-  const evidence = summarizeBundle(readJson(statsPath), file => readFileSync(join(outputDir, "_next", file)),
-    lhPaths.map(path => ({ name: basename(path), report: readJson(path) })));
+  const [outputDir, reportPath, ...lhPaths] = process.argv.slice(2);
+  if (!outputDir || !reportPath || !lhPaths.length) throw new Error("Expected export, output and Lighthouse reports");
+  const routes = [["en", "index.html"], ["ar", "ar/index.html"], ["tr", "tr/index.html"]]
+    .map(([name, path]) => ({ name, html: readFileSync(join(outputDir, path), "utf8") }));
+  const evidence = summarizeBundle(path => readFileSync(join(outputDir, path.slice(1))), routes,
+    lhPaths.map(path => ({ name: basename(path), report: JSON.parse(readFileSync(path, "utf8")) })));
   mkdirSync(dirname(reportPath), { recursive: true });
   writeFileSync(reportPath, JSON.stringify(evidence, null, 2) + "\n");
-  console.log("Bundle evidence:", evidence.chunks.length, "chunks");
-  for (const chunk of evidence.chunks.slice(0, 8)) console.log(chunk.path, chunk.gzipBytes, "gzip bytes;", chunk.groups.slice(0, 4).map(group => group.group + "=" + group.estimatedModuleBytes).join(", "));
-  for (const scenario of evidence.scenarios) console.log(scenario.name, "matched unused-JS rows", scenario.unused.filter(item => item.matched).length, "/", scenario.unused.length);
+  for (const page of evidence.pages) console.log("Initial HTML scripts:", page.name, page.paths.length, page.emittedBytes, "raw bytes;", page.gzipBytes, "gzip bytes");
+  for (const chunk of evidence.chunks.slice(0, 8)) console.log("Chunk:", chunk.path, chunk.gzipBytes, "gzip bytes; routes:", chunk.routes.join(","));
+  for (const scenario of evidence.scenarios) console.log("Lighthouse unused JS:", scenario.name, scenario.unused.map(row => row.path + "=" + row.estimatedUnusedBytes).join(", "));
 }

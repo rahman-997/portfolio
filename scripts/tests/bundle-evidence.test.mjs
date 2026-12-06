@@ -1,35 +1,28 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { classifyModule, summarizeBundle } from "../bundle-evidence.mjs";
+import { scriptPaths, summarizeBundle } from "../bundle-evidence.mjs";
 
-const file = "static/chunks/example.js";
+const path = "/_next/static/chunks/example.js";
+const dynamic = "/_next/static/chunks/dynamic.js";
+const html = '<script src="' + path + '" async></script><script src="' + path + '"></script>';
 const report = { finalUrl: "http://127.0.0.1:4197/", audits: { "unused-javascript": { details: { items: [
-  { url: "/_next/" + file, totalBytes: 50, wastedBytes: 20 },
-  { url: "https://other.invalid/_next/" + file, totalBytes: 100, wastedBytes: 50 },
-  { url: "/_next/static/chunks/unknown.js", totalBytes: 25, wastedBytes: 10 },
+  { url: path, totalBytes: 50, wastedBytes: 20 },
+  { url: "https://other.invalid" + path, totalBytes: 100, wastedBytes: 50 },
+  { url: dynamic, totalBytes: 25, wastedBytes: 10 },
 ] } } } };
-const fixture = { chunks: [{ files: [file, "static/css/style.css", "static/chunks/../escape.js"], initial: true,
-  modules: [{ name: "parent", size: 900, modules: [
-    { name: "./node_modules/next/dist/compiled/react-dom/client.js", size: 100 },
-    { name: "./app/experience/ProjectExplorer.tsx", size: 20 },
-  ] }, { name: "/private/runner/secret.txt", size: 5 }] }] };
-test("categorizes package modules without publishing absolute source paths", () => {
-  assert.equal(classifyModule("./node_modules/@scope/tool/index.js"), "@scope/tool");
-  assert.equal(classifyModule("./node_modules/next/dist/compiled/react-dom/client.js"), "next/compiled/react-dom");
-  assert.equal(classifyModule("./app/a.tsx"), "portfolio/app");
-  assert.equal(classifyModule("/private/runner/secret.txt"), "other/unknown");
+test("deduplicates local JS references and rejects foreign or traversing paths", () => {
+  assert.deepEqual(scriptPaths(html + '<script src="https://outside.invalid/a.js"></script><script src="/_next/static/chunks/../secret.js"></script>'), [path]);
 });
-test("attributes actual emitted bytes separately from nested module estimates", () => {
-  const result = summarizeBundle(fixture, path => { assert.equal(path, file); return Buffer.from("console.log(1);"); }, [{ name: "en-gzip", report }]);
-  assert.equal(result.chunks.length, 1);
-  assert.equal(result.chunks[0].emittedBytes, 15);
-  assert.ok(result.chunks[0].gzipBytes > 0);
-  assert.equal(result.chunks[0].groups.reduce((n, g) => n + g.estimatedModuleBytes, 0), 125);
-  assert.deepEqual(result.scenarios[0].unused.map(item => item.matched), [true, false]);
-  assert.ok(!JSON.stringify(result).includes("private/runner"));
+test("measures emitted assets and distinguishes HTML references from dynamic chunks", () => {
+  const result = summarizeBundle(p => { assert.ok([path, dynamic].includes(p)); return Buffer.from("console.log(1);"); },
+    [{ name: "en", html }, { name: "ar", html }], [{ name: "en-gzip", report }]);
+  assert.equal(result.chunks.length, 2);
+  assert.equal(result.pages[0].emittedBytes, 15);
+  assert.ok(result.pages[0].gzipBytes > 0);
+  assert.deepEqual(result.scenarios[0].unused.map(row => row.referencedByHtml), [true, false]);
+  assert.deepEqual(result.chunks.find(row => row.path === path).routes, ["en", "ar"]);
 });
-test("fails rather than inventing attribution when stats or files are absent", () => {
-  assert.throws(() => summarizeBundle({}, () => Buffer.alloc(0), []), /Missing client/);
-  assert.throws(() => summarizeBundle(fixture, () => null, []), /Missing emitted asset/);
-  assert.throws(() => summarizeBundle({ chunks: [{ files: [file] }] }, () => Buffer.alloc(1), []), /Missing module attribution/);
+test("missing HTML scripts and unavailable assets fail explicitly", () => {
+  assert.throws(() => summarizeBundle(() => Buffer.alloc(0), [{ name: "en", html: "" }], []), /No emitted scripts/);
+  assert.throws(() => summarizeBundle(() => null, [{ name: "en", html }], []), /Missing emitted asset/);
 });
