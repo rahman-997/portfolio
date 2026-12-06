@@ -171,3 +171,17 @@ for (const [i,route] of ["index.html","ar/index.html","tr/index.html"].entries()
   check(html.includes(showcaseLabels[i]) && html.includes(showcaseDescriptions[i]),route+": localized showcase copy missing");
 }
 console.log("V45 localized showcase copy isolation verified.");
+
+// Every existing development project has one stable localized directory anchor.
+const directoryIds = ["dev-salespilot","tabzest","dev-smart-qr-pager","dev-sirahazir","dev-hajarcare","dev-hajar-studio","dev-athrua","dev-digital-rug","dev-media-transfer","dev-analysis-studio","dev-arena-x","dev-aura","dev-kivyro","dev-limavyra","dev-rana"];
+for (const route of ["index.html","ar/index.html","tr/index.html"]) {
+  const html = readFileSync(join("out",route),"utf8");
+  for (const id of directoryIds) {
+    const matches = [...html.matchAll(/<li\b[^>]*data-development-project="true"[^>]*>/g)].filter(([tag])=>tag.includes('id="'+id+'"'));
+    check(matches.length===1,route+": missing or duplicate directory anchor "+id);
+  }
+  for (const group of ["business","tools","platforms","learning"]) {
+    check(html.includes('data-development-group="'+group+'"') && html.includes('aria-labelledby="development-group-'+group+'"'),route+": missing labeled directory group "+group);
+  }
+}
+console.log("V47 grouped development directory and stable anchors verified.");
