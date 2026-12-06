@@ -316,9 +316,14 @@ with sync_playwright() as pw:
                     search = page.get_by_role("searchbox")
                     check(search.count() == 1 and search.is_visible(),
                           f"{name}: project search unavailable")
+                    work.locator("button").first.focus()
                     page.keyboard.press("/")
+                    check(not search.evaluate("(el) => document.activeElement === el"),
+                          f"{name}: unmodified slash must not steal focus")
+                    page.keyboard.press("Alt+/")
                     check(search.evaluate("(el) => document.activeElement === el"),
-                          f"{name}: slash shortcut did not focus project search")
+                          f"{name}: Alt+/ shortcut did not focus project search")
+                    check(search.get_attribute("aria-keyshortcuts") == "Alt+/", f"{name}: shortcut metadata missing")
                     availability.select_option("source")
                     search.fill("Mizan")
                     check(work.locator("article").count() == 1 and
