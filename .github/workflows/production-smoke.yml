@@ -19,13 +19,17 @@ concurrency:
 jobs:
   verify-production:
     if: >-
-      github.event_name != 'workflow_run' ||
-      github.event.workflow_run.conclusion == 'success'
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
       PORTFOLIO_URL: https://abdulrahman-hajar-portfolio.onrender.com
-      EXPECTED_GIT_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || '' }}
+      EXPECTED_GIT_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
       PRODUCTION_RETRIES: "42"
       PRODUCTION_RETRY_DELAY_MS: "10000"
       REQUIRE_SECURITY_HEADERS: "false"
@@ -33,6 +37,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.EXPECTED_GIT_SHA }}
+          persist-credentials: false
 
       - name: Use pinned Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
@@ -47,3 +54,41 @@ jobs:
 
       - name: Verify deployed portfolio
         run: npm run verify:production
+
+  live-browser:
+    name: Published Atlas interactions and accessibility
+    needs: verify-production
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ATLAS_BASE_URL: https://abdulrahman-hajar-portfolio.onrender.com
+      ATLAS_EXPECTED_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+      ATLAS_QA_OUTPUT: atlas-live-browser-evidence
+    steps:
+      - name: Checkout exact verified revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.ATLAS_EXPECTED_SHA }}
+          persist-credentials: false
+      - name: Use pinned Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .node-version
+      - name: Test expected live commit guard
+        run: python3 -m unittest discover -s scripts/tests -p test_atlas_live_marker.py -v
+      - name: Install isolated browser tooling
+        run: |
+          python3 -m pip install --user --disable-pip-version-check playwright==1.56.0
+          npm install --prefix "$RUNNER_TEMP/portfolio-live-qa" --no-save --no-package-lock --ignore-scripts --no-audit --no-fund axe-core@4.10.3
+          test -s "$RUNNER_TEMP/portfolio-live-qa/node_modules/axe-core/axe.min.js"
+          echo "ATLAS_AXE_SCRIPT=$RUNNER_TEMP/portfolio-live-qa/node_modules/axe-core/axe.min.js" >> "$GITHUB_ENV"
+      - name: Test the exact published revision
+        run: python3 scripts/atlas-browser-qa.py
+      - name: Save published browser evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: atlas-live-browser-evidence
+          path: atlas-live-browser-evidence/
+          if-no-files-found: warn
+          retention-days: 4

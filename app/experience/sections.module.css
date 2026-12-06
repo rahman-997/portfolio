@@ -334,3 +334,14 @@
 .serviceEvidence small{color:var(--muted);font-size:.66rem;font-weight:600}
 .serviceEvidence strong{color:var(--ink);font-size:.88rem;margin-top:.2rem}
 .serviceEvidence:hover{border-color:var(--accent)}
+
+/* Development directory is distinct from the four-step process timeline. */
+.developmentDirectory{width:100%;margin:2.5rem auto 0;padding:clamp(1rem,2.5vw,2rem);border:1px solid var(--line);border-radius:14px;background:var(--surface2);box-sizing:border-box}
+.directoryHeader{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.2rem}.directoryHeader h2{margin:0;font-size:clamp(1.25rem,2.5vw,2rem);line-height:1.25;letter-spacing:-.025em;overflow-wrap:anywhere}.directoryHeader span{display:grid;place-items:center;min-width:44px;height:44px;border:1px solid var(--line);border-radius:8px;color:var(--accent);font-weight:800;font-variant-numeric:tabular-nums}
+.directoryGrid{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;padding:0;margin:0}.directoryItem{min-width:0;min-height:0;padding:.85rem 1rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);scroll-margin-block-start:7rem}.directoryItem h4{margin:0 0 .35rem;font-size:1rem;font-weight:750;line-height:1.35;overflow-wrap:anywhere}.directoryItem p{margin:0;color:var(--muted);font-size:.85rem;line-height:1.55;overflow-wrap:anywhere}.directoryLink{display:inline-flex;align-items:center;min-height:44px;margin-top:.25rem;color:var(--accent);font-size:.8rem;font-weight:700;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}.directoryLink:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.directoryItem:target{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:900px){.directoryGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:540px){.directoryGrid{grid-template-columns:minmax(0,1fr)}.developmentDirectory{padding:.8rem}.directoryItem{padding:.7rem .8rem}}
+
+/* Group headings preserve native list semantics and the existing compact cards. */
+.directoryIntro{margin:-.5rem 0 1.4rem;color:var(--muted);font-size:.88rem;line-height:1.65;max-width:72ch}
+.directoryGroups{display:grid;gap:1.5rem}.directoryGroup{min-width:0}.directoryGroupTitle{display:flex;justify-content:space-between;align-items:baseline;gap:.75rem;margin:0 0 .6rem;font-size:.95rem;font-weight:750;line-height:1.4;color:inherit;overflow-wrap:anywhere}.directoryGroupTitle span{color:var(--muted);font-size:.8rem;font-variant-numeric:tabular-nums}
+#development{scroll-margin-block-start:7rem}

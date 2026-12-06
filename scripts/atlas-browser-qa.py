@@ -5,11 +5,12 @@ import os
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from atlas_live_marker import assert_expected_deploy
+from atlas_live_marker import assert_expected_deploy, validate_expected_sha
 
 BASE = os.environ.get("ATLAS_BASE_URL", "http://127.0.0.1:4173").rstrip("/")
 IS_LOCAL_EXPORT = BASE.startswith("http://127.0.0.1:") or BASE.startswith("http://localhost:")
 EXPECTED_SHA = os.environ.get("ATLAS_EXPECTED_SHA", "").strip()
+validate_expected_sha(EXPECTED_SHA, is_local=IS_LOCAL_EXPORT)
 AXE_SCRIPT = os.environ.get("ATLAS_AXE_SCRIPT", "node_modules/axe-core/axe.min.js")
 OUTPUT = Path(os.environ.get("ATLAS_QA_OUTPUT", "atlas-qa-artifacts"))
 OUTPUT.mkdir(parents=True, exist_ok=True)
@@ -64,7 +65,8 @@ def assert_accessibility_names(page, viewport):
         for node in tree
         if not node.get("ignored") and node.get("name")
     }
-    for expected in ("Explore Architecture", "Explore Interface", "Network",
+    for expected in ("PLAN Architecture", "UI Interface", "API Backend", "DB Data",
+                     "AI AI / MCP", "JOBS Async work", "QA Verification", "SHIP Delivery", "Network",
                      "Neural portrait", "System flow", "Previous discipline",
                      "Next discipline"):
         check(expected in available, f"{viewport}: missing accessible name: {expected}")
@@ -155,7 +157,7 @@ with sync_playwright() as playwright:
                 check(title_box is not None and title_box["x"] >= -2 and
                       title_box["x"] + title_box["width"] <= vw + 2,
                       f"{name}: hero heading box exceeds viewport width")
-            nodes = page.locator("#ai-lab button[aria-label^='Explore ']")
+            nodes = page.locator("#ai-lab button[data-atlas-node][aria-pressed]")
             check(nodes.count() == 8, f"{name}: expected 8 disciplines")
             network = page.locator("#ai-lab [role='group'][aria-label^='Select an engineering discipline']")
             # Measure the whole graph in one browser frame: separate bounding_box
@@ -166,7 +168,7 @@ with sync_playwright() as playwright:
                     x:r.left, y:r.top, width:r.width, height:r.height
                 });
                 const nodes = Array.from(root.querySelectorAll(
-                    'button[aria-label^="Explore "]'
+                    'button[data-atlas-node][aria-pressed]'
                 )).map(el => box(el.getBoundingClientRect()));
                 return {root:box(rect),nodes};
             }""")
@@ -182,11 +184,11 @@ with sync_playwright() as playwright:
                     check(not overlaps(boxes[i], boxes[j]),
                           f"{name}: nodes {i} and {j} overlap")
 
-            page.get_by_role("button", name="Explore Architecture").focus()
+            page.get_by_role("button", name="PLAN Architecture", exact=True).focus()
             page.keyboard.press("ArrowRight")
             check(page.get_by_role("heading", name="Interface", exact=True).count() == 1,
                   f"{name}: arrow key did not update inspector")
-            check(page.get_by_role("button", name="Explore Interface").evaluate(
+            check(page.get_by_role("button", name="UI Interface", exact=True).evaluate(
                 "(node) => node === document.activeElement"),
                   f"{name}: keyboard did not transfer focus")
             page.get_by_role("button", name="Next discipline").click()
