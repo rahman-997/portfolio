@@ -6,6 +6,7 @@ const endpoints = [
   ["FitFlow", "https://fitflow-gym.onrender.com/"],
   ["BookHaven", "https://bookbookhaven-free.onrender.com/"],
   ["Eventify", "https://eventify-web.onrender.com/"],
+  ["Eventify backend health", "https://backend2-api.onrender.com/health"],
   ["Venues API health", "https://venues-api-rahman.onrender.com/health"],
   ["Portfolio published", "https://abdulrahman-hajar-portfolio.onrender.com/"],
 ];
