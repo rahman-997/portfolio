@@ -3,8 +3,64 @@ import type { Locale } from "./locale";
 import { extraSections } from "./extra-sections";
 import { INQUIRY_COPY } from "./inquiry-copy";
 import styles from "./sections.module.css";
+import BriefBuilder from "./BriefBuilder";
 
 type Props={locale:Locale};
+
+const developmentProjects = [
+  { name: "SalesPilot AI", anchor: "dev-salespilot", group: "business", en: "CRM and sales follow-up workflows", ar: "إدارة علاقات العملاء ومتابعة فرص البيع", tr: "Müşteri ilişkileri ve satış takibi" },
+  { name: "TABZEST", anchor: "tabzest", group: "business", demoPost: "https://www.linkedin.com/feed/update/urn:li:activity:7534354177750278145/", en: "Restaurant service and itemized bill splitting", ar: "خدمة الطاولات وتقسيم الفاتورة حسب الأصناف", tr: "Masa servisi ve kalem bazında hesap paylaşımı" },
+  { name: "Smart QR Pager", anchor: "dev-smart-qr-pager", group: "business", en: "QR-based service requests for cafés and restaurants", ar: "طلبات خدمة عبر QR للمقاهي والمطاعم", tr: "Kafe ve restoranlar için QR ile servis çağrısı" },
+  { name: "SıraHazır Core / PULSE", anchor: "dev-sirahazir", group: "business", en: "Queue management, appointments and service desks", ar: "إدارة الطوابير والمواعيد وشبابيك الخدمة", tr: "Sıra, randevu ve hizmet noktası yönetimi" },
+  { name: "HajarCare ClinicOS", anchor: "dev-hajarcare", group: "business", en: "Clinic operations and staff workflows", ar: "تنظيم العمليات اليومية للعيادات وسير عمل الموظفين", tr: "Klinik operasyonları ve çalışan iş akışları" },
+  { name: "HAJAR Studio", anchor: "dev-hajar-studio", group: "business", en: "Digital products for small businesses, including menus and website templates", ar: "منتجات رقمية للمشاريع الصغيرة تشمل قوائم الطعام وقوالب المواقع", tr: "Küçük işletmeler için dijital menüler ve web sitesi şablonları" },
+  { name: "ATHRUA Studio", anchor: "dev-athrua", group: "tools", en: "Tools for working with local data and exporting CSV files", ar: "أدوات للتعامل مع البيانات المحلية وتصدير ملفات CSV", tr: "Yerel verilerle çalışma ve CSV dışa aktarma araçları" },
+  { name: "Digital Rug MAX", anchor: "dev-digital-rug", group: "tools", en: "A floating desktop workspace for organizing files", ar: "مساحة عائمة على سطح المكتب لتنظيم الملفات", tr: "Dosyaları düzenlemek için yüzen masaüstü çalışma alanı" },
+  { name: "Media Transfer Studio", anchor: "dev-media-transfer", group: "tools", en: "A utility for transferring photos and media files", ar: "أداة لنقل الصور وملفات الوسائط", tr: "Fotoğraf ve medya dosyalarını aktarma aracı" },
+  { name: "Analysis Studio", anchor: "dev-analysis-studio", group: "tools", en: "A workspace for software analysis and architecture review", ar: "مساحة لتحليل البرمجيات ومراجعة بنيتها", tr: "Yazılım analizi ve mimari inceleme ortamı" },
+  { name: "ARENA X", anchor: "dev-arena-x", group: "platforms", en: "Sports fixtures, competition browsing and data-source health", ar: "متابعة المباريات والبطولات وحالة مصادر البيانات الرياضية", tr: "Maç takvimi, turnuvalar ve veri kaynağı durumu" },
+  { name: "AURA", anchor: "dev-aura", group: "platforms", en: "A multilingual creator-community platform", ar: "منصة مجتمعية متعددة اللغات لصنّاع المحتوى", tr: "İçerik üreticileri için çok dilli topluluk platformu" },
+  { name: "KIVYRO Movement Studio", anchor: "dev-kivyro", group: "platforms", en: "Fitness and movement training", ar: "تنظيم تمارين اللياقة والحركة", tr: "Fitness ve hareket antrenmanları" },
+  { name: "LIMAVYRA", anchor: "dev-limavyra", group: "learning", en: "Children’s animation and Arabic dubbing", ar: "إنتاج رسوم متحركة للأطفال ودبلجة عربية", tr: "Çocuklar için animasyon ve Arapça seslendirme" },
+  { name: "RANA", anchor: "dev-rana", group: "learning", en: "A medical study companion for organizing learning materials", ar: "رفيق دراسي لتنظيم مواد تعلّم الطب", tr: "Tıp eğitimi materyallerini düzenlemek için çalışma asistanı" },
+] as const;
+
+const developmentGroups = [
+  { id: "business", en: "Business & operations", ar: "الأعمال والعمليات", tr: "İş ve operasyonlar" },
+  { id: "tools", en: "Tools & productivity", ar: "الأدوات والإنتاجية", tr: "Araçlar ve üretkenlik" },
+  { id: "platforms", en: "Digital platforms", ar: "المنصات الرقمية", tr: "Dijital platformlar" },
+  { id: "learning", en: "Learning & creative media", ar: "التعلّم والوسائط الإبداعية", tr: "Öğrenme ve yaratıcı medya" },
+] as const;
+
+export function DevelopmentProjects({locale}:Props) {
+  const title = {en: "Projects in development", ar: "مشاريع قيد التطوير", tr: "Geliştirme aşamasındaki projeler"}[locale];
+  const note = {
+    en: "An overview of ongoing work. Inclusion does not imply a public demo or production readiness.",
+    ar: "نظرة على الأعمال الجارية. وجود المشروع هنا لا يعني توفر ديمو عام أو جاهزيته للإنتاج.",
+    tr: "Devam eden çalışmaların özeti. Burada yer almak, herkese açık demo veya üretime hazır olma anlamına gelmez.",
+  }[locale];
+  return <section className={styles.developmentDirectory} id="development" data-development-directory aria-labelledby="development-projects-heading">
+    <header className={styles.directoryHeader}><h2 id="development-projects-heading">{title}</h2><span data-development-count>{developmentProjects.length}</span></header>
+    <p className={styles.directoryIntro}>{note}</p>
+    <div className={styles.directoryGroups}>
+      {developmentGroups.map(group => {
+        const projects = developmentProjects.filter(project => project.group === group.id);
+        const heading = "development-group-" + group.id;
+        return <div key={group.id} data-development-group={group.id} className={styles.directoryGroup}>
+          <h3 id={heading} className={styles.directoryGroupTitle}>{group[locale]} <span aria-hidden="true">{String(projects.length).padStart(2,"0")}</span></h3>
+          <ul className={styles.directoryGrid} aria-labelledby={heading}>
+            {projects.map(project => <li key={project.anchor} id={project.anchor} className={styles.directoryItem} data-development-project="true">
+              <h4 dir="auto">{project.name}</h4><p>{project[locale]}</p>
+              {"demoPost" in project && <a className={styles.directoryLink} href={project.demoPost}>
+                {{en: "Watch the TABZEST bill split on LinkedIn", ar: "شاهد تقسيم الفاتورة في TABZEST على لينكدإن", tr: "TABZEST ile hesap paylaşımını LinkedIn’de izleyin"}[locale]}
+              </a>}
+            </li>)}
+          </ul>
+        </div>;
+      })}
+    </div>
+  </section>;
+}
 
 export function EvidenceSection({locale}:Props){
   const t=extraSections[locale].evidence;
@@ -87,6 +143,7 @@ export function CollaborateSection({locale}:Props){
         <p id="inquiry-note">{brief.note}</p>
       </div>
     </section>
+    <BriefBuilder locale={locale}/>
   </section>;
 }
 
