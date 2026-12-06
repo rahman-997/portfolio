@@ -41,7 +41,7 @@ jobs:
         run: npm run typecheck
 
       - name: Test Atlas contracts and Lighthouse regression-budget logic
-        run: node --test scripts/tests/atlas-production-contract.test.mjs scripts/tests/lighthouse-budget.test.mjs scripts/tests/lighthouse-diagnostics.test.mjs scripts/tests/release-candidate.test.mjs scripts/tests/netlify-release-gate.test.mjs scripts/tests/production-header-contract.test.mjs scripts/tests/dependency-audit.test.mjs scripts/tests/export-link-target.test.mjs scripts/tests/bundle-evidence.test.mjs scripts/tests/payload-budget.test.mjs
+        run: node --test scripts/tests/atlas-production-contract.test.mjs scripts/tests/lighthouse-budget.test.mjs scripts/tests/lighthouse-diagnostics.test.mjs scripts/tests/release-candidate.test.mjs scripts/tests/netlify-release-gate.test.mjs scripts/tests/production-header-contract.test.mjs scripts/tests/dependency-audit.test.mjs scripts/tests/export-link-target.test.mjs scripts/tests/bundle-evidence.test.mjs scripts/tests/payload-budget.test.mjs scripts/tests/public-demos.test.mjs
 
       - name: Production build
         run: npm run build
@@ -86,6 +86,7 @@ jobs:
           python3 -m unittest scripts.tests.test_check_published_delivery
           python3 scripts/check_published_delivery.py delivery-evidence/report.json
           node scripts/check-published-headers.mjs
+          node scripts/check-public-demos.mjs
 
       - name: Upload published delivery observation
         if: github.event_name == 'push' && (github.ref == 'refs/heads/feat/digital-studio-conversion-2026-11-24' || startsWith(github.ref, 'refs/heads/fix/release-delivery-'))
