@@ -237,6 +237,25 @@ with sync_playwright() as pw:
                           f"{name}: wrong process step count")
                     check(page.locator("#collaborate [data-collaboration-card]").count() == 3,
                           f"{name}: wrong collaboration card count")
+                    eyebrow = page.locator("[data-hero-eyebrow]")
+                    check(eyebrow.count() == 1, f"{name}: hero identity eyebrow missing")
+                    eyebrow_layout = eyebrow.evaluate("""el => {
+                      const mark = el.querySelector('[data-hero-eyebrow-mark]');
+                      const copy = el.querySelector('[data-hero-eyebrow-copy]');
+                      if (!mark || !copy) return null;
+                      const range = document.createRange();
+                      range.selectNodeContents(copy);
+                      const line = range.getClientRects()[0];
+                      if (!line) return null;
+                      const dot = mark.getBoundingClientRect();
+                      const box = el.getBoundingClientRect();
+                      return { aligned: Math.abs((dot.top + dot.bottom - line.top - line.bottom) / 2) <= 5,
+                        inside: dot.left >= box.left - 2 && dot.right <= box.right + 2,
+                        decorative: mark.getAttribute('aria-hidden') === 'true',
+                        text: copy.textContent.trim().length > 0 };
+                    }""")
+                    check(eyebrow_layout is not None and all(eyebrow_layout.values()),
+                          f"{name}: hero identity mark detached from first text line")
                     hero_actions = page.locator("#top [data-hero-actions]")
                     check(hero_actions.locator("a").count() == 2, f"{name}: hero paths not distinct")
                     for link in hero_actions.locator("a").all():
