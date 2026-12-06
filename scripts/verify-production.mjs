@@ -1,8 +1,9 @@
 import { assertAtlasProductionContract } from "./atlas-production-contract.mjs";
-import { assessSecurityHeaders } from "./production-header-contract.mjs";
+import { assessProductionPage, assessProductionPageSet, PRODUCTION_HTML_ROUTES, validateExpectedSha } from "./production-header-contract.mjs";
 
 const baseUrl = (process.env.PORTFOLIO_URL ?? "https://abdulrahman-hajar-portfolio.onrender.com").replace(/\/$/, "");
-const expectedSha = process.env.EXPECTED_GIT_SHA?.trim() || null;
+const expectedSha = process.env.EXPECTED_GIT_SHA === undefined ? null : process.env.EXPECTED_GIT_SHA.trim();
+validateExpectedSha(expectedSha);
 const requireSecurityHeaders = process.env.REQUIRE_SECURITY_HEADERS === "true";
 const retryCount = Number(process.env.PRODUCTION_RETRIES ?? 18);
 const retryDelayMs = Number(process.env.PRODUCTION_RETRY_DELAY_MS ?? 10000);
@@ -50,15 +51,6 @@ async function waitForExpectedDeploy() {
 await waitForExpectedDeploy();
 
 const requiredPaths = [
-  "/",
-  "/ar/",
-  "/tr/",
-  "/resume/",
-  "/work/eventify/",
-  "/work/bookhaven/",
-  "/work/fitflow/",
-  "/work/mizan/",
-  "/work/venues-api/",
   "/robots.txt",
   "/sitemap.xml",
   "/manifest.webmanifest",
@@ -84,9 +76,17 @@ for (const path of requiredPaths) {
   if (!response.ok) throw new Error(`${path} failed with ${response.status}`);
 }
 
-const homeResponse = await request("/");
-const homeHtml = await homeResponse.text();
-const headerEvidence = [{path:"/", ...assessSecurityHeaders(homeResponse.headers)}];
+const documents = new Map();
+const headerEvidence = [];
+for (const path of PRODUCTION_HTML_ROUTES) {
+  const response = await request(path);
+  const html = await response.text();
+  documents.set(path, html);
+  headerEvidence.push(assessProductionPage(path, html, response.headers, expectedSha));
+}
+const incompleteHeaders = assessProductionPageSet(headerEvidence, expectedSha);
+console.log("Production document identity verified across " + headerEvidence.length + " routes at " + headerEvidence[0].commit);
+const homeHtml = documents.get("/");
 for (const expected of [
   "Abdulrahman Hajar",
   `<link rel="canonical" href="${baseUrl}/"`,
@@ -97,9 +97,7 @@ for (const expected of [
 
 // Guard new trilingual homepage sections on the deployed site, not only in build output.
 for (const [path, lang, dir] of [["/", "en", "ltr"], ["/ar/", "ar", "rtl"], ["/tr/", "tr", "ltr"]]) {
-  const localizedResponse = path === "/" ? null : await request(path);
-  if (localizedResponse) headerEvidence.push({path,...assessSecurityHeaders(localizedResponse.headers)});
-  const html = localizedResponse ? await localizedResponse.text() : homeHtml;
+  const html = documents.get(path);
   if (!html.includes(`<html lang="${lang}"`)) {
     throw new Error(`Deployed ${path} has the wrong document language ${lang}`);
   }
@@ -149,20 +147,19 @@ for (const path of ["/", "/ar/", "/tr/", "/resume/", "/work/eventify/", "/work/b
   if (!sitemap.includes(`<loc>${baseUrl}${path}</loc>`)) throw new Error(`Production sitemap missing ${path}`);
 }
 
-const fitflow = await (await request("/work/fitflow/")).text();
+const fitflow = documents.get("/work/fitflow/");
 if (!fitflow.includes("/projects/fitflow-real-interface.webp")) throw new Error("FitFlow production case study lost its local cover");
 if (fitflow.includes(`property="og:image" content="${baseUrl}/projects/fitflow-cover.svg"`)) {
   throw new Error("FitFlow production OpenGraph metadata must not use SVG");
 }
 
-const eventify = await (await request("/work/eventify/")).text();
+const eventify = documents.get("/work/eventify/");
 if (!eventify.includes('data-study-availability="limited"') || !eventify.includes('data-study-demo="limited"')) throw new Error("Eventify preview limitations must remain disclosed");
-const venues = await (await request("/work/venues-api/")).text();
+const venues = documents.get("/work/venues-api/");
 if (!venues.includes("https://venues-api-rahman.onrender.com/health")) {
   throw new Error("Venues API production proof must target the verified health endpoint");
 }
 
-const incompleteHeaders=headerEvidence.filter(item=>item.status!=="pass");
 if(incompleteHeaders.length) {
   const summary=incompleteHeaders.map(item=>item.path+": "+item.checks.filter(check=>check.status!=="pass").map(check=>check.name+"="+check.status).join(", ")).join("; ");
   const message="Production security header contract incomplete: "+summary;
