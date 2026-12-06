@@ -75,6 +75,43 @@ def assert_in_visual(node, visual, label):
     check(node["y"] >= visual["y"] - 2, f"{label}: clips top")
     check(node["y"] + node["height"] <= visual["y"] + visual["height"] + 2, f"{label}: clips bottom")
 
+def capture_atlas(atlas, viewport, mode):
+    """Normalize component-only evidence without changing application behavior.
+
+    Playwright's animations='disabled' does not freeze SVG SMIL. A sticky
+    page header can also overlap a component screenshot at varying scroll
+    offsets. Freeze the SVG clock and hide only that unrelated overlay
+    during capture; restore the clock and leave full-page evidence untouched.
+    """
+    previous = atlas.evaluate("""root => Array.from(root.querySelectorAll('svg'))
+        .map(svg => {
+            const state = {time: svg.getCurrentTime(), paused: svg.animationsPaused()};
+            svg.pauseAnimations();
+            svg.setCurrentTime(0.75);
+            return state;
+        })""")
+    options = {
+        "animations": "disabled",
+        "style": "[data-portfolio-header] { visibility: hidden !important; }",
+    }
+    try:
+        first = atlas.screenshot(path=str(OUTPUT / f"{viewport}-{mode}.png"), **options)
+        if IS_LOCAL_EXPORT and viewport == "desktop":
+            repeated = atlas.screenshot(**options)
+            if first != repeated:
+                (OUTPUT / f"{viewport}-{mode}-repeat.png").write_bytes(repeated)
+            check(first == repeated, f"{viewport}/{mode}: normalized capture is not repeatable")
+    finally:
+        atlas.evaluate("""(root, states) => {
+            const svgs = Array.from(root.querySelectorAll('svg'));
+            svgs.forEach((svg, index) => {
+                const state = states[index];
+                if (!state) return;
+                svg.setCurrentTime(state.time);
+                if (!state.paused) svg.unpauseAnimations();
+            });
+        }""", previous)
+
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(channel="chrome", headless=True)
     for name, width, height in SIZES:
@@ -123,7 +160,7 @@ with sync_playwright() as playwright:
                 check(label["textLeft"] >= label["left"] - 1 and
                       label["textRight"] <= label["right"] + 1,
                       f"{name}: mode {i} text spills out of its button")
-            atlas.screenshot(path=str(OUTPUT / f"{name}-network.png"), animations="disabled")
+            capture_atlas(atlas, name, "network")
             if name == "desktop":
                 # Full-page screenshots must begin at y=0: this page has a sticky
                 # header that otherwise appears displaced in the resulting image.
@@ -203,13 +240,13 @@ with sync_playwright() as playwright:
             check(page.get_by_role("heading", name="Data", exact=True).count() == 1,
                   f"{name}: flow click did not select Data")
             audit_atlas(page, name, "flow")
-            atlas.screenshot(path=str(OUTPUT / f"{name}-flow.png"), animations="disabled")
+            capture_atlas(atlas, name, "flow")
 
             page.get_by_role("button", name="Neural portrait").click()
             check(page.get_by_role("img", name="Abstract cyan and gold digital head made from contour lines; decorative visualization only").count() == 1,
                   f"{name}: missing digital portrait")
             audit_atlas(page, name, "portrait")
-            atlas.screenshot(path=str(OUTPUT / f"{name}-portrait.png"), animations="disabled")
+            capture_atlas(atlas, name, "portrait")
             page.get_by_role("button", name="Network").click()
             check(nodes.count() == 8, f"{name}: failed to return to network")
 
@@ -224,7 +261,9 @@ with sync_playwright() as playwright:
             REPORT.append({"baseUrl": BASE, "expectedSha": EXPECTED_SHA or None,
                 "viewport": name, "width": width, "height": height,
                 "nodes": 8, "overlap": 0, "overflow": overflow,
-                "modes": "pass", "keyboard": "pass", "console": "clean"})
+                "modes": "pass", "keyboard": "pass", "console": "clean",
+                "sectionCapture": "normalized sticky header / SVG clock",
+                "repeatCapture": "pass" if IS_LOCAL_EXPORT and name == "desktop" else "not-run"})
             print(f"PASS {name}: layout, interactions, keyboard, 3 modes, no console errors", flush=True)
         except Exception as exc:
             ISSUES.append({"viewport": name, "error": str(exc)})
