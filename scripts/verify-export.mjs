@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 import { internalTargetExists } from "./export-link-target.mjs";
+import { assertAtlasProductionContract } from "./atlas-production-contract.mjs";
 
 const root = process.cwd();
 const outDir = join(root, "out");
@@ -172,7 +173,7 @@ for (const marker of [
   'id="ai-lab"',
   "AH / SYSTEMS ATLAS",
   "DISCIPLINE INSPECTOR",
-  "Explore Interface",
+  'data-atlas-node="interface"',
   "Neural portrait",
   "System flow",
   "Previous discipline",
@@ -183,6 +184,8 @@ for (const marker of [
     throw new Error("Interactive systems atlas is missing from the static homepage: " + marker);
   }
 }
+
+assertAtlasProductionContract(homeHtml);
 
 // The production export always server-renders the network view. Guard additional
 // client-only modes and the mobile fallback directly at their source.
