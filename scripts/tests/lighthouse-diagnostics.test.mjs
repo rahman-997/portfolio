@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { lighthouseDiagnostics } from "../lighthouse-diagnostics.mjs";
 
 test("missing diagnostics remain absent rather than invented zeros",()=>{
-  assert.deepEqual(lighthouseDiagnostics({}),{lcpBreakdown:[],longTasks:[],opportunities:[],totalByteWeight:null,unusedJavaScript:[],accessibilityFailures:[]});
+  assert.deepEqual(lighthouseDiagnostics({}),{lcpBreakdown:[],longTasks:[],opportunities:[],totalByteWeight:null,unusedJavaScript:[],unusedCssFiles:[],accessibilityFailures:[]});
 });
 
 test("nested LCP breakdown, savings and tasks retain finite measured values",()=>{
@@ -26,4 +26,14 @@ test("diagnostics identify actionable local chunks and accessibility failures wi
   assert.deepEqual(result.accessibilityFailures,[{id:"contrast",score:0,title:"Contrast",selectors:[".label"]}]);
   assert.ok(!JSON.stringify(result).includes("secret"));
   assert.ok(!JSON.stringify(result).includes("do not retain"));
+});
+
+test("CSS savings diagnostics preserve only local paths and finite estimates",()=>{
+  const items=Array.from({length:14},(_,i)=>({url:i===1?"https://external.test/s.css":"/_next/static/css/"+i+".css?token=private",totalBytes:200,wastedBytes:i===2?undefined:30}));
+  const result=lighthouseDiagnostics({finalUrl:"https://example.test/ar/",audits:{"unused-css-rules":{details:{items}}}});
+  assert.equal(result.unusedCssFiles.length,12);
+  assert.deepEqual(result.unusedCssFiles[0],{path:"/_next/static/css/0.css",totalBytes:200,wastedBytes:30});
+  assert.equal(result.unusedCssFiles[1].path,null);
+  assert.equal(result.unusedCssFiles[2].wastedBytes,null);
+  assert.ok(!JSON.stringify(result).includes("token=private"));
 });

@@ -33,6 +33,7 @@ export function lighthouseDiagnostics(report) {
     }),
     totalByteWeight: numeric(audits["total-byte-weight"]?.numericValue),
     unusedJavaScript: rows(audits["unused-javascript"]).slice(0, 12).map(item => ({path:localPath(item.url,report?.finalUrl),totalBytes:numeric(item.totalBytes),wastedBytes:numeric(item.wastedBytes)})),
+    unusedCssFiles: rows(audits["unused-css-rules"]).slice(0, 12).map(item => ({path:localPath(item.url,report?.finalUrl),totalBytes:numeric(item.totalBytes),wastedBytes:numeric(item.wastedBytes)})),
     accessibilityFailures: (report?.categories?.accessibility?.auditRefs ?? []).flatMap(ref => {
       const audit = audits[ref.id];
       if (!audit || typeof audit.score !== "number" || audit.score >= 1) return [];
