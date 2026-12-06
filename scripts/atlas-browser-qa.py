@@ -83,6 +83,9 @@ def capture_atlas(atlas, viewport, mode):
     offsets. Freeze the SVG clock and hide only that unrelated overlay
     during capture; restore the clock and leave full-page evidence untouched.
     """
+    if not IS_LOCAL_EXPORT or viewport != "desktop":
+        atlas.screenshot(path=str(OUTPUT / f"{viewport}-{mode}.png"), animations="disabled")
+        return
     previous = atlas.evaluate("""root => Array.from(root.querySelectorAll('svg'))
         .map(svg => {
             const state = {time: svg.getCurrentTime(), paused: svg.animationsPaused()};
@@ -262,7 +265,7 @@ with sync_playwright() as playwright:
                 "viewport": name, "width": width, "height": height,
                 "nodes": 8, "overlap": 0, "overflow": overflow,
                 "modes": "pass", "keyboard": "pass", "console": "clean",
-                "sectionCapture": "normalized sticky header / SVG clock",
+                "sectionCapture": "normalized sticky header / SVG clock" if IS_LOCAL_EXPORT and name == "desktop" else "standard",
                 "repeatCapture": "pass" if IS_LOCAL_EXPORT and name == "desktop" else "not-run"})
             print(f"PASS {name}: layout, interactions, keyboard, 3 modes, no console errors", flush=True)
         except Exception as exc:
