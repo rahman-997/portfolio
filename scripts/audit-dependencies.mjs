@@ -19,7 +19,7 @@ if (windows && !npmCli) {
   process.exit(1);
 }
 const npm = windows ? process.execPath : "npm";
-const auditArgs = windows ? [npmCli, "audit", "--audit-level=moderate"] : ["audit", "--audit-level=moderate"];
+const auditArgs = windows ? [npmCli, "audit", "--audit-level=low"] : ["audit", "--audit-level=low"];
 const result=await runDependencyAudit({
   run:()=>spawnSync(npm,auditArgs,{
     encoding:"utf8",timeout:60000,
