@@ -2,6 +2,7 @@ import Image from "next/image";
 import AIAtlas from "../ai-atlas";
 import MobileNavigation from "./MobileNavigation";
 import FeaturedShowcase from "./FeaturedShowcase";
+import { featuredShowcaseData } from "./featured-showcase-data";
 import { PROFILE_LINKS } from "../portfolio-data";
 import { PUBLIC_PROJECT_COUNT, PUBLIC_CASE_STUDY_COUNT } from "./projects";
 import ProjectExplorer from "./ProjectExplorer";
@@ -71,7 +72,7 @@ export default function PortfolioExperience({locale}:{locale:Locale}) {
           </ul>
         </div>
         <div className={styles.heroVisual}>
-          <FeaturedShowcase locale={locale}/>
+          <FeaturedShowcase {...featuredShowcaseData(locale)}/>
         </div>
       </section>
 

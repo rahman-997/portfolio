@@ -158,3 +158,16 @@ console.log("V35 primary header scope verified.");
 
 for(const route of ["index.html","ar/index.html","tr/index.html"]){const html=readFileSync("out/"+route,"utf8");check(/<section\b[^>]*\bid="contact"(?=[\s>])/.test(html),route+": missing contact audit root");check(!html.includes("experience_contactStar"),route+": low-contrast decorative contact text returned");for(const [id,number,name] of [["fitflow","01","FitFlow"],["mizan","02","Mizan Finance"]]){const button=[...html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].find(([,attrs])=>attrs.includes('data-showcase-project="'+id+'"'));check(button&&!/\baria-label(?:ledby)?=/.test(button[1])&&button[2].replace(/<[^>]*>/g,"").includes(number+" "+name),route+": native showcase accessible name must include visible numbering: "+id);}}
 console.log("V39 contact and showcase accessibility contract verified.");
+
+// Preserve each locale's real showcase text, without bundling all translations into client JS.
+const showcaseLabels = ["SELECTED PRODUCT / INTERACTIVE PREVIEW", "أعمال مختارة / معاينة تفاعلية", "SEÇİLİ ÜRÜNLER / ETKİLEŞİMLİ ÖNİZLEME"];
+const showcaseDescriptions = ["Fitness flows that turn training plans and progress into a focused, installable experience.", "تجربة لياقة تجمع الخطط والتقدّم بمسارات واضحة وتطبيق قابل للتثبيت.", "Antrenman planlarını ve ilerlemeyi odaklı, kurulabilir bir deneyimde birleştiren fitness arayüzü."];
+for (const file of clientChunks) {
+  const js = readFileSync(file,"utf8");
+  for (const text of [...showcaseLabels, ...showcaseDescriptions]) check(!js.includes(text), "Multilingual showcase copy leaked into client JS: "+file);
+}
+for (const [i,route] of ["index.html","ar/index.html","tr/index.html"].entries()) {
+  const html = readFileSync(join("out",route),"utf8");
+  check(html.includes(showcaseLabels[i]) && html.includes(showcaseDescriptions[i]),route+": localized showcase copy missing");
+}
+console.log("V45 localized showcase copy isolation verified.");
