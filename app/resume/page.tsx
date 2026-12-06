@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { PROFILE_LINKS, PROJECT_LIST } from "../portfolio-data";
 import styles from "./resume.module.css";
+import StandaloneAppearance from "../experience/StandaloneAppearance";
+import ReaderNavigation from "../experience/ReaderNavigation";
+import LocalizedResume from "./LocalizedResume";
 
 export const metadata: Metadata = {
   title: "Résumé — Abdulrahman Hajar | Frontend Engineer & UI/UX Designer",
@@ -22,15 +26,16 @@ const featuredProjects = [...PROJECT_LIST].sort((a,b) => featuredOrder.indexOf(a
 
 export default function ResumePage() {
   return (
-    <main className={styles.page}>
+    <main className={styles.page} lang="en" dir="ltr">
       <header className={styles.header}>
         <Link className={styles.brand} href="/" aria-label="Back to Abdulrahman Hajar portfolio">
-          <span>AH</span><strong>Abdulrahman Hajar</strong>
+          <Image src="/favicon.svg" width={38} height={38} alt="" unoptimized data-resume-brand /><strong>Abdulrahman Hajar</strong>
         </Link>
         <div className={styles.headerActions}>
           <Link href="/#work">Selected work</Link>
-          <a href="/Abdulrahman-Hajar-Frontend-Resume.html" target="_blank" rel="noreferrer">Frontend print view ↗</a>
+          <a href="/Abdulrahman-Hajar-Frontend-Resume.html" target="_blank" rel="noopener noreferrer">Frontend print view ↗</a>
           <a href="/Abdulrahman-Hajar-Frontend-Resume.pdf" download>Download Frontend CV ↓</a>
+          <StandaloneAppearance className={styles.appearanceButton}/>
         </div>
       </header>
 
@@ -41,15 +46,19 @@ export default function ResumePage() {
           <p className={styles.lede}>
             Frontend-focused software engineer and Computer Engineering student creating responsive React and Next.js products, accessible UI/UX, multilingual RTL interfaces, and reliable full-stack experiences.
           </p>
+          <nav className={styles.languageJump} aria-label="Read in another language" data-hero-language-jump><a href="#resume-ar" lang="ar" dir="rtl">العربية</a><a href="#resume-tr" lang="tr">Türkçe</a></nav>
         </div>
         <aside className={styles.snapshot} aria-label="Professional snapshot">
           <div><span>Role</span><strong>Frontend Engineer · UI/UX Designer · Full-Stack Developer</strong></div>
           <div><span>Education</span><strong>Computer Engineering · Nişantaşı University</strong></div>
           <div><span>Location</span><strong>Istanbul, Türkiye</strong></div>
-          <div><span>GitHub</span><a href={PROFILE_LINKS.github} target="_blank" rel="noreferrer">github.com/rahman-997 ↗</a></div>
-          <div><span>LinkedIn</span><a href={PROFILE_LINKS.linkedin} target="_blank" rel="noreferrer">LinkedIn profile ↗</a></div>
+          <div><span>GitHub</span><a href={PROFILE_LINKS.github} target="_blank" rel="noopener noreferrer">github.com/rahman-997 ↗</a></div>
+          <div><span>LinkedIn</span><a href={PROFILE_LINKS.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn profile ↗</a></div>
         </aside>
       </section>
+
+      <ReaderNavigation fragment="about" hasTranslation/>
+      <LocalizedResume skills={skills} projects={featuredProjects}/>
 
       <div className={styles.content}>
         <section className={styles.section}>

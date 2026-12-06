@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 import { internalTargetExists } from "./export-link-target.mjs";
+import { assertAtlasProductionContract } from "./atlas-production-contract.mjs";
 
 const root = process.cwd();
 const outDir = join(root, "out");
@@ -23,6 +24,7 @@ const requiredPaths = [
   "icons/icon-512.png",
   "icons/icon-maskable-512.png",
   "icons/apple-touch-icon.png",
+  "icons/instagram-avatar.png",
   "opengraph-image",
   "twitter-image",
   "Abdulrahman-Hajar-Resume.pdf",
@@ -97,6 +99,28 @@ if (!homeHtml.includes(`<link rel="canonical" href="${canonicalHost}/"`)) {
   throw new Error("Homepage canonical URL must use the primary Render portfolio hostname");
 }
 
+// Personal brand links must be rendered as real, safe links in all three locales.
+for (const route of ["index.html", "ar/index.html", "tr/index.html"]) {
+  const html = readFileSync(join(outDir, route), "utf8");
+  if (!html.includes("data-editorial-hero")) throw new Error("Editorial hero missing: " + route);
+  if (!html.includes("data-rahman-signature") || !html.includes('src="/favicon.svg"')) {
+    throw new Error("Personal signature missing: " + route);
+  }
+  const link = [...html.matchAll(/<a\b[^>]*>/gi)].map(match => match[0])
+    .find(tag => tag.includes('data-personal-instagram') &&
+      tag.includes('href="https://www.instagram.com/eng.rahman97/"'));
+  const profileNav = html.match(/<nav\b[^>]*data-brand-profiles[^>]*>[\s\S]*?<\/nav>/i)?.[0];
+  for (const url of ["https://github.com/rahman-997", "https://www.linkedin.com/in/abdulrahman-hajar-5430281a1/", "https://www.instagram.com/eng.rahman97/"]) {
+    const anchor = profileNav && [...profileNav.matchAll(/<a\b[^>]*>/gi)].map(match => match[0]).find(tag => tag.includes('href="' + url + '"'));
+    if (!anchor || !anchor.includes('target="_blank"') || !anchor.includes('rel="noopener noreferrer"')) {
+      throw new Error("Hero profile navigation missing or unsafe: " + route + " " + url);
+    }
+  }
+  if (!link || !link.includes('target="_blank"') ||
+      !link.includes('rel="noopener noreferrer"') || !link.includes('aria-label="')) {
+    throw new Error("Personal Instagram link missing or unsafe: " + route);
+  }
+}
 // Premium product theatre must remain fully static-exportable and source-backed.
 for (const marker of [
   "data-featured-showcase",
@@ -110,10 +134,24 @@ for (const marker of [
   }
 }
 const spotlightSource = readFileSync(join(root, "app/experience/FeaturedShowcase.tsx"), "utf8");
+const spotlightData = readFileSync(join(root, "app/experience/featured-showcase-data.ts"), "utf8");
+const spotlightHome = readFileSync(join(root, "app/experience/PortfolioExperience.tsx"), "utf8");
+// Verify the data contract separately after server-side locale projection.
+for (const image of ["/projects/fitflow-real-interface.webp", "/projects/mizan-live-dashboard.webp"]) {
+  if (!spotlightData.includes(image) || !existsSync(join(root, "out", image.slice(1)))) {
+    throw new Error("Featured showcase source image missing: " + image);
+  }
+}
+if (!spotlightHome.includes("<FeaturedShowcase {...featuredShowcaseData(locale)}/>") ||
+    !spotlightSource.includes("projects.find((item) => item.id === selected)") ||
+    !spotlightSource.includes("src={project.image}")) {
+  throw new Error("Localized featured showcase data wiring missing");
+}
 for (const marker of [
   'aria-pressed={selected === item.id}',
-  'onClick={() => setSelected(item.id)}',
-  "/projects/mizan-live-dashboard.webp",
+  'onClick={() => { if (selected !== item.id) { setHasSelected(true); setSelected(item.id); } }}',
+  'data-user-selected={hasSelected ? "true" : "false"}',
+  'const [hasSelected, setHasSelected] = useState(false);',
   "prefers-reduced-motion",
 ]) {
   const source = marker === "prefers-reduced-motion"
@@ -122,6 +160,12 @@ for (const marker of [
   if (!source.includes(marker)) {
     throw new Error("Featured showcase interaction/accessibility contract missing: " + marker);
   }
+}
+
+// The first server-rendered image must remain static; later motion is opt-in.
+if (!homeHtml.includes('data-active-project="fitflow" data-user-selected="false"') &&
+    !/<[^>]*data-user-selected="false"[^>]*data-active-project="fitflow"/.test(homeHtml)) {
+  throw new Error("Initial featured project must not run a user-triggered transition");
 }
 
 // The initial hero screenshot must win network priority over optional work
@@ -141,7 +185,7 @@ for (const marker of [
   'id="ai-lab"',
   "AH / SYSTEMS ATLAS",
   "DISCIPLINE INSPECTOR",
-  "Explore Interface",
+  'data-atlas-node="interface"',
   "Neural portrait",
   "System flow",
   "Previous discipline",
@@ -152,6 +196,8 @@ for (const marker of [
     throw new Error("Interactive systems atlas is missing from the static homepage: " + marker);
   }
 }
+
+assertAtlasProductionContract(homeHtml);
 
 // The production export always server-renders the network view. Guard additional
 // client-only modes and the mobile fallback directly at their source.
@@ -242,7 +288,7 @@ if (!fitflowHtml.includes("https://fitflow-gym.onrender.com")) {
 
 const manifest = JSON.parse(readFileSync(join(outDir, "manifest.webmanifest"), "utf8"));
 for (const key of ["background_color", "theme_color"]) {
-  if (manifest[key] !== "#07100f") throw new Error(`Manifest ${key} must match the portfolio theme color`);
+  if (manifest[key] !== "#1D1D1D") throw new Error(`Manifest ${key} must match the portfolio theme color`);
 }
 
 for (const expected of [
@@ -268,6 +314,7 @@ for (const [path, expected] of [
   ["icons/icon-512.png", [512, 512]],
   ["icons/icon-maskable-512.png", [512, 512]],
   ["icons/apple-touch-icon.png", [180, 180]],
+  ["icons/instagram-avatar.png", [512, 512]],
 ]) {
   const actual = pngDimensions(join(outDir, path));
   if (actual[0] !== expected[0] || actual[1] !== expected[1]) {
@@ -362,3 +409,6 @@ for (const required of [
 console.log(
   `Export verification passed: ${requiredPaths.length} required outputs, identity/canonical checks, internal links, branded PWA icons, social metadata, manifest consistency, résumé PDF sanity checks, and Render/Netlify hosting contracts.`,
 );
+
+const axisSource = readFileSync(join(outDir,"favicon.svg"),"utf8");
+if(!axisSource.includes("M28 26H73L101 54L73 82H62L98 104H69L46 83V104H28Z M46 43V65H66L77 54L66 43Z")||!axisSource.includes('M92 23H104V35H92Z'))throw new Error("AXIS signature drift");
