@@ -1,10 +1,11 @@
 import { assertAtlasProductionContract } from "./atlas-production-contract.mjs";
-import { assessProductionPage, assessProductionPageSet, PRODUCTION_HTML_ROUTES, validateExpectedSha } from "./production-header-contract.mjs";
+import { assessProductionPage, assessProductionPageSet, PRODUCTION_HTML_ROUTES, validateExpectedSha, parseSecurityHeaderMode } from "./production-header-contract.mjs";
 
 const baseUrl = (process.env.PORTFOLIO_URL ?? "https://abdulrahman-hajar-portfolio.onrender.com").replace(/\/$/, "");
 const expectedSha = process.env.EXPECTED_GIT_SHA === undefined ? null : process.env.EXPECTED_GIT_SHA.trim();
 validateExpectedSha(expectedSha);
-const requireSecurityHeaders = process.env.REQUIRE_SECURITY_HEADERS === "true";
+const requireSecurityHeaders = parseSecurityHeaderMode(process.env.REQUIRE_SECURITY_HEADERS);
+if (requireSecurityHeaders && expectedSha === null) throw new Error("Strict release acceptance requires EXPECTED_GIT_SHA");
 const retryCount = Number(process.env.PRODUCTION_RETRIES ?? 18);
 const retryDelayMs = Number(process.env.PRODUCTION_RETRY_DELAY_MS ?? 10000);
 

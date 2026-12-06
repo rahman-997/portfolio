@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {assessSecurityHeaders, REQUIRED_SECURITY_HEADERS, PRODUCTION_HTML_ROUTES, assessProductionPage, assessProductionPageSet, validateExpectedSha} from "../production-header-contract.mjs";
+import {assessSecurityHeaders, REQUIRED_SECURITY_HEADERS, PRODUCTION_HTML_ROUTES, assessProductionPage, assessProductionPageSet, validateExpectedSha, parseSecurityHeaderMode} from "../production-header-contract.mjs";
 const correct=()=>new Headers(REQUIRED_SECURITY_HEADERS);
 test("all five required policy headers match exact normalized tokens",()=>{
   const headers=correct();headers.set("X-Frame-Options"," DENY ");
@@ -46,4 +46,14 @@ test("route set rejects missing, duplicate and mixed cache revisions", () => {
   assert.throws(() => assessProductionPageSet(duplicate, sha), /Duplicate/);
   const mixed = pages(); mixed[8] = assessProductionPage(PRODUCTION_HTML_ROUTES[8], html(other), correct(), null);
   assert.throws(() => assessProductionPageSet(mixed, null), /Mixed production revisions/);
+});
+
+
+test("strict header mode cannot silently downgrade malformed input", () => {
+  assert.equal(parseSecurityHeaderMode(undefined), false);
+  assert.equal(parseSecurityHeaderMode("false"), false);
+  assert.equal(parseSecurityHeaderMode("true"), true);
+  for (const invalid of ["", "TRUE", "1", "yes", true, null]) {
+    assert.throws(() => parseSecurityHeaderMode(invalid), /must be true or false/);
+  }
 });

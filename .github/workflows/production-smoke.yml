@@ -8,6 +8,12 @@ on:
   schedule:
     - cron: "17 6 * * *"
   workflow_dispatch:
+    inputs:
+      require_security_headers:
+        description: "Require all security headers (release acceptance; read-only)"
+        type: boolean
+        required: true
+        default: true
 
 permissions:
   contents: read
@@ -32,7 +38,7 @@ jobs:
       EXPECTED_GIT_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
       PRODUCTION_RETRIES: "42"
       PRODUCTION_RETRY_DELAY_MS: "10000"
-      REQUIRE_SECURITY_HEADERS: "false"
+      REQUIRE_SECURITY_HEADERS: ${{ github.event_name == 'workflow_dispatch' && inputs.require_security_headers && 'true' || 'false' }}
 
     steps:
       - name: Checkout repository

@@ -61,3 +61,10 @@ export function assessProductionPageSet(pages, expectedSha) {
   if (new Set(pages.map(page => page.commit)).size !== 1) throw new Error("Mixed production revisions");
   return pages.filter(page => page.status !== "pass");
 }
+
+// Invalid configuration must not silently turn strict acceptance into advisory mode.
+export function parseSecurityHeaderMode(value) {
+  if (value === undefined || value === "false") return false;
+  if (value === "true") return true;
+  throw new Error("REQUIRE_SECURITY_HEADERS must be true or false");
+}
