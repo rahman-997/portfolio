@@ -1,0 +1,3 @@
+# V20 — Detailed localized case studies, first batch
+
+FitFlow and Mizan now have Arabic RTL and Turkish translations of the eight substantive sections, including all original decision, architecture, reliability and evidence items, plus source and availability/capture caveats. Native details panels are rendered at build time and do not require JS. English originals and canonical URLs remain unchanged; existing summaries disclose which pages have detailed translations. The three other studies and résumé still require translation. Translations are review drafts, not independently reviewed by a native technical editor. No new dependencies or publication. Added static and browser regression assertions. Verify all workflows on exact commit before approval.

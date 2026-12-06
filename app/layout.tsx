@@ -126,6 +126,7 @@ const personJsonLd = {
   sameAs: [
     PROFILE_LINKS.github,
     PROFILE_LINKS.linkedin,
+    PROFILE_LINKS.instagram,
   ],
   affiliation: {
     "@type": "CollegeOrUniversity",
