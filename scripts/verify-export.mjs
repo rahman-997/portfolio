@@ -134,12 +134,24 @@ for (const marker of [
   }
 }
 const spotlightSource = readFileSync(join(root, "app/experience/FeaturedShowcase.tsx"), "utf8");
+const spotlightData = readFileSync(join(root, "app/experience/featured-showcase-data.ts"), "utf8");
+const spotlightHome = readFileSync(join(root, "app/experience/PortfolioExperience.tsx"), "utf8");
+// Verify the data contract separately after server-side locale projection.
+for (const image of ["/projects/fitflow-real-interface.webp", "/projects/mizan-live-dashboard.webp"]) {
+  if (!spotlightData.includes(image) || !existsSync(join(root, "out", image.slice(1)))) {
+    throw new Error("Featured showcase source image missing: " + image);
+  }
+}
+if (!spotlightHome.includes("<FeaturedShowcase {...featuredShowcaseData(locale)}/>") ||
+    !spotlightSource.includes("projects.find((item) => item.id === selected)") ||
+    !spotlightSource.includes("src={project.image}")) {
+  throw new Error("Localized featured showcase data wiring missing");
+}
 for (const marker of [
   'aria-pressed={selected === item.id}',
   'onClick={() => { if (selected !== item.id) { setHasSelected(true); setSelected(item.id); } }}',
   'data-user-selected={hasSelected ? "true" : "false"}',
   'const [hasSelected, setHasSelected] = useState(false);',
-  "/projects/mizan-live-dashboard.webp",
   "prefers-reduced-motion",
 ]) {
   const source = marker === "prefers-reduced-motion"

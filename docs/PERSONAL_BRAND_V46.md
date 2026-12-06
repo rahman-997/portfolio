@@ -1,0 +1,5 @@
+# V46 — Preserve showcase export contracts after locale projection
+
+V45 f0faa0ec3610b46508dd2ae2dcd2b3f4bbf9509f completed seven of nine workflows successfully. Push and PR CI failed at an outdated source-location assertion in verify-export.mjs: it expected the Mizan image URL in the client component, but V45 moved the unchanged URL to the server-side data module. Browser and Lighthouse succeeded; V45 PR gzip lab 97/96/96, accessibility/SEO/best practices 100, LCP 2618/2683/2692ms. JS inventory 629383 raw bytes, about 196694 gzip bytes; combined HTML/JS and RSC tradeoff still unverified because CI did not publish the static candidate. Do not infer a durable gain from lab variation.
+
+V46 updates that contract to verify both original screenshot URLs in the new source module and actual exported files, plus server-to-client data wiring, selected project lookup and rendered image binding. All previous interaction, priority and reduced-motion assertions remain. No application, dependency or deployment changes. Fresh nine-workflow verification and same-method payload comparison required. V44 is the last fully verified baseline. No merge or production modifications.
