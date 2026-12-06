@@ -1,0 +1,3 @@
+# V35 release integration — review only
+
+Baseline: `01236558025ca1e7d591cdf56c52ab6d41d37a42` (PR #71). Safeguards ported from `ccf841bbd819482a6bf92f97759312c9369af1e9` (PR #68). Preserve V35 theme, export and review packaging. CI must fail closed on unavailable npm audit. Netlify remains manual, main-only and explicitly confirmed; all four exact-SHA workflows must pass. Published headers/compression observation is read-only and does not certify the candidate. No merge, production, DNS, secrets or billing changes authorized. Physical-device/owner approval and actual hosting headers remain open. Fresh integrated checks required. Older drafts #65/#68/#71 are retained for traceability; do not merge independently without reconciliation.
