@@ -169,12 +169,12 @@ export default function ProjectExplorer({locale,labels:t,projects}:{locale:Local
       <ul>{ordered.map(p=><li key={p.id}><a href={`#project-${p.id}`}>{p.name}</a></li>)}</ul>
     </details>}
     <div className={styles.projectGrid} id="portfolio-project-results" data-project-layout={view}>
-      {ordered.map(p=><article className={styles.project} key={p.id} id={`project-${p.id}`} tabIndex={-1} data-project-id={p.id}>
+      {ordered.map(p=><article className={styles.project} key={p.id} id={`project-${p.id}`} tabIndex={-1} data-project-id={p.id} data-project-media={p.cover?"image":"text"}>
         <div className={styles.cardTop}>
           <span className={styles.projectNumber}>{String(p.order).padStart(2,"0")} · {cardCopy.group[p.group]}</span>
           <span className={p.original?styles.originalTag:styles.forkTag}>{p.original?t.original:t.fork}</span>
         </div>
-        {p.cover ? <figure className={styles.projectMedia} data-project-capture="real"><div className={styles.projectPreview}><Image unoptimized src={p.cover} alt={`${p.name} — ${previewLabel}`} width={1280} height={720} sizes="(max-width: 680px) calc(100vw - 40px), (max-width: 1020px) 45vw, 420px" loading="lazy" fetchPriority="low" decoding="async" className={styles.projectPreviewImage}/></div><figcaption>{cardCopy.screenshot}</figcaption></figure> : <div className={styles.projectMedia} data-project-capture="unavailable"><div className={styles.projectPlaceholder} aria-hidden="true"><span>{cardCopy.group[p.group]}</span><strong>{p.name}</strong></div><span className={styles.captureCaption}>{cardCopy.noCapture}</span></div>}
+        {p.cover ? <figure className={styles.projectMedia} data-project-capture="real"><div className={styles.projectPreview}><Image unoptimized src={p.cover} alt={`${p.name} — ${previewLabel}`} width={1280} height={720} sizes="(max-width: 680px) calc(100vw - 40px), (max-width: 1020px) 45vw, 420px" loading="lazy" fetchPriority="low" decoding="async" className={styles.projectPreviewImage}/></div><figcaption>{cardCopy.screenshot}</figcaption></figure> : <div className={`${styles.projectMedia} ${styles.projectEvidence}`} data-project-capture="unavailable"><span className={styles.evidenceMark} aria-hidden="true">◇</span><span className={styles.captureCaption}>{cardCopy.noCapture}</span></div>}
         <h3>{p.name}</h3>
         <span className={styles.projectAvailability} data-availability={p.availability}>{access.status[p.availability]}</span>
         <strong className={styles.projectHeadline}>{p.headline}</strong>

@@ -952,3 +952,9 @@
 .heroEyebrow{display:grid;grid-template-columns:7px minmax(0,1fr);align-items:start;column-gap:.65rem;row-gap:0}
 .heroEyebrow .liveDot{margin-block-start:calc((1lh - 7px)/2)}
 .heroEyebrowCopy{min-width:0;overflow-wrap:anywhere}
+
+/* V55: textual evidence stays compact; never imitate a missing product screenshot. */
+.projectMedia.projectEvidence{display:flex;align-items:center;gap:.6rem;margin:1rem 0 .85rem;padding:.65rem .8rem;border:1px solid var(--line);border-radius:6px;background:var(--surface2);min-width:0}
+.projectEvidence .captureCaption{margin:0;font-size:.72rem;overflow-wrap:anywhere}
+.evidenceMark{flex:none;color:var(--accent);font-size:1rem;line-height:1}
+.projectGrid[data-project-layout="gallery"]>.project[data-project-media="text"]:last-child:nth-child(odd){grid-column:1/-1}

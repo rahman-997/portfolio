@@ -213,6 +213,16 @@ with sync_playwright() as pw:
                           work.locator('[data-project-capture="unavailable"] img').count() == 0 and
                           work.locator('[data-project-capture="unavailable"]').count() == 4,
                           f"{name}: screenshot evidence labels do not match actual captures")
+                    compact_evidence = work.locator('[data-project-capture="unavailable"]')
+                    for panel in compact_evidence.all():
+                        bounds = panel.bounding_box()
+                        check(bounds is not None and 0 < bounds["height"] <= 96,
+                              f"{name}: missing-capture panel consumes excessive space")
+                        check(panel.locator("img").count() == 0 and bool(panel.inner_text().strip()),
+                              f"{name}: missing capture is not disclosed")
+                    fork_card = work.locator('[data-project-id="free-claude-code"]')
+                    check(fork_card.get_attribute("data-project-media") == "text",
+                          f"{name}: source-only fork incorrectly marked as image evidence")
                     check(work.locator("[data-card-study]").count() == 5,
                           f"{name}: case study paths missing")
                     bookhaven_card = work.locator('[data-project-id="bookbookhaven"]')
