@@ -13,6 +13,12 @@ for(const language of ["en","ar","tr"]){
   if(language==="ar")check(/<html[^>]*dir="rtl"/.test(html),"Missing document RTL direction");
   check(html.includes('id="ai-lab"'),"Missing AI Atlas: "+path);
   check(html.includes('id="work"'),"Missing project gallery: "+path);
+  check(html.includes('data-project-index') && (html.match(/data-project-permalink/g)??[]).length >= 7,"Missing shareable project index: "+path);
+  for(const id of allowedPublicIds){
+    check(html.includes('id="project-'+id+'"') && html.includes('href="#project-'+id+'"'),"Missing native project fragment: "+id+" in "+path);
+  }
+  check(html.includes('data-project-layout="gallery"') && html.includes('data-project-view="list"'),"Missing catalog display modes: "+path);
+  check(html.includes('id="portfolio-project-sort"') && html.includes('value="study"') && html.includes('value="name"'),"Missing project sorting controls: "+path);
   check(html.includes('id="portfolio-availability"') && html.includes('id="portfolio-availability-note"'),"Missing availability filter and disclosure: "+path);
   for (const [kind,count] of [["demo",3],["limited",1],["source",2],["api",1]]) {
     check((html.match(new RegExp('data-availability="'+kind+'"','g'))??[]).length===count,"Wrong availability count for "+kind+": "+path);

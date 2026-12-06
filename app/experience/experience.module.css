@@ -867,3 +867,86 @@
 .projectActions .projectPrimary{width:100%;justify-content:space-between;gap:.4rem;background:var(--surface2);border:1px solid var(--line);padding:.6rem .75rem;border-radius:10px;min-height:44px;line-height:1.5}
 .projectActions .projectPrimary:hover{border-color:var(--accent)}
 .studyLanguage{margin-inline-start:auto;font-size:.62rem;color:var(--muted);letter-spacing:.03em}
+
+/* Compact, static social navigation: no third-party scripts or embeds. */
+.profileLinks{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .9rem;margin-top:.4rem;max-width:100%}
+.profileLinks a{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;padding-inline:.15rem;color:var(--ink);font-size:.78rem;font-weight:750;text-decoration:underline;text-underline-offset:.24em;text-decoration-color:var(--gold)}
+.profileLinks a:hover{color:var(--gold)}
+.profileLinks a:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+.profileLinks a span{color:var(--gold);font-size:.85em}
+@media(max-width:340px){.profileLinks{gap:.2rem .55rem}.profileLinks a{font-size:.73rem}}
+
+/* Flat personal signature; the same master SVG is used in browser chrome. */
+.monogram{padding:0;border:0;background:transparent;overflow:hidden}
+.monogram img{display:block;width:100%;height:100%;object-fit:contain}
+
+/* Editorial identity preview — typography and signature only. */
+.brandText .editorialName{font-family:Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:-.035em}
+.editorialFooter{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
+.editorialFooter img{flex:none;border-radius:5px}
+
+/* V7 editorial palette — local fonts only, no extra runtime or network requests. */
+.page,:global(html[data-theme="dark"]) .page{
+  --canvas:#1D1D1D;--surface:#262626;--surface2:#32302E;
+  --ink:#F7F3E8;--muted:#C7BFB2;--line:rgba(247,243,232,.23);
+  --accent:#F1B4A5;--accentInk:#251713;--gold:#D8B8A3;
+  --cardShadow:0 20px 50px rgba(0,0,0,.18);--softGlow:rgba(166,58,52,.12);
+}
+:global(html[data-theme="light"]) .page{
+  --canvas:#F7F3E8;--surface:#FFFCF5;--surface2:#EEE8DC;
+  --ink:#1D1D1D;--muted:#57534F;--line:rgba(29,29,29,.22);
+  --accent:#96332D;--accentInk:#FFFFFF;--gold:#78463D;
+  --cardShadow:0 16px 44px rgba(29,29,29,.08);--softGlow:rgba(166,58,52,.07);
+}
+.heroBackdrop{background:none;mask-image:none;-webkit-mask-image:none;opacity:0}
+.heroText{border-inline-start:2px solid var(--accent);padding-inline-start:clamp(14px,2vw,26px)}
+.hero h1{font-weight:680;letter-spacing:-.055em;line-height:1.1}
+.page[dir="rtl"] .hero h1,.page[dir="rtl"] .hero h1 em{letter-spacing:normal;line-height:1.25}
+.hero h1 em{color:var(--accent);font-weight:500}
+.heroEyebrow{letter-spacing:.055em}
+.liveDot{border-radius:0;transform:rotate(45deg);box-shadow:none}
+.contactStar{font-family:Georgia,"Times New Roman",serif;transform:none;opacity:.10;pointer-events:none}
+@media(max-width:680px){.heroText{padding-inline-start:12px}.hero h1{line-height:1.15}}
+@media(prefers-reduced-motion:reduce){.profileLinks a{transition:none}}
+
+/* V8 editorial project index: stable identifiers and accessible sorting. */
+.gallerySort{display:flex;align-items:center;justify-content:flex-end;gap:.75rem;flex-wrap:wrap;margin:0 0 1.25rem}
+.gallerySort label{font-size:.78rem;font-weight:750;color:var(--ink)}
+.gallerySort select{min-height:44px;max-width:100%;padding:.6rem .85rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:.8rem}
+.gallerySort select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.project{border-radius:12px;box-shadow:none;border-block-start:2px solid var(--line)}
+.projectMedia .projectPreview,.projectMedia .projectPlaceholder{border-radius:6px}
+.project h3{font-weight:720;letter-spacing:-.035em}
+.projectNumber{font-variant-numeric:tabular-nums}
+@media(max-width:680px){.gallerySort{justify-content:space-between}.gallerySort select{flex:1;min-width:0}}
+@media(prefers-reduced-motion:reduce){.project:hover,.project:hover .projectPreviewImage{transform:none}}
+
+/* V9 — compact, accessible catalog view and explicit filter recovery. */
+.galleryViewBar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem;margin:0 0 1.25rem}
+.galleryViewGroup{display:inline-flex;flex-wrap:wrap;gap:.35rem}
+.galleryViewGroup button,.galleryReset{min-height:44px;border:1px solid var(--line);border-radius:7px;padding:.55rem .8rem;background:var(--surface);color:var(--ink);font:inherit;font-size:.78rem;cursor:pointer}
+.galleryViewGroup button[aria-pressed="true"]{background:var(--accent);color:var(--accentInk);border-color:var(--accent);font-weight:750}
+.galleryViewGroup button:focus-visible,.galleryReset:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.galleryReset{text-decoration:underline;text-underline-offset:3px}
+.projectGrid[data-project-layout="list"]{grid-template-columns:minmax(0,1fr);gap:.65rem}
+.projectGrid[data-project-layout="list"] .project{padding:1.1rem 1.4rem;min-height:0}
+.projectGrid[data-project-layout="list"] .projectMedia{display:none}
+.projectGrid[data-project-layout="list"] .projectActions .projectPrimary{width:auto;min-width:min(100%,12rem)}
+.projectGrid[data-project-layout="list"] .cardTop{margin-block-end:.75rem}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.galleryViewGroup button,.galleryReset{transition:background-color .16s,border-color .16s}.galleryReset:hover{border-color:var(--accent)}}
+@media(max-width:680px){.projectGrid[data-project-layout="list"] .project{padding:1rem}.galleryViewBar{align-items:flex-start}}
+
+/* V10 — native, shareable project fragments and a keyboard-friendly index. */
+.projectIndex{margin:0 0 1.25rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0 .85rem;color:var(--ink)}
+.projectIndex summary{cursor:pointer;min-height:44px;padding:.75rem 0;font-size:.82rem;font-weight:700}
+.projectIndex ul{display:flex;flex-wrap:wrap;gap:.15rem .9rem;list-style:none;margin:0;padding:0 0 .65rem}
+.projectIndex a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px;color:var(--ink);font-size:.8rem}
+.projectIndex a:focus-visible,.projectIndex summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.project[id]{scroll-margin-top:110px}
+.project:target{outline:2px solid var(--accent);outline-offset:3px}
+
+/* V11 — explicit recovery of a filtered-out native project link. */
+.projectRecovery{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin:0 0 1rem;padding:.9rem 1rem;border:1px solid var(--accent);border-radius:8px;background:var(--surface);color:var(--ink)}
+.projectRecovery p{margin:0;font-size:.83rem;line-height:1.6}
+.projectRecovery button{min-height:44px;max-width:100%;padding:.6rem .85rem;border:1px solid var(--accent);border-radius:7px;background:var(--accent);color:var(--accentInk);font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+.projectRecovery button:focus-visible,.project:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
