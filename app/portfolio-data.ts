@@ -1,10 +1,11 @@
 export const SITE_URL = "https://abdulrahman-hajar-portfolio.onrender.com";
 export const PORTFOLIO_UPDATED_AT = "2026-11-23T11:44:00.000Z";
-export const THEME_COLOR = "#07100f";
+export const THEME_COLOR = "#1D1D1D";
 
 export const PROFILE_LINKS = {
   github: "https://github.com/rahman-997",
-  linkedin: "https://www.linkedin.com/in/abdulrahman-hajjar-5430281a1/",
+  instagram: "https://www.instagram.com/eng.rahman97/",
+  linkedin: "https://www.linkedin.com/in/abdulrahman-hajar-5430281a1/",
 } as const;
 
 export const PROJECTS = {

@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { lstatSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
+import { PRODUCTION_HTML_ROUTES, assertDeployCommit } from "./production-header-contract.mjs";
 
 const REQUIRED = ["index.html","ar/index.html","tr/index.html","404.html","resume/index.html",
   "work/fitflow/index.html","work/mizan/index.html","work/bookhaven/index.html","work/eventify/index.html","work/venues-api/index.html",
@@ -31,8 +32,9 @@ export function inventoryExport(directory, commit) {
   }
   walk(root);
   for (const path of REQUIRED) if (!files.some(file=>file.path===path)) throw new Error("Required release file missing: " + path);
-  for (const path of ["index.html","ar/index.html","tr/index.html"]) {
-    if (!readFileSync(join(root,path),"utf8").includes('data-deploy-commit="'+commit+'"')) throw new Error("Commit marker mismatch: "+path);
+  for (const route of PRODUCTION_HTML_ROUTES) {
+    const path = route.slice(1) + "index.html";
+    assertDeployCommit(readFileSync(join(root,path),"utf8"), path, commit);
   }
   files.sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
   return {schemaVersion:1,commit,fileCount:files.length,totalBytes:files.reduce((n,f)=>n+f.bytes,0),files};
