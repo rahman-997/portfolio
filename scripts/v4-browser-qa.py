@@ -43,6 +43,17 @@ with sync_playwright() as pw:
                     page.locator(f'html[data-theme="{theme}"]').wait_for(timeout=15000)
                     check(page.locator("html").get_attribute("lang") == locale,
                           f"{name}: wrong html lang")
+                    directory = page.locator("[data-development-directory]")
+                    check(directory.count() == 1 and directory.locator("[data-development-project]").count() == 15, f"{name}: incomplete development directory")
+                    groups = directory.locator("[data-development-group]")
+                    check(groups.count() == 4, f"{name}: missing development categories")
+                    check(groups.evaluate_all("els => els.map(e => e.querySelectorAll('[data-development-project]').length)") == [6, 4, 3, 2], f"{name}: development category counts changed")
+                    ids = directory.locator("[data-development-project]").evaluate_all("els => els.map(e => e.id)")
+                    check(len(set(ids)) == 15 and all(ids) and "tabzest" in ids, f"{name}: development anchors missing or duplicated")
+                    check(directory.locator("#tabzest a").get_attribute("href") == "https://www.linkedin.com/feed/update/urn:li:activity:7534354177750278145/", f"{name}: TABZEST evidence link changed")
+                    if label == "mobile":
+                        check(directory.locator("[data-development-project]").evaluate_all("items => items.filter(i => !i.querySelector('a')).every(i => i.getBoundingClientRect().height <= 180)"), f"{name}: directory is not compact on mobile")
+                    check(page.locator("[data-portfolio-header]").count() == 1, f"{name}: expected exactly one main portfolio header")
                     stage = page.locator('[data-featured-showcase]')
                     check(stage.count() == 1, f"{name}: interactive project theatre missing")
                     visual_layout = stage.evaluate("""el => {
@@ -67,13 +78,16 @@ with sync_playwright() as pw:
                     }""")
                     check(len(action_bounds) == 2 and all(a["contained"] and a["height"] >= 44 and a["left"] >= -2 and a["right"] <= width + 2 for a in action_bounds),
                           f"{name}: featured action text clipped or out of bounds: {action_bounds}")
-                    fitflow_tab = stage.get_by_role("button", name="FitFlow", exact=True)
-                    mizan_tab = stage.get_by_role("button", name="Mizan Finance", exact=True)
+                    fitflow_tab = stage.get_by_role("button", name="01 FitFlow", exact=True)
+                    mizan_tab = stage.get_by_role("button", name="02 Mizan Finance", exact=True)
                     check(fitflow_tab.count() == 1 and mizan_tab.count() == 1,
                           f"{name}: project preview controls missing")
                     check(fitflow_tab.get_attribute("aria-pressed") == "true",
                           f"{name}: featured project initial state missing")
+                    check(stage.locator('[data-active-project="fitflow"]').get_attribute("data-user-selected") == "false", f"{name}: initial LCP image must not animate")
                     mizan_tab.click()
+                    check(stage.locator('[data-active-project="mizan"]').get_attribute("data-user-selected") == "true", f"{name}: user-driven project transition not marked")
+                    check(stage.locator('[data-active-project="mizan"] img').evaluate("(el) => getComputedStyle(el).animationName") == "none", f"{name}: reduced motion must suppress project transition")
                     check(mizan_tab.get_attribute("aria-pressed") == "true" and
                           fitflow_tab.get_attribute("aria-pressed") == "false",
                           f"{name}: featured tab did not switch")
@@ -143,7 +157,7 @@ with sync_playwright() as pw:
                         }""")
                         check(bounds["left"] >= -2 and bounds["right"] <= vw + 2,
                               f"{name}: visible hero heading text spills outside mobile viewport ({bounds}, width={vw})")
-                        header_box = page.locator("header").bounding_box()
+                        header_box = page.locator("[data-portfolio-header]").bounding_box()
                         check(header_box is not None and header_box["height"] <= 90,
                               f"{name}: mobile header still takes multiple rows")
                         github_metric = page.locator('section[class*="metrics"] > a[href="https://github.com/rahman-997"]')
@@ -151,7 +165,7 @@ with sync_playwright() as pw:
                         check(github_box is not None and github_box["height"] <= 76 and
                               github_metric.evaluate("(el) => getComputedStyle(el).whiteSpace") == "nowrap",
                               f"{name}: GitHub metric URL wraps on mobile")
-                        check(page.locator("header button[title]").first.is_visible(),
+                        check(page.locator("[data-portfolio-header] button[title]").first.is_visible(),
                               f"{name}: theme toggle hidden on mobile")
                         menu = page.locator('button[aria-controls="portfolio-mobile-links"]')
                         check(menu.is_visible() and menu.get_attribute("aria-expanded") == "false",
@@ -250,6 +264,19 @@ with sync_playwright() as pw:
                     brief_text = download.path().read_text(encoding="utf-8")
                     check(all(f"{i}." in brief_text for i in range(1, 6)) and "linkedin.com/in/" in brief_text,
                           f"{name}: downloaded project brief content incomplete")
+                    builder = page.locator("[data-brief-builder]")
+                    builder.locator("summary").click()
+                    generate = builder.locator("[data-brief-generate]")
+                    check(generate.is_disabled(), f"{name}: empty brief download enabled")
+                    builder.locator('[data-brief-field="0"]').fill("QA local brief — مثال")
+                    check(generate.is_enabled(), f"{name}: brief download not enabled")
+                    with page.expect_download(timeout=15000) as generated_info:
+                        generate.click()
+                    generated = generated_info.value
+                    check(generated.suggested_filename == f"my-project-brief-{locale}.txt" and "QA local brief — مثال" in generated.path().read_text(encoding="utf-8"), f"{name}: generated local brief incorrect")
+                    builder.locator("[data-brief-clear]").click()
+                    check(generate.is_disabled() and builder.locator('[data-brief-field="0"]').input_value() == "", f"{name}: brief draft not cleared")
+                    builder.locator("summary").click()
                     check(page.locator("#faq details").count() == 4,
                           f"{name}: FAQ details unavailable")
                     faq_first = page.locator("#faq details").first
@@ -278,18 +305,47 @@ with sync_playwright() as pw:
                               work.locator(f'[data-availability="{kind}"]').count() == count,
                               f"{name}: availability filter {kind} mismatch")
                     availability.select_option("all")
+                    sort_control = page.locator("#portfolio-project-sort")
+                    check(sort_control.count() == 1, f"{name}: project sort control missing")
+                    initial_ids = work.locator("article").evaluate_all("(els) => els.map(e => e.dataset.projectId)")
+                    sort_control.select_option("name")
+                    page.wait_for_function("() => document.querySelector('#work article')?.dataset.projectId === 'bookbookhaven'")
+                    check(work.locator("article").count() == 7, f"{name}: sorting changed project count")
+                    sort_control.select_option("study")
+                    page.wait_for_function("() => document.querySelector('#work article')?.dataset.projectId === 'fitflow-gym'")
+                    check(work.locator("article").evaluate_all("(els) => els.slice(0,5).every(e => e.querySelector('[data-card-study]'))"), f"{name}: case study sorting failed")
+                    sort_control.select_option("featured")
+                    page.wait_for_function("(ids) => JSON.stringify([...document.querySelectorAll('#work article')].map(e => e.dataset.projectId)) === JSON.stringify(ids)", arg=initial_ids)
+
                     check(work.locator("article").count() == 7, f"{name}: availability reset failed")
                     search = page.get_by_role("searchbox")
                     check(search.count() == 1 and search.is_visible(),
                           f"{name}: project search unavailable")
+                    work.locator("button").first.focus()
                     page.keyboard.press("/")
+                    check(not search.evaluate("(el) => document.activeElement === el"),
+                          f"{name}: unmodified slash must not steal focus")
+                    page.keyboard.press("Alt+/")
                     check(search.evaluate("(el) => document.activeElement === el"),
-                          f"{name}: slash shortcut did not focus project search")
+                          f"{name}: Alt+/ shortcut did not focus project search")
+                    check(search.get_attribute("aria-keyshortcuts") == "Alt+/", f"{name}: shortcut metadata missing")
                     availability.select_option("source")
                     search.fill("Mizan")
                     check(work.locator("article").count() == 1 and
                           work.locator("article h3").first.inner_text() == "Mizan Finance",
                           f"{name}: project search failed to find Mizan")
+                    work.locator('button[data-project-view="list"]').click()
+                    check(work.locator('[data-project-layout="list"]').count() == 1 and
+                          work.locator("article").count() == 1 and
+                          not work.locator("article figure").is_visible(),
+                          f"{name}: compact layout lost filtered results or failed to hide media")
+                    work.locator('button[data-project-view="gallery"]').click()
+                    check(work.locator('[data-project-layout="gallery"]').count() == 1 and
+                          work.locator("article figure").is_visible(),
+                          f"{name}: gallery layout did not restore media")
+                    work.locator("button[data-project-reset]").click()
+                    check(work.locator("article").count() == 7 and search.input_value() == "" and availability.input_value() == "all",
+                          f"{name}: explicit filter reset failed")
                     search.fill("not-a-real-project-928364")
                     check(work.locator("article").count() == 0 and
                           work.locator("[data-empty-project-results]").is_visible(),
@@ -297,6 +353,24 @@ with sync_playwright() as pw:
                     work.locator("[data-empty-project-results] button").click()
                     check(work.locator("article").count() == 7 and search.input_value() == "" and availability.input_value() == "all",
                           f"{name}: clearing project search failed")
+                    project_index = work.locator("[data-project-index]")
+                    project_index.locator("summary").click()
+                    check(project_index.locator("a").count() == 7, f"{name}: project index count")
+                    project_index.locator('a[href="#project-mizan-finance"]').click()
+                    check(page.evaluate("location.hash") == "#project-mizan-finance" and
+                          work.locator("#project-mizan-finance").count() == 1,
+                          f"{name}: native project deep link failed")
+                    project_index.locator("summary").click()
+                    search.fill("FitFlow")
+                    recovery = work.locator("[data-project-recovery]")
+                    check(recovery.is_visible() and search.input_value() == "FitFlow" and
+                          work.locator("#project-mizan-finance").count() == 0,
+                          f"{name}: hidden linked project did not preserve filters or offer recovery")
+                    recovery.locator("button").click()
+                    check(search.input_value() == "" and work.locator("article").count() == 7 and
+                          work.locator("#project-mizan-finance").evaluate("(el) => document.activeElement === el") and
+                          recovery.count() == 0,
+                          f"{name}: linked project recovery or focus failed")
                     page.locator("#ai-lab").scroll_into_view_if_needed()
                     check(page.locator("#ai-lab").get_attribute("data-atlas-motion") == "paused" and
                           page.locator("#ai-lab animateMotion").count() == 0,
@@ -305,7 +379,7 @@ with sync_playwright() as pw:
                     check(page.get_by_label("Illustrative five-stage engineering flow").count() == 1,
                           f"{name}: atlas mode switch broken")
                     page.get_by_role("button", name=COPY[locale]["network"], exact=True).click()
-                    check(page.locator("#ai-lab [role='group'] button[aria-label][aria-pressed]").count() == 8,
+                    check(page.locator("#ai-lab [role='group'] button[data-atlas-node][aria-pressed]").count() == 8,
                           f"{name}: Atlas network lost nodes")
                     page.get_by_role("button", name=COPY[locale]["portrait"], exact=True).click()
                     check(page.locator("#ai-lab [role='img']").count() == 1,
@@ -314,7 +388,7 @@ with sync_playwright() as pw:
                     # Theme toggle must work and persist after page navigation.
                     button = page.locator('button[title*="theme"], button[title*="الوضع"], button[title*="temaya"]')
                     if button.count() == 0:
-                        button = page.locator("header button").first
+                        button = page.locator("[data-portfolio-header] button").first
                     button.click()
                     next_theme = "light" if theme == "dark" else "dark"
                     page.locator(f'html[data-theme="{next_theme}"]').wait_for(timeout=5000)
@@ -323,13 +397,14 @@ with sync_playwright() as pw:
                     page.reload(wait_until="networkidle")
                     page.locator(f'html[data-theme="{next_theme}"]').wait_for(timeout=15000)
                     # Toggle back to initial state before taking the reference screenshot.
-                    page.locator("header button").first.click()
+                    page.locator("[data-portfolio-header] button").first.click()
                     page.locator(f'html[data-theme="{theme}"]').wait_for(timeout=5000)
                     if label == "mobile":
                         page.add_script_tag(path=os.environ.get("ATLAS_AXE_SCRIPT", "node_modules/axe-core/axe.min.js"))
-                        for section_id in ("header", "top", "work", "highlights", "process", "collaborate", "faq"):
+                        for section_id in ("header", "top", "work", "highlights", "process", "collaborate", "faq", "contact"):
                             violations = page.evaluate("""async (section) => {
-                                const root = section === "header" ? document.querySelector("header") : document.getElementById(section);
+                                const root = section === "header" ? document.querySelector("[data-portfolio-header]") : document.getElementById(section);
+                                if (!root) throw new Error("Missing accessibility audit root: " + section);
                                 const issues = await axe.run(root, {
                                     runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']},
                                     rules: {'region': {enabled: false}},
@@ -400,7 +475,7 @@ with sync_playwright() as pw:
         unexpected = [path for path in paths if path == "/ar" or path == "/tr" or
                       path.startswith(("/ar/", "/tr/", "/ar.txt", "/tr.txt", "/ar.rsc", "/tr.rsc"))]
         check(not unexpected, f"Unrequested locale routes downloaded: {unexpected}")
-        page.locator('header a[href="/ar/"]:visible').first.click()
+        page.locator('[data-portfolio-header] a[href="/ar/"]:visible').first.click()
         page.wait_for_url(BASE + "/ar/", timeout=15000)
         page.locator('html[lang="ar"][dir="rtl"]').wait_for(timeout=15000)
         report.append({"case":"locale-navigation-no-prefetch","status":"pass"})
@@ -422,6 +497,52 @@ with sync_playwright() as pw:
             failures.append({"case":locale+"-no-js","error":str(exc)})
         finally:
             context.close()
+    # Direct standalone routes must restore a stored theme and retain it across navigation.
+    for width in (320, 1280):
+        context = browser.new_context(viewport={"width":width,"height":820}, reduced_motion="reduce")
+        context.add_init_script("if (!localStorage.getItem('portfolio-appearance')) localStorage.setItem('portfolio-appearance', 'light');")
+        page = context.new_page()
+        name = f"standalone-appearance-{width}"
+        try:
+            page.goto(BASE + "/resume/", wait_until="networkidle")
+            page.locator('html[data-theme="light"][lang="en"][dir="ltr"]').wait_for()
+            reader = page.locator("[data-reader-navigation]")
+            check(page.locator("h1").bounding_box()["y"] < reader.bounding_box()["y"], f"{name}: resume heading below language panel")
+            check(page.locator("[data-hero-language-jump] a").count() == 2, f"{name}: missing compact resume language shortcuts")
+            check(reader.locator('a[href="/ar/#about"]').count() == 1 and reader.locator('a[href="/tr/#about"]').count() == 1, f"{name}: resume locale links missing")
+            for language, direction in (("ar","rtl"),("tr","ltr")):
+                translated = page.locator(f'[data-resume-translation="{language}"]')
+                check(translated.count() == 1 and translated.get_attribute("dir") == direction, f"{name}: resume translation missing")
+                translated.locator("summary").click()
+                check(translated.locator("[data-resume-section]").count() == 5 and translated.locator('[data-resume-section="projects"]').is_visible(), f"{name}: incomplete resume translation")
+                check(page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 2, f"{name}: translated resume overflow")
+                translated.locator("summary").click()
+            page.locator('[data-translation-links] a[href="#resume-ar"]').click()
+            page.wait_for_function("document.querySelector('[data-resume-translation=ar]').open")
+            check(page.evaluate("location.hash") == "#resume-ar", f"{name}: direct resume fragment missing")
+            page.locator('[data-resume-translation="ar"] summary').click()
+            control = page.locator("[data-standalone-theme]")
+            check(control.is_visible(), f"{name}: missing resume theme control")
+            check(page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 2, f"{name}: resume overflow")
+            control.click()
+            page.locator('html[data-theme="dark"]').wait_for()
+            check(page.evaluate("localStorage.getItem('portfolio-appearance')") == "dark", f"{name}: theme not stored")
+            page.goto(BASE + "/work/fitflow/", wait_until="networkidle")
+            page.locator('html[data-theme="dark"][lang="en"][dir="ltr"]').wait_for()
+            page.locator("[data-standalone-theme]").click()
+            page.locator('html[data-theme="light"]').wait_for()
+            page.reload(wait_until="networkidle")
+            page.locator('html[data-theme="light"]').wait_for()
+            reader = page.locator("[data-reader-navigation]")
+            check(reader.locator('[data-localized-study-summary] section[lang="ar"][dir="rtl"]').count() == 1 and reader.locator('[data-localized-study-summary] section[lang="tr"]').count() == 1, f"{name}: missing bilingual project summary")
+            reader.locator('a[href="/ar/#work"]').click()
+            page.wait_for_url(BASE + "/ar/#work")
+            page.locator('html[data-theme="light"][lang="ar"][dir="rtl"]').wait_for()
+            report.append({"case":name,"status":"pass"})
+        except Exception as exc:
+            failures.append({"case":name,"error":str(exc)})
+        finally:
+            context.close()
     # Case-study QA: project pages are part of the portfolio experience.
     # Check the actual rendered heading text bounds, not only document scrollWidth
     # (overflow:hidden could otherwise hide a clipped heading).
@@ -437,6 +558,8 @@ with sync_playwright() as pw:
                 title = page.locator("article h1")
                 check(title.count() == 1 and title.is_visible(),
                       f"{name}: missing visible title")
+                check(title.bounding_box()["y"] < page.locator("[data-reader-navigation]").bounding_box()["y"], f"{name}: project title below language panel")
+                check(page.locator("[data-hero-language-jump] a").count() == 2, f"{name}: missing compact case-study language shortcuts")
                 text_bounds = title.evaluate("""(el) => {
                     const range = document.createRange();
                     range.selectNodeContents(el);
@@ -457,6 +580,24 @@ with sync_playwright() as pw:
                     caption = page.locator("article figure figcaption")
                     check(caption.count() == 1 and len(caption.inner_text().strip()) > 12,
                           f"{name}: missing project image description")
+                check(page.locator("[data-study-brand]").count() == 1, f"{name}: editorial identity missing")
+                contents = page.locator("[data-study-contents]")
+                check(contents.locator("a").count() == 6, f"{name}: contents links missing")
+                contents.locator('a[href="#architecture"]').click()
+                check(page.evaluate("location.hash") == "#architecture" and page.locator("#architecture").count() == 1, f"{name}: native contents navigation failed")
+                related = page.locator("[data-related-studies]")
+                check(related.locator('a[href^="/work/"]').count() == 4 and related.locator(f'a[href="/work/{slug}/"]').count() == 0, f"{name}: related case studies invalid")
+                if slug in ("fitflow", "mizan", "bookhaven", "eventify", "venues-api"):
+                    for language, direction in (("ar","rtl"),("tr","ltr")):
+                        translated = page.locator(f'[data-study-translation="{language}"]')
+                        check(translated.count() == 1 and translated.get_attribute("dir") == direction, f"{name}: translated case study missing")
+                        translated.locator("summary").click()
+                        check(translated.locator('[data-translation-section="architecture"]').is_visible() and translated.locator("[data-translation-section]").count() == 8, f"{name}: translated content incomplete")
+                        translated.locator("summary").click()
+                page.locator('[data-translation-links] a[href="#study-tr"]').click()
+                page.wait_for_function("document.querySelector('[data-study-translation=tr]').open")
+                check(page.evaluate("location.hash") == "#study-tr", f"{name}: direct study fragment missing")
+                page.locator('[data-study-translation="tr"] summary').click()
                 expected_availability = {"fitflow":"demo","bookhaven":"demo","mizan":"source","eventify":"limited","venues-api":"api"}[slug]
                 check(page.locator(f'[data-study-availability="{expected_availability}"]').count() == 1,
                       f"{name}: availability disclosure missing")
@@ -469,6 +610,7 @@ with sync_playwright() as pw:
                 overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
                 check(overflow <= 2, f"{name}: horizontal overflow {overflow}px")
                 if width == 390 and slug in ("mizan", "fitflow", "bookhaven"):
+                    page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
                     page.screenshot(path=str(OUT/(name+".png")), animations="disabled")
                 report.append({"case":name,"status":"pass","overflow":overflow})
                 print("PASS", name, flush=True)

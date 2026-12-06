@@ -1,0 +1,3 @@
+# V13 — Editorial continuity
+
+Review-only. Updated the web résumé and social share raster generator (OpenGraph/Twitter), using the existing V6 signature and editorial palette. Existing CV PDF and printable HTML remain unchanged; no changes to credentials. Added export checks for résumé signature and 1200 × 630 PNG assets. The favicon geometry is reused in the generated share card; a lighter accent adapts it to the background. No new dependencies. This is not a new logo concept. Actual social preview typography, résumé print appearance and device screenshots still require visual inspection. The homepage and case studies retain existing copy; no unsupported claims. No deployment, main merge or account modification.
