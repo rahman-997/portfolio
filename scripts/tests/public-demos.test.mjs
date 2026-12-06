@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { TARGETS, observePublicDemos } from "../check-public-demos.mjs";
+import { TARGETS, observePublicDemos } from "../observe-public-links.mjs";
 
 test("checks only fixed public targets with bounded GET and no redirects or credentials", async () => {
   const calls=[];

@@ -86,7 +86,7 @@ jobs:
           python3 -m unittest scripts.tests.test_check_published_delivery
           python3 scripts/check_published_delivery.py delivery-evidence/report.json
           node scripts/check-published-headers.mjs
-          node scripts/check-public-demos.mjs
+          node scripts/observe-public-links.mjs
 
       - name: Upload published delivery observation
         if: github.event_name == 'push' && (github.ref == 'refs/heads/feat/digital-studio-conversion-2026-11-24' || startsWith(github.ref, 'refs/heads/fix/release-delivery-'))
