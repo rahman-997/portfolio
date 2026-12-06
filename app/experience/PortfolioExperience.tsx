@@ -5,6 +5,7 @@ import FeaturedShowcase from "./FeaturedShowcase";
 import { PROFILE_LINKS } from "../portfolio-data";
 import { PUBLIC_PROJECT_COUNT, PUBLIC_CASE_STUDY_COUNT } from "./projects";
 import ProjectExplorer from "./ProjectExplorer";
+import { localizedProjects } from "./localized-projects";
 import ExperienceControls from "./ExperienceControls";
 import { DevelopmentProjects, EvidenceSection, ProcessSection, CollaborateSection, FaqSection } from "./PortfolioExtraSections";
 import { extraSections } from "./extra-sections";
@@ -86,7 +87,7 @@ export default function PortfolioExperience({locale}:{locale:Locale}) {
           <p className={styles.sectionLabel}>{t.projectEyebrow}</p>
           <div><h2>{t.projectTitle}</h2><p>{t.projectLead}</p></div>
         </div>
-        <ProjectExplorer locale={locale} labels={{filterAll:t.filterAll,filterProduct:t.filterProduct,filterBackend:t.filterBackend,filterTools:t.filterTools,projectEyebrow:t.projectEyebrow,projectCount:t.projectCount,original:t.original,fork:t.fork,caseStudy:t.caseStudy,source:t.source,repoNotice:t.repoNotice,otherLocaleNote:t.otherLocaleNote}}/>
+        <ProjectExplorer locale={locale} projects={localizedProjects(locale)} labels={{filterAll:t.filterAll,filterProduct:t.filterProduct,filterBackend:t.filterBackend,filterTools:t.filterTools,projectEyebrow:t.projectEyebrow,projectCount:t.projectCount,original:t.original,fork:t.fork,caseStudy:t.caseStudy,source:t.source,repoNotice:t.repoNotice,otherLocaleNote:t.otherLocaleNote}}/>
         <DevelopmentProjects locale={locale}/>
       </section>
 

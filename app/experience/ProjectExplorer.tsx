@@ -4,9 +4,10 @@ import { flushSync } from "react-dom";
 import Image from "next/image";
 import type { Locale } from "./locale";
 import type { CatalogLabels } from "./client-labels";
-import { PUBLIC_PROJECTS, type ProjectGroup } from "./projects";
+import type { ProjectGroup } from "./projects";
+import type { LocalizedProject } from "./localized-projects";
 import styles from "./experience.module.css";
-import { AVAILABILITY_COPY, availabilityOf, type AvailabilityFilter } from "./availability";
+import { AVAILABILITY_COPY, type AvailabilityFilter } from "./availability";
 
 type Filter = "all" | ProjectGroup;
 type Sort = "featured" | "name" | "study";
@@ -37,8 +38,7 @@ function subscribeToHash(notify:()=>void) {
 }
 const readHash = ()=>window.location.hash;
 const serverHash = ()=>"";
-const PROJECT_ORDER = new Map(PUBLIC_PROJECTS.map((project,index)=>[project.id,index]));
-export default function ProjectExplorer({locale,labels:t}:{locale:Locale;labels:CatalogLabels}) {
+export default function ProjectExplorer({locale,labels:t,projects}:{locale:Locale;labels:CatalogLabels;projects:readonly LocalizedProject[]}) {
   const [filter,setFilter] = useState<Filter>("all");
   const [query,setQuery] = useState("");
   const [availability,setAvailability] = useState<AvailabilityFilter>("all");
@@ -89,18 +89,18 @@ export default function ProjectExplorer({locale,labels:t}:{locale:Locale;labels:
     tr: { screenshot:"Gerçek arayüz görüntüsü", noCapture:"İncelenmiş ekran görüntüsü yok", studyLanguage:"Türkçe, İngilizce ve Arapça", group:{product:"Dijital ürün",backend:"Arka uç sistemi",tools:"Geliştirici araçları"}, demo:"Herkese açık demoyu aç", api:"API sağlık uç noktası" },
   }[locale];
   const normalizedQuery = query.trim().toLocaleLowerCase(locale);
-  const filtered = PUBLIC_PROJECTS.filter(p => {
+  const filtered = projects.filter(p => {
     if (filter !== "all" && p.group !== filter) return false;
-    if (availability !== "all" && availabilityOf(p) !== availability) return false;
+    if (availability !== "all" && p.availability !== availability) return false;
     if (!normalizedQuery) return true;
-    const searchable = [p.name, p.id, ...p.stack, p.text[locale].headline, p.text[locale].description]
+    const searchable = [p.name, p.id, ...p.stack, p.headline, p.description]
       .join(" ").toLocaleLowerCase(locale);
     return searchable.includes(normalizedQuery);
   });
   const ordered = [...filtered];
   if (sort === "name") ordered.sort((a,b)=>a.name.localeCompare(b.name,"en",{sensitivity:"base"}));
   if (sort === "study") ordered.sort((a,b)=>Number(Boolean(b.study))-Number(Boolean(a.study)));
-  const linkedProject = PUBLIC_PROJECTS.find(p=>hash===`#project-${p.id}`);
+  const linkedProject = projects.find(p=>hash===`#project-${p.id}`);
   const hiddenProject = linkedProject && !ordered.some(p=>p.id===linkedProject.id) ? linkedProject : undefined;
   const clearFilters = () => { setQuery(""); setFilter("all"); setAvailability("all"); setSort("featured"); };
   const resetSearch = () => { clearFilters(); inputRef.current?.focus(); };
@@ -171,14 +171,14 @@ export default function ProjectExplorer({locale,labels:t}:{locale:Locale;labels:
     <div className={styles.projectGrid} id="portfolio-project-results" data-project-layout={view}>
       {ordered.map(p=><article className={styles.project} key={p.id} id={`project-${p.id}`} tabIndex={-1} data-project-id={p.id}>
         <div className={styles.cardTop}>
-          <span className={styles.projectNumber}>{String((PROJECT_ORDER.get(p.id) ?? 0)+1).padStart(2,"0")} · {cardCopy.group[p.group]}</span>
+          <span className={styles.projectNumber}>{String(p.order).padStart(2,"0")} · {cardCopy.group[p.group]}</span>
           <span className={p.original?styles.originalTag:styles.forkTag}>{p.original?t.original:t.fork}</span>
         </div>
         {p.cover ? <figure className={styles.projectMedia} data-project-capture="real"><div className={styles.projectPreview}><Image unoptimized src={p.cover} alt={`${p.name} — ${previewLabel}`} width={1280} height={720} sizes="(max-width: 680px) calc(100vw - 40px), (max-width: 1020px) 45vw, 420px" loading="lazy" fetchPriority="low" decoding="async" className={styles.projectPreviewImage}/></div><figcaption>{cardCopy.screenshot}</figcaption></figure> : <div className={styles.projectMedia} data-project-capture="unavailable"><div className={styles.projectPlaceholder} aria-hidden="true"><span>{cardCopy.group[p.group]}</span><strong>{p.name}</strong></div><span className={styles.captureCaption}>{cardCopy.noCapture}</span></div>}
         <h3>{p.name}</h3>
-        <span className={styles.projectAvailability} data-availability={availabilityOf(p)}>{access.status[availabilityOf(p)]}</span>
-        <strong className={styles.projectHeadline}>{p.text[locale].headline}</strong>
-        <p>{p.text[locale].description}</p>
+        <span className={styles.projectAvailability} data-availability={p.availability}>{access.status[p.availability]}</span>
+        <strong className={styles.projectHeadline}>{p.headline}</strong>
+        <p>{p.description}</p>
         <div className={styles.pillRow}>{p.stack.map(v=><span key={v}>{v}</span>)}</div>
         <div className={styles.projectActions}>
           {p.study?<a href={p.study} className={styles.projectPrimary} data-card-study aria-label={`${t.caseStudy} EN · AR · TR · ${p.name} · ${cardCopy.studyLanguage}`}>{t.caseStudy}<span className={styles.studyLanguage} aria-hidden="true">EN · AR · TR</span><span aria-hidden="true">↗</span></a>:null}
@@ -186,7 +186,7 @@ export default function ProjectExplorer({locale,labels:t}:{locale:Locale;labels:
           <a href={p.source} target="_blank" rel="noopener noreferrer">{t.source}<span aria-hidden="true">↗</span></a>
           <a href={`#project-${p.id}`} data-project-permalink aria-label={`${indexCopy.link} · ${p.name}`}>{indexCopy.link}<span aria-hidden="true">#</span></a>
         </div>
-        {p.demoNotice ? <p className={styles.projectDemoNotice} data-demo-notice>{p.demoNotice[locale]}</p> : null}
+        {p.demoNotice ? <p className={styles.projectDemoNotice} data-demo-notice>{p.demoNotice}</p> : null}
       </article>)}
     </div>
     {filtered.length === 0 ? <div className={styles.projectEmpty} data-empty-project-results role="status">

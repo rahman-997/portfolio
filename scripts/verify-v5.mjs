@@ -99,7 +99,17 @@ for(const file of clientChunks){
   const js=readFileSync(file,"utf8");
   for(const phrase of serverOnlyCopy) check(!js.includes(phrase),"Server-only copy leaked into browser chunk: "+file+" ("+phrase+")");
 }
-console.log("Client chunk copy isolation verified across "+clientChunks.length+" JS files.");
+// The catalog must remain server-projected, not bundled in all three languages.
+const catalogHeadlines = ["A fitness experience built to stay with you.","تجربة لياقة تستمر معك","Sizinle kalan bir fitness deneyimi."];
+for(const file of clientChunks) {
+  const js = readFileSync(file, "utf8");
+  for(const phrase of catalogHeadlines) check(!js.includes(phrase), "Full multilingual catalog leaked into client JS: "+file);
+}
+for(const [index,route] of ["index.html","ar/index.html","tr/index.html"].entries()) {
+  const html = readFileSync(join("out",route),"utf8");
+  check(html.includes(catalogHeadlines[index]), route+": current locale catalog headline missing");
+}
+console.log("Client chunk and localized catalog copy isolation verified across "+clientChunks.length+" JS files.");
 
 for (const slug of ["fitflow","mizan","bookhaven","eventify","venues-api"]) {
   const html=readFileSync("out/work/"+slug+"/index.html","utf8");
