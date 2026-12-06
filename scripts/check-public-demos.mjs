@@ -10,9 +10,11 @@ const endpoints = [
   ["Venues API health", "https://venues-api-rahman.onrender.com/health"],
   ["Portfolio published", "https://abdulrahman-hajar-portfolio.onrender.com/"],
 ];
+const RETRY_DELAY_MS = [30000, 45000];
 async function probe([name, url]) {
+  const attempts = [];
   let last = null;
-  for (let attempt = 1; attempt <= 2; attempt++) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
     const started = Date.now();
     try {
       const response = await fetch(url, {
@@ -31,8 +33,9 @@ async function probe([name, url]) {
         attempt,
         outcome: response.ok ? "reachable" : "not-verified",
       };
+      attempts.push({attempt, httpStatus: record.httpStatus, durationMs: record.durationMs});
       await response.body?.cancel();
-      if (response.ok || (response.status !== 502 && response.status !== 503 && response.status !== 504)) return record;
+      if (response.ok || (response.status !== 502 && response.status !== 503 && response.status !== 504)) return {...record, attempts};
       last = record;
     } catch (error) {
       last = {
@@ -43,9 +46,11 @@ async function probe([name, url]) {
         durationMs: Date.now() - started,
         reason: error instanceof Error ? error.name : "unknown",
       };
+      attempts.push({attempt, reason: last.reason, durationMs: last.durationMs});
     }
+    if (attempt < 3) await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS[attempt - 1]));
   }
-  return last;
+  return {...last, attempts};
 }
 const results = await Promise.all(endpoints.map(probe));
 for (const result of results) {
