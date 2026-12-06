@@ -73,8 +73,8 @@ with sync_playwright() as pw:
                     }""")
                     check(len(action_bounds) == 2 and all(a["contained"] and a["height"] >= 44 and a["left"] >= -2 and a["right"] <= width + 2 for a in action_bounds),
                           f"{name}: featured action text clipped or out of bounds: {action_bounds}")
-                    fitflow_tab = stage.get_by_role("button", name="FitFlow", exact=True)
-                    mizan_tab = stage.get_by_role("button", name="Mizan Finance", exact=True)
+                    fitflow_tab = stage.get_by_role("button", name="01 FitFlow", exact=True)
+                    mizan_tab = stage.get_by_role("button", name="02 Mizan Finance", exact=True)
                     check(fitflow_tab.count() == 1 and mizan_tab.count() == 1,
                           f"{name}: project preview controls missing")
                     check(fitflow_tab.get_attribute("aria-pressed") == "true",
@@ -396,9 +396,10 @@ with sync_playwright() as pw:
                     page.locator(f'html[data-theme="{theme}"]').wait_for(timeout=5000)
                     if label == "mobile":
                         page.add_script_tag(path=os.environ.get("ATLAS_AXE_SCRIPT", "node_modules/axe-core/axe.min.js"))
-                        for section_id in ("header", "top", "work", "highlights", "process", "collaborate", "faq"):
+                        for section_id in ("header", "top", "work", "highlights", "process", "collaborate", "faq", "contact"):
                             violations = page.evaluate("""async (section) => {
                                 const root = section === "header" ? document.querySelector("[data-portfolio-header]") : document.getElementById(section);
+                                if (!root) throw new Error("Missing accessibility audit root: " + section);
                                 const issues = await axe.run(root, {
                                     runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']},
                                     rules: {'region': {enabled: false}},

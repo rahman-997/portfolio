@@ -163,7 +163,7 @@ export default function FeaturedShowcase({ locale }: { locale: Locale }) {
               onClick={() => { if (selected !== item.id) { setHasSelected(true); setSelected(item.id); } }}
               className={selected === item.id ? styles.switchActive : styles.switch}
               aria-pressed={selected === item.id}
-              aria-label={item.name}
+              aria-label={`0${index + 1} ${item.name}`}
             >
               <span className={styles.switchNumber}>0{index + 1}</span>
               <span className={styles.switchName}>{item.name}</span>

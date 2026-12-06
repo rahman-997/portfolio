@@ -181,7 +181,7 @@ export default function ProjectExplorer({locale,labels:t}:{locale:Locale;labels:
         <p>{p.text[locale].description}</p>
         <div className={styles.pillRow}>{p.stack.map(v=><span key={v}>{v}</span>)}</div>
         <div className={styles.projectActions}>
-          {p.study?<a href={p.study} className={styles.projectPrimary} data-card-study aria-label={`${t.caseStudy} · ${p.name} · ${cardCopy.studyLanguage}`}>{t.caseStudy}<span className={styles.studyLanguage} aria-hidden="true">EN · AR · TR</span><span aria-hidden="true">↗</span></a>:null}
+          {p.study?<a href={p.study} className={styles.projectPrimary} data-card-study aria-label={`${t.caseStudy} EN · AR · TR · ${p.name} · ${cardCopy.studyLanguage}`}>{t.caseStudy}<span className={styles.studyLanguage} aria-hidden="true">EN · AR · TR</span><span aria-hidden="true">↗</span></a>:null}
           {p.demo?<a href={p.demo} target="_blank" rel="noopener noreferrer">{p.demoNotice ? ({en:"Interface preview · limited",ar:"معاينة الواجهة · محدودة",tr:"Arayüz önizlemesi · sınırlı"}[locale]) : p.group==="backend" ? cardCopy.api : cardCopy.demo}<span aria-hidden="true">↗</span></a>:null}
           <a href={p.source} target="_blank" rel="noopener noreferrer">{t.source}<span aria-hidden="true">↗</span></a>
           <a href={`#project-${p.id}`} data-project-permalink aria-label={`${indexCopy.link} · ${p.name}`}>{indexCopy.link}<span aria-hidden="true">#</span></a>

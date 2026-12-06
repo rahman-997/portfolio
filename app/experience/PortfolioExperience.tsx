@@ -121,8 +121,7 @@ export default function PortfolioExperience({locale}:{locale:Locale}) {
       <CollaborateSection locale={locale}/>
       <FaqSection locale={locale}/>
 
-      <section className={styles.contact}>
-        <span className={styles.contactStar} aria-hidden="true">R.</span>
+      <section id="contact" className={styles.contact}>
         <p>{locale==="ar"?"لنصنع شيئاً / RAHMAN":locale==="tr"?"BİRLİKTE ÜRETELİM / RAHMAN":"LET'S BUILD / RAHMAN"}</p>
         <h2>{t.endTitle}</h2>
         <p className={styles.contactLead}>{t.endText}</p>

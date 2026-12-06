@@ -145,3 +145,6 @@ console.log("V33 development directory inventory verified.");
 
 for(const route of ["index.html","ar/index.html","tr/index.html"]){const html=readFileSync("out/"+route,"utf8");check((html.match(/<header\b[^>]*\bdata-portfolio-header="true"(?=[\s>])[^>]*>/g)??[]).length===1,route+": expected exactly one portfolio header");}
 console.log("V35 primary header scope verified.");
+
+for(const route of ["index.html","ar/index.html","tr/index.html"]){const html=readFileSync("out/"+route,"utf8");check(/<section\b[^>]*\bid="contact"(?=[\s>])/.test(html),route+": missing contact audit root");check(!html.includes("experience_contactStar"),route+": low-contrast decorative contact text returned");check(html.includes('aria-label="01 FitFlow"')&&html.includes('aria-label="02 Mizan Finance"'),route+": showcase accessible names must include visible numbering");}
+console.log("V39 contact and showcase accessibility contract verified.");

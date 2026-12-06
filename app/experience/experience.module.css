@@ -120,7 +120,6 @@
 .about>div:last-child>p{color:var(--muted);line-height:2;font-size:clamp(1rem,1.6vw,1.2rem)}
 .education{display:block;border-inline-start:3px solid var(--accent);padding-inline-start:1rem;color:var(--ink);font-size:.75rem;margin-top:2rem;font-weight:800}
 .contact{position:relative;padding:7rem max(28px,calc((100vw - 1300px)/2));min-height:540px;background:var(--accent);color:var(--accentInk);overflow:hidden}
-.contactStar{position:absolute;inset-inline-end:6%;top:-5rem;font-size:25rem;line-height:1;opacity:.13;transform:rotate(-15deg);pointer-events:none}
 .contact>p:first-of-type{font-size:.72rem;font-weight:900;letter-spacing:.13em}
 .contact h2{position:relative;max-width:1000px;font-size:clamp(3rem,6vw,6.5rem);letter-spacing:-.075em;line-height:1.02;margin:2rem 0 1rem}
 .contactLead{position:relative;max-width:680px;font-size:1.05rem;line-height:1.8;opacity:.84}
@@ -172,7 +171,6 @@
   .about{display:block}
   .about>div:last-child{padding-top:1rem}
   .contact{padding:5rem 22px;min-height:420px}
-  .contactStar{font-size:15rem}
   .footer{padding:1.2rem 22px}
 }
 @media(max-width:390px){
@@ -905,7 +903,6 @@
 .hero h1 em{color:var(--accent);font-weight:500}
 .heroEyebrow{letter-spacing:.055em}
 .liveDot{border-radius:0;transform:rotate(45deg);box-shadow:none}
-.contactStar{font-family:Georgia,"Times New Roman",serif;transform:none;opacity:.10;pointer-events:none}
 @media(max-width:680px){.heroText{padding-inline-start:12px}.hero h1{line-height:1.15}}
 @media(prefers-reduced-motion:reduce){.profileLinks a{transition:none}}
 
