@@ -4,6 +4,7 @@ import { extraSections } from "./extra-sections";
 import { INQUIRY_COPY } from "./inquiry-copy";
 import styles from "./sections.module.css";
 import BriefBuilder from "./BriefBuilder";
+import { briefBuilderCopy } from "./brief-builder-copy";
 
 type Props={locale:Locale};
 
@@ -146,7 +147,7 @@ export function CollaborateSection({locale}:Props){
         <p id="inquiry-note">{brief.note}</p>
       </div>
     </section>
-    <BriefBuilder locale={locale}/>
+    <BriefBuilder locale={locale} copy={briefBuilderCopy(locale)}/>
   </section>;
 }
 

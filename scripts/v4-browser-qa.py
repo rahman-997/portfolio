@@ -323,14 +323,24 @@ with sync_playwright() as pw:
                     builder.locator("summary").click()
                     generate = builder.locator("[data-brief-generate]")
                     check(generate.is_disabled(), f"{name}: empty brief download enabled")
-                    builder.locator('[data-brief-field="0"]').fill("QA local brief — مثال")
+                    brief_fields = {
+                        "en": ["Project brief", "Product or business goal", "Target users and platforms", "Essential features", "Timeline and budget (optional)"],
+                        "ar": ["وصف المشروع", "هدف المنتج أو النشاط التجاري", "المستخدمون والمنصات المستهدفة", "الميزات الأساسية", "المدة والميزانية (اختياري)"],
+                        "tr": ["Proje özeti", "Ürün veya işletme hedefi", "Hedef kullanıcılar ve platformlar", "Temel özellikler", "Süre ve bütçe (isteğe bağlı)"],
+                    }[locale]
+                    brief_values = ["QA local brief — مثال", "Android / Web", "Offline — çevrimdışı", ""]
+                    for index, value in enumerate(brief_values):
+                        field = builder.locator(f'[data-brief-field="{index}"]')
+                        check(field.locator("..").inner_text().strip() == brief_fields[index + 1], f"{name}: incorrect localized brief label {index}")
+                        field.fill("  " + value + "  ")
                     check(generate.is_enabled(), f"{name}: brief download not enabled")
                     with page.expect_download(timeout=15000) as generated_info:
                         generate.click()
                     generated = generated_info.value
-                    check(generated.suggested_filename == f"my-project-brief-{locale}.txt" and "QA local brief — مثال" in generated.path().read_text(encoding="utf-8"), f"{name}: generated local brief incorrect")
+                    expected_brief = "\n".join([brief_fields[0], "", *[part for index, value in enumerate(brief_values) for part in [brief_fields[index + 1], value, ""]]])
+                    check(generated.suggested_filename == f"my-project-brief-{locale}.txt" and generated.path().read_text(encoding="utf-8") == expected_brief, f"{name}: generated localized brief incorrect")
                     builder.locator("[data-brief-clear]").click()
-                    check(generate.is_disabled() and builder.locator('[data-brief-field="0"]').input_value() == "", f"{name}: brief draft not cleared")
+                    check(generate.is_disabled() and all(builder.locator(f'[data-brief-field="{index}"]').input_value() == "" for index in range(4)), f"{name}: brief draft not cleared")
                     builder.locator("summary").click()
                     check(page.locator("#faq details").count() == 4,
                           f"{name}: FAQ details unavailable")
