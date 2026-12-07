@@ -185,7 +185,7 @@ export const TRANSLATIONS: Record<ProjectSlug,Record<"ar"|"tr",Translation>> = {
       "مسارات تشغيل الإدارة",
       "GitHub Actions CI"
     ],
-    "availability": "معاينة عامة؛ لا يُضمن توفر الخدمة حالياً أو اكتمال الوظائف.",
+    "availability": "فحص 7 كانون الأول 2026: استجاب كتالوج الكتب؛ تستخدم المعاينة قاعدة بيانات مؤقتة قد تُعاد تهيئتها. لا تُدخل بيانات عملاء أو دفع حقيقية.",
     "capture": "لقطة حقيقية للمتجر العام دون مصادقة بتاريخ 24 تشرين الثاني 2026؛ لم يُفتح حساب عميل."
   },
   "tr": {
@@ -228,7 +228,7 @@ export const TRANSLATIONS: Record<ProjectSlug,Record<"ar"|"tr",Translation>> = {
       "Yönetici operasyon akışları",
       "GitHub Actions CI"
     ],
-    "availability": "Herkese açık demo; güncel erişilebilirlik ve tüm işlevlerin çalışması garanti edilmez.",
+    "availability": "7 Aralık 2026 kontrolü: kitap kataloğu yanıt verdi; demo geçici veritabanı kullanır. Veriler sıfırlanabilir; gerçek müşteri veya ödeme bilgisi girmeyin.",
     "capture": "24 Kasım 2026 tarihinde oturum gerektirmeyen demodan alınmış gerçek mağaza görüntüsü; müşteri hesabına erişilmemiştir."
   }
 },

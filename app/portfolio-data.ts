@@ -117,7 +117,7 @@ export const PROJECTS = {
       ],
       [
         "Reviewable free deployment",
-        "The deployment supports MongoDB Atlas for durable data. The embedded database fallback is intended only for portfolio previews: demo data may reset after sleep, restart, or redeployment. The currently active storage mode has not been independently verified.",
+        "The deployment supports MongoDB Atlas for durable data. The embedded database fallback is intended only for portfolio previews: demo data may reset after sleep, restart, or redeployment. On 7 December 2026, the public readiness response reported ephemeral storage (durable=false), and the public catalog contract passed. Account, checkout and permanent order storage remain unverified.",
       ],
     ],
     reliability: [

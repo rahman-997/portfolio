@@ -249,6 +249,12 @@ with sync_playwright() as pw:
                     bookhaven_card = work.locator('[data-project-id="bookbookhaven"]')
                     check(bookhaven_card.locator('img[src="/projects/bookhaven-real-interface.webp"]').count() == 1,
                           f"{name}: reviewed BookHaven screenshot missing from project card")
+                    storage_notice = bookhaven_card.locator("[data-demo-notice]")
+                    expected_storage = {"en":"temporary database storage","ar":"قاعدة بيانات مؤقتة","tr":"geçici veritabanı"}[locale]
+                    check(storage_notice.count() == 1 and expected_storage in storage_notice.inner_text(),
+                          f"{name}: BookHaven storage disclosure missing")
+                    check(bookhaven_card.locator('[data-availability="limited"]').count() == 1,
+                          f"{name}: BookHaven limited preview mislabeled")
                     eventify_card = work.locator('[data-project-id="eventify"]')
                     notice = eventify_card.locator("[data-demo-notice]")
                     check(notice.count() == 1 and len(notice.inner_text()) > 35,
@@ -364,7 +370,7 @@ with sync_playwright() as pw:
                         check(work.locator("article").count() == count,
                               f"{name}: {kind} filter expected {count} projects")
                     availability = work.locator("#portfolio-availability")
-                    for kind, count in [("demo", 3), ("limited", 1), ("source", 2), ("api", 1)]:
+                    for kind, count in [("demo", 2), ("limited", 2), ("source", 2), ("api", 1)]:
                         availability.select_option(kind)
                         check(work.locator("article").count() == count and
                               work.locator(f'[data-availability="{kind}"]').count() == count,
@@ -663,7 +669,7 @@ with sync_playwright() as pw:
                 page.wait_for_function("document.querySelector('[data-study-translation=tr]').open")
                 check(page.evaluate("location.hash") == "#study-tr", f"{name}: direct study fragment missing")
                 page.locator('[data-study-translation="tr"] summary').click()
-                expected_availability = {"fitflow":"demo","bookhaven":"demo","mizan":"source","eventify":"limited","venues-api":"api"}[slug]
+                expected_availability = {"fitflow":"demo","bookhaven":"limited","mizan":"source","eventify":"limited","venues-api":"api"}[slug]
                 check(page.locator(f'[data-study-availability="{expected_availability}"]').count() == 1,
                       f"{name}: availability disclosure missing")
                 demo = page.locator("[data-study-demo]")
