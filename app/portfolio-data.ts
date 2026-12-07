@@ -117,7 +117,7 @@ export const PROJECTS = {
       ],
       [
         "Reviewable free deployment",
-        "The deployment supports MongoDB Atlas and an embedded demo database fallback so the complete flow remains inspectable on a zero-cost portfolio stack.",
+        "The deployment supports MongoDB Atlas and a temporary embedded demo database. The public catalog was verified on 7 December 2026; durable storage, account and checkout flows were not verified.",
       ],
     ],
     reliability: [

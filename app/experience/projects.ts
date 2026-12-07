@@ -37,6 +37,11 @@ export const PUBLIC_PROJECTS: readonly PortfolioProject[] = [
     stack:["Next.js","React","Express","MongoDB"],
     source:"https://github.com/rahman-997/bookbookhaven",
     demo:"https://bookbookhaven-free.onrender.com", study:"/work/bookhaven/",
+    demoNotice:{
+      en:"Checked 7 Dec 2026: the public catalog responded; this demo uses temporary database storage. Data may reset; do not enter real customer or payment data.",
+      ar:"فحص 7 كانون الأول 2026: استجاب كتالوج الكتب؛ تستخدم المعاينة قاعدة بيانات مؤقتة قد تُعاد تهيئتها. لا تُدخل بيانات عملاء أو دفع حقيقية.",
+      tr:"7 Aralık 2026 kontrolü: kitap kataloğu yanıt verdi; demo geçici veritabanı kullanır. Veriler sıfırlanabilir; gerçek müşteri veya ödeme bilgisi girmeyin.",
+    },
     text:{
       en:{headline:"Commerce that thinks beyond checkout.",description:"Full-stack bookstore with discovery, cart, authentication, orders, inventory and administration."},
       ar:{headline:"تجارة إلكترونية تتجاوز صفحة الدفع",description:"متجر كتب متكامل مع البحث والسلة والحسابات والطلبات والمخزون ولوحة الإدارة."},
@@ -49,9 +54,9 @@ export const PUBLIC_PROJECTS: readonly PortfolioProject[] = [
     source:"https://github.com/rahman-997/eventify",
     demo:"https://eventify-web.onrender.com", study:"/work/eventify/",
     demoNotice:{
-      en:"Checked 24 Nov 2026: the public interface loaded, but the event catalog reported a degraded backend connection.",
-      ar:"فحص 24 تشرين الثاني 2026: واجهة الموقع فتحت، لكن بيانات الفعاليات لم تُحمّل بسبب مشكلة اتصال بالخادم الخلفي.",
-      tr:"24 Kasım 2026 kontrolü: arayüz açıldı, ancak arka uç bağlantısı nedeniyle etkinlik listesi yüklenemedi.",
+      en:"Checked 7 Dec 2026: public catalog and readiness checks passed after startup. Booking and account flows are not verified; availability may vary.",
+      ar:"فحص 7 كانون الأول 2026: نجح فحص كتالوج الفعاليات وجاهزية الخادم بعد الإقلاع. لم تُختبر الحجوزات والحسابات؛ وقد يتغيّر التوفر.",
+      tr:"7 Aralık 2026 kontrolü: başlangıç sonrasında etkinlik listesi ve hazırlık kontrolleri başarılıydı. Rezervasyon ve hesap akışları doğrulanmadı; erişim değişebilir.",
     },
     text:{
       en:{headline:"Events. Bookings. Reliability.",description:"Full-stack event platform and PWA with organizer flows, booking, waitlists and durable async work."},
