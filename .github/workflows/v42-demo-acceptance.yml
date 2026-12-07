@@ -23,3 +23,24 @@ jobs:
           path: demo-health-evidence/report.json
           if-no-files-found: error
           retention-days: 7
+
+  eventify-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version-file: .node-version
+      - name: Test contract checks
+        run: node --test scripts/tests/eventify-public-contract.test.mjs
+      - name: Observe public Eventify readiness and catalog contract
+        run: node scripts/eventify-public-contract.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: eventify-public-contract-evidence
+          path: demo-health-evidence/eventify-contract.json
+          if-no-files-found: error
+          retention-days: 7
