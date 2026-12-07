@@ -1,5 +1,5 @@
 import { assertAtlasProductionContract } from "./atlas-production-contract.mjs";
-import { assessProductionPage, assessProductionPageSet, PRODUCTION_HTML_ROUTES, validateExpectedSha, parseSecurityHeaderMode } from "./production-header-contract.mjs";
+import { assessProductionPage, assessProductionPageSet, PRODUCTION_HTML_ROUTES, validateExpectedSha, parseSecurityHeaderMode, assertDeployCommit, assertProductionResponse } from "./production-header-contract.mjs";
 
 const baseUrl = (process.env.PORTFOLIO_URL ?? "https://abdulrahman-hajar-portfolio.onrender.com").replace(/\/$/, "");
 const expectedSha = process.env.EXPECTED_GIT_SHA === undefined ? null : process.env.EXPECTED_GIT_SHA.trim();
@@ -33,14 +33,12 @@ async function request(path, { attempts = 3, timeoutMs = 20000 } = {}) {
 
 async function waitForExpectedDeploy() {
   if (!expectedSha) return;
-  const marker = `data-deploy-commit="${expectedSha}"`;
   for (let attempt = 1; attempt <= retryCount; attempt += 1) {
     try {
       const response = await request("/", { attempts: 1 });
       const html = await response.text();
-      if (html.includes(marker)) return;
-      const actual = html.match(/data-deploy-commit="([^"]+)"/)?.[1] ?? "missing";
-      console.log(`Deploy check ${attempt}/${retryCount}: expected ${expectedSha.slice(0, 12)}, live ${actual.slice(0, 12)}`);
+      assertDeployCommit(html, "/", expectedSha);
+      return;
     } catch (error) {
       console.log(`Deploy check ${attempt}/${retryCount}: ${error.message}`);
     }
@@ -75,12 +73,24 @@ const requiredPaths = [
 for (const path of requiredPaths) {
   const response = await request(path);
   if (!response.ok) throw new Error(`${path} failed with ${response.status}`);
+  if (requireSecurityHeaders) {
+    const allowedTypes = path.endsWith(".txt") ? ["text/plain"]
+      : path.endsWith(".xml") ? ["application/xml", "text/xml"]
+      : path.endsWith(".webmanifest") ? ["application/manifest+json", "application/json"]
+      : path.endsWith(".svg") ? ["image/svg+xml"]
+      : path.endsWith(".pdf") ? ["application/pdf"]
+      : path.endsWith(".webp") ? ["image/webp"]
+      : ["image/png"];
+    assertProductionResponse(response, `${baseUrl}${path}`, allowedTypes);
+  }
+  await response.body?.cancel();
 }
 
 const documents = new Map();
 const headerEvidence = [];
 for (const path of PRODUCTION_HTML_ROUTES) {
   const response = await request(path);
+  if (requireSecurityHeaders) assertProductionResponse(response, `${baseUrl}${path}`, ["text/html"]);
   const html = await response.text();
   documents.set(path, html);
   headerEvidence.push(assessProductionPage(path, html, response.headers, expectedSha));
@@ -156,6 +166,12 @@ if (fitflow.includes(`property="og:image" content="${baseUrl}/projects/fitflow-c
 
 const eventify = documents.get("/work/eventify/");
 if (!eventify.includes('data-study-availability="limited"') || !eventify.includes('data-study-demo="limited"')) throw new Error("Eventify preview limitations must remain disclosed");
+if (requireSecurityHeaders) {
+  const bookhaven = documents.get("/work/bookhaven/");
+  if (!bookhaven.includes('data-study-availability="limited"') || !bookhaven.includes('data-study-demo="limited"') || !bookhaven.includes("demo data may reset after sleep, restart, or redeployment")) {
+    throw new Error("BookHaven preview and storage limitations must remain disclosed");
+  }
+}
 const venues = documents.get("/work/venues-api/");
 if (!venues.includes("https://venues-api-rahman.onrender.com/health")) {
   throw new Error("Venues API production proof must target the verified health endpoint");

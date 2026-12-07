@@ -68,3 +68,17 @@ export function parseSecurityHeaderMode(value) {
   if (value === "true") return true;
   throw new Error("REQUIRE_SECURITY_HEADERS must be true or false");
 }
+
+
+// In strict release acceptance, HTTP 200 alone cannot certify a resource.
+// Reject HTML fallbacks, partial responses and cross-origin redirects.
+export function assertProductionResponse(response, requestedUrl, allowedTypes) {
+  if (response.status !== 200) throw new Error("Expected HTTP 200: " + requestedUrl);
+  if (new URL(response.url).origin !== new URL(requestedUrl).origin) {
+    throw new Error("Unexpected response origin: " + requestedUrl);
+  }
+  const type = (response.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+  if (!allowedTypes.includes(type)) {
+    throw new Error("Unexpected content type for " + requestedUrl + ": " + (type || "missing"));
+  }
+}

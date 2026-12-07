@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {assessSecurityHeaders, REQUIRED_SECURITY_HEADERS, PRODUCTION_HTML_ROUTES, assessProductionPage, assessProductionPageSet, validateExpectedSha, parseSecurityHeaderMode} from "../production-header-contract.mjs";
+import {assessSecurityHeaders, REQUIRED_SECURITY_HEADERS, PRODUCTION_HTML_ROUTES, assessProductionPage, assessProductionPageSet, validateExpectedSha, parseSecurityHeaderMode, assertProductionResponse, assertDeployCommit} from "../production-header-contract.mjs";
 const correct=()=>new Headers(REQUIRED_SECURITY_HEADERS);
 test("all five required policy headers match exact normalized tokens",()=>{
   const headers=correct();headers.set("X-Frame-Options"," DENY ");
@@ -56,4 +56,25 @@ test("strict header mode cannot silently downgrade malformed input", () => {
   for (const invalid of ["", "TRUE", "1", "yes", true, null]) {
     assert.throws(() => parseSecurityHeaderMode(invalid), /must be true or false/);
   }
+});
+
+
+const assetUrl = "https://example.com/resume.pdf";
+const asset = (status = 200, type = "application/pdf", url = assetUrl) => ({
+  status, url, headers: new Headers(type === null ? {} : {"content-type":type}),
+});
+test("strict response accepts exact media type with normalized parameters", () => {
+  assert.doesNotThrow(() => assertProductionResponse(asset(200,"Application/PDF; charset=binary"), assetUrl, ["application/pdf"]));
+});
+test("strict response rejects HTML fallback and missing content type", () => {
+  for (const type of ["text/html", null, "application/pdfx", "application/pdf, text/html"]) {
+    assert.throws(() => assertProductionResponse(asset(200,type), assetUrl, ["application/pdf"]), /Unexpected content type/);
+  }
+});
+test("strict response rejects partial or cross-origin success", () => {
+  assert.throws(() => assertProductionResponse(asset(206), assetUrl, ["application/pdf"]), /Expected HTTP 200/);
+  assert.throws(() => assertProductionResponse(asset(200,"application/pdf","https://other.example/resume.pdf"), assetUrl, ["application/pdf"]), /Unexpected response origin/);
+});
+test("deploy polling must not accept marker strings outside the opening body", () => {
+  assert.throws(() => assertDeployCommit('<html><body data-deploy-commit="'+other+'"><script>const marker=\'data-deploy-commit="'+sha+'"\';</script></body></html>', "/", sha), /mismatch/);
 });
