@@ -1,0 +1,25 @@
+name: V44 strict production header and SHA gate
+on:
+  push:
+    branches: ['qa/portfolio-v44-strict-production-20261207']
+permissions:
+  contents: read
+jobs:
+  strict-readonly-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Unit checks
+        run: python3 scripts/v44-release-gate.py --self-test
+      - name: Read-only strict baseline probe (fails closed)
+        run: python3 scripts/v44-release-gate.py --stage before --output release-gate-report.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: v44-strict-live-gate
+          path: release-gate-report.json
+          if-no-files-found: error
+          retention-days: 7
