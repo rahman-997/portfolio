@@ -9,6 +9,7 @@ const EMPTY = ["","","",""];
 export default function BriefBuilder({locale, copy: t}:{locale:Locale;copy:BriefBuilderCopy}) {
   const [values,setValues]=useState<string[]>(EMPTY);
   const hasContent=values.some(value=>value.trim().length>0);
+  const hasDraft=values.some(value=>value.length>0);
   const download=()=>{
     if(!hasContent)return;
     const text=[t.fileTitle,"",...t.fields.flatMap((field,index)=>[field,values[index].trim(),""])].join("\n");
@@ -32,7 +33,7 @@ export default function BriefBuilder({locale, copy: t}:{locale:Locale;copy:Brief
     </div>
     <div className={styles.actions}>
       <button type="button" data-brief-generate disabled={!hasContent} onClick={download}>{t.download}</button>
-      <button type="button" data-brief-clear disabled={!hasContent} onClick={()=>setValues([...EMPTY])}>{t.clear}</button>
+      <button type="button" data-brief-clear disabled={!hasDraft} onClick={()=>setValues([...EMPTY])}>{t.clear}</button>
     </div>
   </details>;
 }

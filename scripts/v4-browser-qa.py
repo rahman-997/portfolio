@@ -328,7 +328,16 @@ with sync_playwright() as pw:
                     builder = page.locator("[data-brief-builder]")
                     builder.locator("summary").click()
                     generate = builder.locator("[data-brief-generate]")
-                    check(generate.is_disabled(), f"{name}: empty brief download enabled")
+                    clear_brief = builder.locator("[data-brief-clear]")
+                    check(generate.is_disabled() and clear_brief.is_disabled(),
+                          f"{name}: empty brief actions enabled")
+                    first_brief_field = builder.locator('[data-brief-field="0"]')
+                    first_brief_field.fill("  ")
+                    check(generate.is_disabled() and clear_brief.is_enabled(),
+                          f"{name}: whitespace-only draft cannot be cleared or can be downloaded")
+                    clear_brief.click()
+                    check(first_brief_field.input_value() == "" and clear_brief.is_disabled(),
+                          f"{name}: whitespace-only draft was not cleared")
                     brief_fields = {
                         "en": ["Project brief", "Product or business goal", "Target users and platforms", "Essential features", "Timeline and budget (optional)"],
                         "ar": ["وصف المشروع", "هدف المنتج أو النشاط التجاري", "المستخدمون والمنصات المستهدفة", "الميزات الأساسية", "المدة والميزانية (اختياري)"],
