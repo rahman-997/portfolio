@@ -1,8 +1,11 @@
 import { assertAtlasProductionContract } from "./atlas-production-contract.mjs";
+import { assessProductionPage, assessProductionPageSet, PRODUCTION_HTML_ROUTES, validateExpectedSha, parseSecurityHeaderMode, assertDeployCommit, assertProductionResponse } from "./production-header-contract.mjs";
 
 const baseUrl = (process.env.PORTFOLIO_URL ?? "https://abdulrahman-hajar-portfolio.onrender.com").replace(/\/$/, "");
-const expectedSha = process.env.EXPECTED_GIT_SHA?.trim() || null;
-const requireSecurityHeaders = process.env.REQUIRE_SECURITY_HEADERS === "true";
+const expectedSha = process.env.EXPECTED_GIT_SHA === undefined ? null : process.env.EXPECTED_GIT_SHA.trim();
+validateExpectedSha(expectedSha);
+const requireSecurityHeaders = parseSecurityHeaderMode(process.env.REQUIRE_SECURITY_HEADERS);
+if (requireSecurityHeaders && expectedSha === null) throw new Error("Strict release acceptance requires EXPECTED_GIT_SHA");
 const retryCount = Number(process.env.PRODUCTION_RETRIES ?? 18);
 const retryDelayMs = Number(process.env.PRODUCTION_RETRY_DELAY_MS ?? 10000);
 
@@ -30,14 +33,12 @@ async function request(path, { attempts = 3, timeoutMs = 20000 } = {}) {
 
 async function waitForExpectedDeploy() {
   if (!expectedSha) return;
-  const marker = `data-deploy-commit="${expectedSha}"`;
   for (let attempt = 1; attempt <= retryCount; attempt += 1) {
     try {
       const response = await request("/", { attempts: 1 });
       const html = await response.text();
-      if (html.includes(marker)) return;
-      const actual = html.match(/data-deploy-commit="([^"]+)"/)?.[1] ?? "missing";
-      console.log(`Deploy check ${attempt}/${retryCount}: expected ${expectedSha.slice(0, 12)}, live ${actual.slice(0, 12)}`);
+      assertDeployCommit(html, "/", expectedSha);
+      return;
     } catch (error) {
       console.log(`Deploy check ${attempt}/${retryCount}: ${error.message}`);
     }
@@ -49,15 +50,6 @@ async function waitForExpectedDeploy() {
 await waitForExpectedDeploy();
 
 const requiredPaths = [
-  "/",
-  "/ar/",
-  "/tr/",
-  "/resume/",
-  "/work/eventify/",
-  "/work/bookhaven/",
-  "/work/fitflow/",
-  "/work/mizan/",
-  "/work/venues-api/",
   "/robots.txt",
   "/sitemap.xml",
   "/manifest.webmanifest",
@@ -78,13 +70,38 @@ const requiredPaths = [
   "/briefs/project-brief-tr.txt",
 ];
 
+// Consume metadata only from the same response that passed the resource contract.
+const checkedTextResources = new Map();
+const textResourcePaths = new Set(["/manifest.webmanifest", "/robots.txt", "/sitemap.xml"]);
 for (const path of requiredPaths) {
   const response = await request(path);
   if (!response.ok) throw new Error(`${path} failed with ${response.status}`);
+  if (requireSecurityHeaders) {
+    const allowedTypes = path.endsWith(".txt") ? ["text/plain"]
+      : path.endsWith(".xml") ? ["application/xml", "text/xml"]
+      : path.endsWith(".webmanifest") ? ["application/manifest+json", "application/json"]
+      : path.endsWith(".svg") ? ["image/svg+xml"]
+      : path.endsWith(".pdf") ? ["application/pdf"]
+      : path.endsWith(".webp") ? ["image/webp"]
+      : ["image/png"];
+    assertProductionResponse(response, `${baseUrl}${path}`, allowedTypes);
+  }
+  if (textResourcePaths.has(path)) checkedTextResources.set(path, await response.text());
+  else await response.body?.cancel();
 }
 
-const homeResponse = await request("/");
-const homeHtml = await homeResponse.text();
+const documents = new Map();
+const headerEvidence = [];
+for (const path of PRODUCTION_HTML_ROUTES) {
+  const response = await request(path);
+  if (requireSecurityHeaders) assertProductionResponse(response, `${baseUrl}${path}`, ["text/html"]);
+  const html = await response.text();
+  documents.set(path, html);
+  headerEvidence.push(assessProductionPage(path, html, response.headers, expectedSha));
+}
+const incompleteHeaders = assessProductionPageSet(headerEvidence, expectedSha);
+console.log("Production document identity verified across " + headerEvidence.length + " routes at " + headerEvidence[0].commit);
+const homeHtml = documents.get("/");
 for (const expected of [
   "Abdulrahman Hajar",
   `<link rel="canonical" href="${baseUrl}/"`,
@@ -95,7 +112,7 @@ for (const expected of [
 
 // Guard new trilingual homepage sections on the deployed site, not only in build output.
 for (const [path, lang, dir] of [["/", "en", "ltr"], ["/ar/", "ar", "rtl"], ["/tr/", "tr", "ltr"]]) {
-  const html = path === "/" ? homeHtml : await (await request(path)).text();
+  const html = documents.get(path);
   if (!html.includes(`<html lang="${lang}"`)) {
     throw new Error(`Deployed ${path} has the wrong document language ${lang}`);
   }
@@ -122,9 +139,10 @@ if (expectedSha && !homeHtml.includes(`data-deploy-commit="${expectedSha}"`)) {
   throw new Error(`Homepage deploy marker does not match expected SHA ${expectedSha}`);
 }
 
-const manifestResponse = await request("/manifest.webmanifest");
-const manifest = await manifestResponse.json();
-if (manifest.theme_color !== "#07100f" || manifest.background_color !== "#07100f") {
+const manifest = JSON.parse(checkedTextResources.get("/manifest.webmanifest"));
+// Preserve V35 identity, allowing explicit legacy observation.
+const expectedThemeColor = process.env.EXPECTED_THEME_COLOR ?? "#1D1D1D";
+if (manifest.theme_color !== expectedThemeColor || manifest.background_color !== expectedThemeColor) {
   throw new Error("Production manifest theme colors do not match the portfolio identity");
 }
 for (const icon of ["/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-maskable-512.png"]) {
@@ -133,47 +151,40 @@ for (const icon of ["/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-m
   }
 }
 
-const robots = await (await request("/robots.txt")).text();
+const robots = checkedTextResources.get("/robots.txt");
 if (!robots.includes(`Host: ${baseUrl}`) || !robots.includes(`Sitemap: ${baseUrl}/sitemap.xml`)) {
   throw new Error("Production robots.txt does not use the canonical host");
 }
 
-const sitemap = await (await request("/sitemap.xml")).text();
+const sitemap = checkedTextResources.get("/sitemap.xml");
 for (const path of ["/", "/ar/", "/tr/", "/resume/", "/work/eventify/", "/work/bookhaven/", "/work/fitflow/", "/work/mizan/", "/work/venues-api/"]) {
   if (!sitemap.includes(`<loc>${baseUrl}${path}</loc>`)) throw new Error(`Production sitemap missing ${path}`);
 }
 
-const fitflow = await (await request("/work/fitflow/")).text();
+const fitflow = documents.get("/work/fitflow/");
 if (!fitflow.includes("/projects/fitflow-real-interface.webp")) throw new Error("FitFlow production case study lost its local cover");
 if (fitflow.includes(`property="og:image" content="${baseUrl}/projects/fitflow-cover.svg"`)) {
   throw new Error("FitFlow production OpenGraph metadata must not use SVG");
 }
 
-const eventify = await (await request("/work/eventify/")).text();
+const eventify = documents.get("/work/eventify/");
 if (!eventify.includes('data-study-availability="limited"') || !eventify.includes('data-study-demo="limited"')) throw new Error("Eventify preview limitations must remain disclosed");
-const venues = await (await request("/work/venues-api/")).text();
+if (requireSecurityHeaders) {
+  const bookhaven = documents.get("/work/bookhaven/");
+  if (!bookhaven.includes('data-study-availability="limited"') || !bookhaven.includes('data-study-demo="limited"') || !bookhaven.includes("demo data may reset after sleep, restart, or redeployment")) {
+    throw new Error("BookHaven preview and storage limitations must remain disclosed");
+  }
+}
+const venues = documents.get("/work/venues-api/");
 if (!venues.includes("https://venues-api-rahman.onrender.com/health")) {
   throw new Error("Venues API production proof must target the verified health endpoint");
 }
 
-const securityHeaders = homeResponse.headers;
-const requiredHeaders = new Map([
-  ["x-content-type-options", "nosniff"],
-  ["x-frame-options", "DENY"],
-  ["referrer-policy", "strict-origin-when-cross-origin"],
-  ["cross-origin-opener-policy", "same-origin"],
-  ["cross-origin-resource-policy", "same-origin"],
-]);
-const missingHeaders = [];
-for (const [name, expected] of requiredHeaders) {
-  const actual = securityHeaders.get(name);
-  if (!actual || !actual.toLowerCase().includes(expected.toLowerCase())) missingHeaders.push(`${name}=${actual ?? "missing"}`);
+if(incompleteHeaders.length) {
+  const summary=incompleteHeaders.map(item=>item.path+": "+item.checks.filter(check=>check.status!=="pass").map(check=>check.name+"="+check.status).join(", ")).join("; ");
+  const message="Production security header contract incomplete: "+summary;
+  if(requireSecurityHeaders) throw new Error(message);
+  console.warn("WARNING: "+message);
+  console.warn("Functional smoke checks do not certify hosting security headers.");
 }
-if (missingHeaders.length) {
-  const message = `Production security header contract is not fully applied yet: ${missingHeaders.join(", ")}`;
-  if (requireSecurityHeaders) throw new Error(message);
-  console.warn(`WARNING: ${message}`);
-  console.warn("Header enforcement is advisory until the existing Render static site is managed by the committed Blueprint policy.");
-}
-
 console.log(`Production verification passed for ${baseUrl}${expectedSha ? ` at ${expectedSha}` : ""}.`);
