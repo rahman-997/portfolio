@@ -6,7 +6,7 @@ A recruiter-facing frontend engineering and product design portfolio for **Abdul
 
 The portfolio leads with **real frontend product experiences**: responsive React/Next.js interfaces, accessible and multilingual RTL workflows, installable PWAs, and honest case studies. Full-stack architecture, testing and reliability remain supporting evidence, not inflated marketing claims.
 
-**Live:** [abdulrahman-hajar-portfolio.onrender.com](https://abdulrahman-hajar-portfolio.onrender.com) · **GitHub:** [rahman-997](https://github.com/rahman-997) · **LinkedIn:** [Abdulrahman Hajar](https://www.linkedin.com/in/abdulrahman-hajjar-5430281a1/)
+**Live:** [abdulrahman-hajar-portfolio.onrender.com](https://abdulrahman-hajar-portfolio.onrender.com) · **GitHub:** [rahman-997](https://github.com/rahman-997) · **LinkedIn:** [Abdulrahman Hajar](https://www.linkedin.com/in/abdulrahman-hajar-5430281a1/)
 
 ---
 

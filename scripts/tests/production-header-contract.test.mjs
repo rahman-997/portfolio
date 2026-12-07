@@ -1,0 +1,59 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {assessSecurityHeaders, REQUIRED_SECURITY_HEADERS, PRODUCTION_HTML_ROUTES, assessProductionPage, assessProductionPageSet, validateExpectedSha, parseSecurityHeaderMode} from "../production-header-contract.mjs";
+const correct=()=>new Headers(REQUIRED_SECURITY_HEADERS);
+test("all five required policy headers match exact normalized tokens",()=>{
+  const headers=correct();headers.set("X-Frame-Options"," DENY ");
+  assert.equal(assessSecurityHeaders(headers).status,"pass");
+});
+test("missing and contradictory values are not passed",()=>{
+  const headers=correct();headers.delete("referrer-policy");
+  headers.set("cross-origin-opener-policy","same-origin-allow-popups");
+  headers.set("x-frame-options","DENY, SAMEORIGIN");
+  const result=assessSecurityHeaders(headers);
+  assert.equal(result.status,"incomplete");
+  assert.equal(result.checks.find(x=>x.name==="referrer-policy").status,"missing");
+  assert.equal(result.checks.find(x=>x.name==="cross-origin-opener-policy").status,"mismatch");
+  assert.equal(result.checks.find(x=>x.name==="x-frame-options").status,"mismatch");
+});
+test("empty values do not masquerade as missing or accepted values",()=>{
+  const headers=correct();headers.set("x-content-type-options","");
+  assert.equal(assessSecurityHeaders(headers).checks[0].status,"mismatch");
+});
+
+const sha = "a".repeat(40);
+const other = "b".repeat(40);
+const html = (commit = sha) => '<html><body data-deploy-commit="' + commit + '"></body></html>';
+const pages = () => PRODUCTION_HTML_ROUTES.map(path => assessProductionPage(path, html(), correct(), sha));
+test("every one of nine routes must carry exact revision and security headers", () => {
+  const result = pages();
+  assert.equal(result.length, 9);
+  assert.deepEqual(assessProductionPageSet(result, sha), []);
+  const headers = correct(); headers.delete("x-frame-options");
+  result[8] = assessProductionPage(PRODUCTION_HTML_ROUTES[8], html(), headers, sha);
+  assert.equal(assessProductionPageSet(result, sha)[0].path, "/work/venues-api/");
+});
+test("missing, duplicate, invalid or wrong document markers fail", () => {
+  assert.throws(() => assessProductionPage("/ar/", "<body></body>", correct(), sha), /invalid deploy marker/);
+  assert.throws(() => assessProductionPage("/ar/", html(other), correct(), sha), /mismatch/);
+  assert.throws(() => assessProductionPage("/ar/", '<body data-deploy-commit="'+sha+'" data-deploy-commit="'+sha+'">', correct(), sha), /invalid deploy marker/);
+  assert.throws(() => validateExpectedSha(""), /full lowercase/);
+  assert.throws(() => validateExpectedSha("abc"), /full lowercase/);
+});
+test("route set rejects missing, duplicate and mixed cache revisions", () => {
+  assert.throws(() => assessProductionPageSet(pages().slice(1), sha), /Missing production page/);
+  const duplicate = pages(); duplicate[8] = duplicate[0];
+  assert.throws(() => assessProductionPageSet(duplicate, sha), /Duplicate/);
+  const mixed = pages(); mixed[8] = assessProductionPage(PRODUCTION_HTML_ROUTES[8], html(other), correct(), null);
+  assert.throws(() => assessProductionPageSet(mixed, null), /Mixed production revisions/);
+});
+
+
+test("strict header mode cannot silently downgrade malformed input", () => {
+  assert.equal(parseSecurityHeaderMode(undefined), false);
+  assert.equal(parseSecurityHeaderMode("false"), false);
+  assert.equal(parseSecurityHeaderMode("true"), true);
+  for (const invalid of ["", "TRUE", "1", "yes", true, null]) {
+    assert.throws(() => parseSecurityHeaderMode(invalid), /must be true or false/);
+  }
+});
