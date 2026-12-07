@@ -231,7 +231,12 @@ with sync_playwright() as pw:
                     eventify_card = work.locator('[data-project-id="eventify"]')
                     notice = eventify_card.locator("[data-demo-notice]")
                     check(notice.count() == 1 and len(notice.inner_text()) > 35,
-                          f"{name}: Eventify degraded backend disclosure missing")
+                          f"{name}: Eventify dated demo limitations missing")
+                    expected_notice = {"en": ("7 Dec 2026", "Full booking and delivery flows remain unverified"),
+                                       "ar": ("7 كانون الأول 2026", "لم يُتحقق بعد"),
+                                       "tr": ("7 Aralık 2026", "henüz tam doğrulanmadı")}[locale]
+                    check(all(part in notice.inner_text() for part in expected_notice),
+                          f"{name}: Eventify evidence date or remaining limitation missing")
                     limited_label = {"en":"limited", "ar":"محدودة", "tr":"sınırlı"}[locale]
                     check(limited_label in eventify_card.locator('a[href="https://eventify-web.onrender.com"]').inner_text().lower(),
                           f"{name}: Eventify demo link falsely implies full availability")

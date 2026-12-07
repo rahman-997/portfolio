@@ -49,9 +49,9 @@ export const PUBLIC_PROJECTS: readonly PortfolioProject[] = [
     source:"https://github.com/rahman-997/eventify",
     demo:"https://eventify-web.onrender.com", study:"/work/eventify/",
     demoNotice:{
-      en:"Checked 24 Nov 2026: the public interface loaded, but the event catalog reported a degraded backend connection.",
-      ar:"فحص 24 تشرين الثاني 2026: واجهة الموقع فتحت، لكن بيانات الفعاليات لم تُحمّل بسبب مشكلة اتصال بالخادم الخلفي.",
-      tr:"24 Kasım 2026 kontrolü: arayüz açıldı, ancak arka uç bağlantısı nedeniyle etkinlik listesi yüklenemedi.",
+      en:"Checked 7 Dec 2026: the public catalog API returned valid data structure. The background worker recovered after a request; free-host sleep can delay jobs. Full booking and delivery flows remain unverified.",
+      ar:"فحص 7 كانون الأول 2026: أعادت واجهة برمجة الكتالوج العامة بنية بيانات صحيحة. عاد عامل المهام الخلفية بعد طلب اتصال؛ قد يؤخر سكون الاستضافة المجانية تنفيذ المهام. لم يُتحقق بعد من كامل مسارات الحجز والإرسال.",
+      tr:"7 Aralık 2026 kontrolü: herkese açık katalog API’si geçerli veri yapısı döndürdü. Arka plan işleyicisi bir istekten sonra yeniden yanıt verdi; ücretsiz barındırmada uyku işleri geciktirebilir. Rezervasyon ve gönderim akışları henüz tam doğrulanmadı.",
     },
     text:{
       en:{headline:"Events. Bookings. Reliability.",description:"Full-stack event platform and PWA with organizer flows, booking, waitlists and durable async work."},
