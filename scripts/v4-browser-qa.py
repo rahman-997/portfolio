@@ -202,6 +202,29 @@ with sync_playwright() as pw:
                         page.locator("#portfolio-mobile-links a[href='#work']").click()
                         check(menu.get_attribute("aria-expanded") == "false",
                               f"{name}: mobile navigation remains open after selection")
+                        for target, expected_label in [
+                            ("development", {"en":"In development","ar":"قيد التطوير","tr":"Geliştirilen projeler"}[locale]),
+                            ("contact", {"en":"Contact","ar":"التواصل","tr":"İletişim"}[locale]),
+                        ]:
+                            menu.click()
+                            shortcut = page.locator(f"#portfolio-mobile-links a[href='#{target}']")
+                            check(shortcut.count() == 1 and expected_label in shortcut.inner_text(),
+                                  f"{name}: missing localized {target} shortcut")
+                            check(shortcut.bounding_box()["height"] >= 44,
+                                  f"{name}: {target} shortcut touch target too small")
+                            shortcut.click()
+                            page.wait_for_function("(id) => location.hash === '#' + id", arg=target)
+                            check(menu.get_attribute("aria-expanded") == "false",
+                                  f"{name}: menu did not close after {target} shortcut")
+                            page.wait_for_function("""id => {
+                                const element = document.getElementById(id);
+                                const header = document.querySelector('[data-portfolio-header]');
+                                if (!element || !header) return false;
+                                const top = element.getBoundingClientRect().top;
+                                const pinned = ['sticky','fixed'].includes(getComputedStyle(header).position);
+                                return top >= (pinned ? Math.max(0, header.getBoundingClientRect().bottom) : 0) - 2 && top < innerHeight;
+                            }""", arg=target, timeout=5000)
+                        page.evaluate("history.replaceState(null, '', location.pathname + location.search); window.scrollTo({top:0,behavior:'instant'})")
                         menu.click()
                         page.keyboard.press("Escape")
                         check(menu.get_attribute("aria-expanded") == "false" and

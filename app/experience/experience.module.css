@@ -250,6 +250,7 @@
 .mobilePanel{
   position:absolute;z-index:60;inset-block-start:calc(100% + 12px);inset-inline-end:0;
   width:min(340px,calc(100vw - 32px));padding:.5rem;background:var(--surface);
+  max-height:min(72dvh,600px);overflow-y:auto;overscroll-behavior:contain;
   border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.35)
 }
 .mobilePanel a{
@@ -587,7 +588,7 @@
   .mobileMenuButton>span:last-child{font-size:.69rem}
   .mobilePanel{
     width:min(340px,calc(100vw - 26px));
-    max-height:min(78dvh,700px);
+    max-height:min(72dvh,600px);
     overflow-y:auto;
     z-index:90;
   }
