@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from atlas_live_marker import assert_expected_deploy, validate_expected_sha
+from project_image_evidence import prepare_project_images
 
 BASE = os.environ.get("ATLAS_BASE_URL", "http://127.0.0.1:4173").rstrip("/")
 IS_LOCAL_EXPORT = BASE.startswith("http://127.0.0.1:") or BASE.startswith("http://localhost:")
@@ -129,8 +130,8 @@ with sync_playwright() as playwright:
             if name == "desktop":
                 # Full-page screenshots must begin at y=0: this page has a sticky
                 # header that otherwise appears displaced in the resulting image.
-                page.evaluate("window.scrollTo({top: 0, left: 0, behavior: 'instant'})")
-                page.wait_for_timeout(100)
+                loaded = prepare_project_images(page)
+                (OUTPUT / "desktop-project-images.json").write_text(json.dumps(loaded, indent=2))
                 page.screenshot(path=str(OUTPUT / "desktop-full-page.png"), full_page=True,
                     animations="disabled")
 

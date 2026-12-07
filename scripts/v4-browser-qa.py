@@ -5,6 +5,7 @@ import os
 import sys
 from pathlib import Path
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError, sync_playwright
+from project_image_evidence import prepare_project_images
 
 BASE = os.environ.get("ATLAS_BASE_URL", "http://127.0.0.1:4173").rstrip("/")
 OUT = Path(os.environ.get("ATLAS_QA_OUTPUT", "atlas-qa-artifacts")) / "v4"
@@ -503,16 +504,14 @@ with sync_playwright() as pw:
                           f"{name}: Atlas would render as a blank offscreen region in full-page capture")
                     overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
                     check(overflow <= 2, f"{name}: horizontal overflow {overflow}px")
+                    loaded_images = prepare_project_images(page, expected_catalog_count=3)
                     check(not errors, f"{name}: browser exceptions {errors}")
                     if label == "mobile":
-                        # Scroll to top before a full-page capture. Sticky headers otherwise
-                        # appear at the previous scrolled viewport, misleading visual review.
-                        page.evaluate("window.scrollTo({top: 0, left: 0, behavior: 'instant'})")
-                        page.wait_for_timeout(100)
                         page.screenshot(path=str(OUT / (name + ".png")), full_page=True,
                                         animations="disabled")
                     report.append({"case":name,"status":"pass","projects":7,
-                                   "overflow":overflow,"themePersistence":"pass"})
+                                   "overflow":overflow,"themePersistence":"pass",
+                                   "decodedProjectImages":loaded_images})
                     print("PASS", name, "RTL", expected_dir, "filter / theme / Atlas", flush=True)
                 except Exception as exc:
                     failures.append({"case":name,"error":str(exc)})

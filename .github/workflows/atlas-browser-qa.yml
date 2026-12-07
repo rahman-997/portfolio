@@ -11,6 +11,7 @@ on:
       - "app/home.module.css"
       - "app/page.tsx"
       - "scripts/atlas-browser-qa.py"
+      - "scripts/project_image_evidence.py"
       - "scripts/v4-browser-qa.py"
       - "scripts/cross-browser-qa.py"
       - "app/experience/**"
