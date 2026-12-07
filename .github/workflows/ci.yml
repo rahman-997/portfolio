@@ -49,6 +49,9 @@ jobs:
       - name: Verify static export, identity, links, and résumé PDF
         run: npm run verify:export
 
+      - name: Exercise strict production verifier on local export
+        run: node --test scripts/tests/production-smoke-cli.test.mjs
+
       - name: Dependency audit (fail closed)
         # The audit script retries transient errors; an exhausted outage is not a pass.
         run: timeout 210s npm run audit

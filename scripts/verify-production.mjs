@@ -70,6 +70,9 @@ const requiredPaths = [
   "/briefs/project-brief-tr.txt",
 ];
 
+// Consume metadata only from the same response that passed the resource contract.
+const checkedTextResources = new Map();
+const textResourcePaths = new Set(["/manifest.webmanifest", "/robots.txt", "/sitemap.xml"]);
 for (const path of requiredPaths) {
   const response = await request(path);
   if (!response.ok) throw new Error(`${path} failed with ${response.status}`);
@@ -83,7 +86,8 @@ for (const path of requiredPaths) {
       : ["image/png"];
     assertProductionResponse(response, `${baseUrl}${path}`, allowedTypes);
   }
-  await response.body?.cancel();
+  if (textResourcePaths.has(path)) checkedTextResources.set(path, await response.text());
+  else await response.body?.cancel();
 }
 
 const documents = new Map();
@@ -135,8 +139,7 @@ if (expectedSha && !homeHtml.includes(`data-deploy-commit="${expectedSha}"`)) {
   throw new Error(`Homepage deploy marker does not match expected SHA ${expectedSha}`);
 }
 
-const manifestResponse = await request("/manifest.webmanifest");
-const manifest = await manifestResponse.json();
+const manifest = JSON.parse(checkedTextResources.get("/manifest.webmanifest"));
 // Preserve V35 identity, allowing explicit legacy observation.
 const expectedThemeColor = process.env.EXPECTED_THEME_COLOR ?? "#1D1D1D";
 if (manifest.theme_color !== expectedThemeColor || manifest.background_color !== expectedThemeColor) {
@@ -148,12 +151,12 @@ for (const icon of ["/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-m
   }
 }
 
-const robots = await (await request("/robots.txt")).text();
+const robots = checkedTextResources.get("/robots.txt");
 if (!robots.includes(`Host: ${baseUrl}`) || !robots.includes(`Sitemap: ${baseUrl}/sitemap.xml`)) {
   throw new Error("Production robots.txt does not use the canonical host");
 }
 
-const sitemap = await (await request("/sitemap.xml")).text();
+const sitemap = checkedTextResources.get("/sitemap.xml");
 for (const path of ["/", "/ar/", "/tr/", "/resume/", "/work/eventify/", "/work/bookhaven/", "/work/fitflow/", "/work/mizan/", "/work/venues-api/"]) {
   if (!sitemap.includes(`<loc>${baseUrl}${path}</loc>`)) throw new Error(`Production sitemap missing ${path}`);
 }
