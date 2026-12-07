@@ -42,6 +42,9 @@ export function DevelopmentProjects({locale}:Props) {
   return <section className={styles.developmentDirectory} id="development" data-development-directory aria-labelledby="development-projects-heading">
     <header className={styles.directoryHeader}><h2 id="development-projects-heading">{title}</h2><span data-development-count>{developmentProjects.length}</span></header>
     <p className={styles.directoryIntro}>{note}</p>
+    <nav className={styles.directoryNavigation} data-development-navigation aria-label={{en:"Jump to development category",ar:"انتقل إلى فئة مشاريع التطوير",tr:"Geliştirme kategorisine git"}[locale]}>
+      {developmentGroups.map(group => <a key={group.id} href={"#development-group-" + group.id}>{group[locale]}</a>)}
+    </nav>
     <div className={styles.directoryGroups}>
       {developmentGroups.map(group => {
         const projects = developmentProjects.filter(project => project.group === group.id);

@@ -51,6 +51,27 @@ with sync_playwright() as pw:
                     ids = directory.locator("[data-development-project]").evaluate_all("els => els.map(e => e.id)")
                     check(len(set(ids)) == 15 and all(ids) and "tabzest" in ids, f"{name}: development anchors missing or duplicated")
                     check(directory.locator("#tabzest a").get_attribute("href") == "https://www.linkedin.com/feed/update/urn:li:activity:7534354177750278145/", f"{name}: TABZEST evidence link changed")
+                    directory_nav = directory.locator("[data-development-navigation]")
+                    expected_groups = ["business", "tools", "platforms", "learning"]
+                    check(directory_nav.locator("a").count() == 4 and
+                          directory_nav.locator("a").evaluate_all("els => els.map(e => e.getAttribute('href'))") ==
+                          ["#development-group-" + group for group in expected_groups],
+                          f"{name}: development category navigation incomplete")
+                    check(directory_nav.locator("a").evaluate_all("els => els.every(e => e.getBoundingClientRect().height >= 44 && document.querySelector(e.getAttribute('href')))"),
+                          f"{name}: development category target or touch size invalid")
+                    directory_nav.locator('a[href="#development-group-tools"]').click()
+                    heading = directory.locator("#development-group-tools")
+                    check(page.evaluate("location.hash") == "#development-group-tools",
+                          f"{name}: native development category link failed")
+                    check(heading.evaluate("""el => {
+                        const top = el.getBoundingClientRect().top;
+                        const header = document.querySelector('[data-portfolio-header]');
+                        const pinned = header && ['sticky','fixed'].includes(getComputedStyle(header).position);
+                        const bottom = pinned ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+                        return top >= bottom - 2 && top < innerHeight;
+                    }"""), f"{name}: category heading obscured after native navigation")
+                    page.evaluate("history.replaceState(null, '', location.pathname + location.search); window.scrollTo(0,0)")
+
                     if label == "mobile":
                         check(directory.locator("[data-development-project]").evaluate_all("items => items.filter(i => !i.querySelector('a')).every(i => i.getBoundingClientRect().height <= 180)"), f"{name}: directory is not compact on mobile")
                     check(page.locator("[data-portfolio-header]").count() == 1, f"{name}: expected exactly one main portfolio header")
