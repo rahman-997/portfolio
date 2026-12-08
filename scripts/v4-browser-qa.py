@@ -353,12 +353,15 @@ with sync_playwright() as pw:
                     builder.locator("summary").click()
                     generate = builder.locator("[data-brief-generate]")
                     clear_brief = builder.locator("[data-brief-clear]")
-                    check(generate.is_disabled() and clear_brief.is_disabled(),
+                    copy_brief = builder.locator("[data-brief-copy]")
+                    preview_brief = builder.locator("[data-brief-preview]")
+                    copy_status = builder.locator("[data-brief-copy-status]")
+                    check(generate.is_disabled() and clear_brief.is_disabled() and copy_brief.is_disabled() and preview_brief.count() == 0,
                           f"{name}: empty brief actions enabled")
                     first_brief_field = builder.locator('[data-brief-field="0"]')
                     first_brief_field.fill("  ")
-                    check(generate.is_disabled() and clear_brief.is_enabled(),
-                          f"{name}: whitespace-only draft cannot be cleared or can be downloaded")
+                    check(generate.is_disabled() and clear_brief.is_enabled() and copy_brief.is_disabled() and preview_brief.count() == 0,
+                          f"{name}: whitespace-only draft cannot be cleared or can be downloaded/copied")
                     clear_brief.click()
                     check(first_brief_field.input_value() == "" and clear_brief.is_disabled(),
                           f"{name}: whitespace-only draft was not cleared")
@@ -378,8 +381,31 @@ with sync_playwright() as pw:
                     generated = generated_info.value
                     expected_brief = "\n".join([brief_fields[0], "", *[part for index, value in enumerate(brief_values) for part in [brief_fields[index + 1], value, ""]]])
                     check(generated.suggested_filename == f"my-project-brief-{locale}.txt" and generated.path().read_text(encoding="utf-8") == expected_brief, f"{name}: generated localized brief incorrect")
+                    check(preview_brief.input_value() == expected_brief and preview_brief.get_attribute("readonly") is not None and copy_brief.is_enabled(), f"{name}: preview does not match download")
+                    # Mock clipboard only in this isolated QA page, never the user's clipboard.
+                    page.evaluate("""() => {
+                        Object.defineProperty(navigator, 'clipboard', {configurable:true,value:{writeText:async text=>{window.__briefQaCopy=text}}})
+                    }""")
+                    try:
+                        copy_brief.click()
+                        page.wait_for_function("() => typeof window.__briefQaCopy === 'string'")
+                        check(page.evaluate("window.__briefQaCopy") == expected_brief, f"{name}: copied text differs")
+                        check(copy_status.inner_text().strip() == {"en":"Text copied.","ar":"تم نسخ النص.","tr":"Metin kopyalandı."}[locale], f"{name}: success announcement missing")
+                        page.evaluate("""() => {
+                            Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw new Error('QA denial')}}})
+                        }""")
+                        copy_brief.click()
+                        page.wait_for_function("""() => {
+                            const p=document.querySelector('[data-brief-preview]');
+                            return document.activeElement===p && p.selectionStart===0 && p.selectionEnd===p.value.length;
+                        }""")
+                        check(copy_status.inner_text().strip() == {"en":"Automatic copying unavailable. Select and copy the preview text manually.","ar":"النسخ التلقائي غير متاح. حدّد نص المعاينة وانسخه يدوياً.","tr":"Otomatik kopyalama kullanılamıyor. Önizleme metnini seçip elle kopyalayın."}[locale], f"{name}: manual copy announcement missing")
+                    finally:
+                        page.evaluate("() => {delete navigator.clipboard;delete window.__briefQaCopy}")
+                    first_brief_field.fill("QA changed")
+                    check(copy_status.inner_text().strip() == "", f"{name}: stale copy announcement")
                     builder.locator("[data-brief-clear]").click()
-                    check(generate.is_disabled() and all(builder.locator(f'[data-brief-field="{index}"]').input_value() == "" for index in range(4)), f"{name}: brief draft not cleared")
+                    check(generate.is_disabled() and copy_brief.is_disabled() and preview_brief.count() == 0 and all(builder.locator(f'[data-brief-field="{index}"]').input_value() == "" for index in range(4)), f"{name}: brief draft not cleared")
                     builder.locator("summary").click()
                     check(page.locator("#faq details").count() == 4,
                           f"{name}: FAQ details unavailable")
