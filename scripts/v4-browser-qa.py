@@ -382,6 +382,21 @@ with sync_playwright() as pw:
                     expected_brief = "\n".join([brief_fields[0], "", *[part for index, value in enumerate(brief_values) for part in [brief_fields[index + 1], value, ""]]])
                     check(generated.suggested_filename == f"my-project-brief-{locale}.txt" and generated.path().read_text(encoding="utf-8") == expected_brief, f"{name}: generated localized brief incorrect")
                     check(preview_brief.input_value() == expected_brief and preview_brief.get_attribute("readonly") is not None and copy_brief.is_enabled(), f"{name}: preview does not match download")
+                    native_clipboard_tested = False
+                    # Native clipboard writes are restricted to the disposable GitHub-hosted QA runner.
+                    # Local developers and custom QA origins must never lose their clipboard contents.
+                    if os.environ.get("GITHUB_ACTIONS") == "true" and os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted" and BASE == "http://127.0.0.1:4173":
+                        context.grant_permissions(["clipboard-read", "clipboard-write"], origin=BASE)
+                        check(page.evaluate("isSecureContext && !!navigator.clipboard?.writeText"), f"{name}: native clipboard unavailable")
+                        try:
+                            copy_brief.click()
+                            success_text = {"en":"Text copied.","ar":"تم نسخ النص.","tr":"Metin kopyalandı."}[locale]
+                            page.wait_for_function("text => document.querySelector('[data-brief-copy-status]').textContent === text", arg=success_text)
+                            check(page.evaluate("navigator.clipboard.readText()") == expected_brief, f"{name}: native clipboard differs")
+                            native_clipboard_tested = True
+                        finally:
+                            page.evaluate("navigator.clipboard.writeText('')")
+                            context.clear_permissions()
                     # Mock clipboard only in this isolated QA page, never the user's clipboard.
                     page.evaluate("""() => {
                         Object.defineProperty(navigator, 'clipboard', {configurable:true,value:{writeText:async text=>{window.__briefQaCopy=text}}})
@@ -400,11 +415,41 @@ with sync_playwright() as pw:
                             return document.activeElement===p && p.selectionStart===0 && p.selectionEnd===p.value.length;
                         }""")
                         check(copy_status.inner_text().strip() == {"en":"Automatic copying unavailable. Select and copy the preview text manually.","ar":"النسخ التلقائي غير متاح. حدّد نص المعاينة وانسخه يدوياً.","tr":"Otomatik kopyalama kullanılamıyor. Önizleme metnini seçip elle kopyalayın."}[locale], f"{name}: manual copy announcement missing")
+                        # A missing API is different from a rejected permission.
+                        page.evaluate("Object.defineProperty(navigator,'clipboard',{configurable:true,value:undefined})")
+                        copy_brief.click()
+                        page.wait_for_function("""() => {
+                            const p=document.querySelector('[data-brief-preview]');
+                            return document.activeElement===p && p.selectionStart===0 && p.selectionEnd===p.value.length;
+                        }""")
+                        check(copy_status.inner_text().strip() != "", f"{name}: missing-API fallback not announced")
+                        # Control the promise resolution to exercise asynchronous stale-result guards.
+                        page.evaluate("""() => {
+                            Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
+                                writeText:()=>new Promise((resolve,reject)=>{window.__briefPending={resolve,reject}})
+                            }})
+                        }""")
+                        copy_brief.click()
+                        page.wait_for_function("() => !!window.__briefPending")
+                        first_brief_field.fill("QA changed")
+                        page.evaluate("""async () => {
+                            window.__briefPending.reject(new Error('QA late denial'));
+                            delete window.__briefPending;
+                            await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+                        }""")
+                        check(copy_status.inner_text().strip() == "" and page.evaluate("document.activeElement !== document.querySelector('[data-brief-preview]')"), f"{name}: stale rejection moved focus or announced an outdated draft")
+                        copy_brief.click()
+                        page.wait_for_function("() => !!window.__briefPending")
+                        builder.locator("[data-brief-clear]").click()
+                        page.evaluate("""async () => {
+                            window.__briefPending.resolve();
+                            delete window.__briefPending;
+                            await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+                        }""")
+                        check(copy_status.inner_text().strip() == "", f"{name}: stale success after clear")
                     finally:
-                        page.evaluate("() => {delete navigator.clipboard;delete window.__briefQaCopy}")
-                    first_brief_field.fill("QA changed")
-                    check(copy_status.inner_text().strip() == "", f"{name}: stale copy announcement")
-                    builder.locator("[data-brief-clear]").click()
+                        page.evaluate("() => {delete navigator.clipboard;delete window.__briefQaCopy;delete window.__briefPending}")
+                    check(clear_brief.is_disabled(), f"{name}: cleared draft action still enabled")
                     check(generate.is_disabled() and copy_brief.is_disabled() and preview_brief.count() == 0 and all(builder.locator(f'[data-brief-field="{index}"]').input_value() == "" for index in range(4)), f"{name}: brief draft not cleared")
                     builder.locator("summary").click()
                     check(page.locator("#faq details").count() == 4,
@@ -560,7 +605,7 @@ with sync_playwright() as pw:
                                         animations="disabled")
                     report.append({"case":name,"status":"pass","projects":7,
                                    "overflow":overflow,"themePersistence":"pass",
-                                   "decodedProjectImages":loaded_images})
+                                   "decodedProjectImages":loaded_images,"briefNativeClipboardTested":native_clipboard_tested,"briefAsyncGuards":True})
                     print("PASS", name, "RTL", expected_dir, "filter / theme / Atlas", flush=True)
                 except Exception as exc:
                     failures.append({"case":name,"error":str(exc)})
