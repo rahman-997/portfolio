@@ -41,13 +41,13 @@ with sync_playwright() as pw:
                 expect(page.locator("html")).to_have_attribute("dir","rtl" if locale=="ar" else "ltr")
                 expect(page.locator("html")).to_have_attribute("data-theme",theme)
                 stage = page.locator("[data-featured-showcase]")
-                activate(stage.get_by_role("button",name="Mizan Finance",exact=True))
+                activate(stage.get_by_role("button",name="02 Mizan Finance",exact=True))
                 expect(stage.locator('[data-active-project="mizan"]')).to_have_count(1)
                 page.wait_for_function("""() => {
                   const img=document.querySelector('[data-active-project="mizan"] img');
                   return img && img.complete && img.naturalWidth>0;
                 }""",timeout=10000)
-                activate(stage.get_by_role("button",name="FitFlow",exact=True))
+                activate(stage.get_by_role("button",name="01 FitFlow",exact=True))
                 activate(stage.get_by_role("button",name=LABELS[locale],exact=True))
                 dialog = stage.locator("dialog")
                 expect(dialog).to_be_visible()

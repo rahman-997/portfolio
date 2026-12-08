@@ -45,10 +45,12 @@ export default function MobileNavigation({locale,labels:t}:{locale:Locale;labels
   const menuLabel = locale==="ar" ? "قائمة التنقل" : locale==="tr" ? "Gezinme menüsü" : "Navigation menu";
   const links = [
     {href:"#work",label:t.navWork},
+    {href:"#development",label:locale==="ar"?"قيد التطوير":locale==="tr"?"Geliştirilen projeler":"In development"},
     {href:"#highlights",label:t.navHighlights},
     {href:"#ai-lab",label:t.navAtlas},
     {href:"#collaborate",label:locale==="ar"?"الخدمات":locale==="tr"?"Hizmetler":"Services"},
     {href:"#about",label:t.navAbout},
+    {href:"#contact",label:locale==="ar"?"التواصل":locale==="tr"?"İletişim":"Contact"},
     {href:"/resume/",label:t.navResume},
   ];
   const focusFirstLink = (event: ReactKeyboardEvent<HTMLButtonElement>) => {

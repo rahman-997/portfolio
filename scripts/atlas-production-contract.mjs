@@ -30,8 +30,21 @@ export function assertAtlasProductionContract(html) {
     throw new Error('AI Atlas visualization mode group is missing');
   }
 
-  const count = [...section.matchAll(/\baria-label=["']Explore [^"']+["']/g)].length;
-  if (count !== 8) throw new Error(`AI Atlas expected 8 engineering nodes, found ${count}`);
+  const expectedIds = ['architecture', 'interface', 'backend', 'data', 'ai', 'async', 'quality', 'delivery'];
+  const buttons = [...section.matchAll(/<button\b([^>]*\bdata-atlas-node=["'][^"']+["'][^>]*)>([\s\S]*?)<\/button>/gi)];
+  const ids = buttons.map(([, attrs]) => attrs.match(/\bdata-atlas-node=["']([^"']+)["']/)?.[1]);
+  const count = buttons.length;
+  if (count !== 8 || new Set(ids).size !== 8 || expectedIds.some(id => !ids.includes(id))) {
+    throw new Error(`AI Atlas expected 8 unique engineering nodes, found ${count}`);
+  }
+  for (const [, attrs, body] of buttons) {
+    if (!/\baria-pressed=["'](?:true|false)["']/.test(attrs) || /\baria-label(?:ledby)?=/.test(attrs) || !body.replace(/<[^>]*>/g, '').trim()) {
+      throw new Error('AI Atlas node must expose native visible text and pressed state');
+    }
+  }
+  if (buttons.filter(([, attrs]) => /\baria-pressed=["']true["']/.test(attrs)).length !== 1) {
+    throw new Error('AI Atlas expected exactly one selected engineering node');
+  }
 
   if (!/href=["']#ai-lab["']/.test(html)) {
     throw new Error('AI Lab navigation is missing on production homepage');
