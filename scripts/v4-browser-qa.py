@@ -426,29 +426,35 @@ with sync_playwright() as pw:
                         # Control the promise resolution to exercise asynchronous stale-result guards.
                         page.evaluate("""() => {
                             Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
-                                writeText:()=>new Promise((resolve,reject)=>{window.__briefPending={resolve,reject}})
+                                writeText:()=>new Promise((resolve,reject)=>{window.__briefAttempts=(window.__briefAttempts||0)+1;window.__briefPending={resolve,reject}})
                             }})
                         }""")
                         copy_brief.click()
                         page.wait_for_function("() => !!window.__briefPending")
+                        check(copy_brief.is_disabled() and copy_brief.get_attribute("aria-busy") == "true", f"{name}: copy action not locked while pending")
                         first_brief_field.fill("QA changed")
+                        check(copy_brief.is_disabled(), f"{name}: editing released pending clipboard lock")
+                        copy_brief.evaluate("(el) => el.click()")
+                        check(page.evaluate("window.__briefAttempts") == 1, f"{name}: overlapping clipboard writes")
                         page.evaluate("""async () => {
                             window.__briefPending.reject(new Error('QA late denial'));
                             delete window.__briefPending;
                             await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
                         }""")
                         check(copy_status.inner_text().strip() == "" and page.evaluate("document.activeElement !== document.querySelector('[data-brief-preview]')"), f"{name}: stale rejection moved focus or announced an outdated draft")
+                        check(copy_brief.is_enabled() and copy_brief.get_attribute("aria-busy") == "false", f"{name}: clipboard lock not released after rejection")
                         copy_brief.click()
                         page.wait_for_function("() => !!window.__briefPending")
                         builder.locator("[data-brief-clear]").click()
+                        check(copy_brief.is_disabled() and copy_brief.get_attribute("aria-busy") == "true", f"{name}: clear released an unresolved clipboard lock")
                         page.evaluate("""async () => {
                             window.__briefPending.resolve();
                             delete window.__briefPending;
                             await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
                         }""")
-                        check(copy_status.inner_text().strip() == "", f"{name}: stale success after clear")
+                        check(copy_status.inner_text().strip() == "" and copy_brief.get_attribute("aria-busy") == "false", f"{name}: stale success or unreleased lock after clear")
                     finally:
-                        page.evaluate("() => {delete navigator.clipboard;delete window.__briefQaCopy;delete window.__briefPending}")
+                        page.evaluate("() => {delete navigator.clipboard;delete window.__briefQaCopy;delete window.__briefPending;delete window.__briefAttempts}")
                     check(clear_brief.is_disabled(), f"{name}: cleared draft action still enabled")
                     check(generate.is_disabled() and copy_brief.is_disabled() and preview_brief.count() == 0 and all(builder.locator(f'[data-brief-field="{index}"]').input_value() == "" for index in range(4)), f"{name}: brief draft not cleared")
                     builder.locator("summary").click()

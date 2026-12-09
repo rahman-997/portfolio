@@ -13,10 +13,14 @@ export default function BriefBuilder({locale, copy: t}:{locale:Locale;copy:Brief
   const text=[t.fileTitle,"",...t.fields.flatMap((field,index)=>[field,values[index].trim(),""])].join("\n");
   const preview=useRef<HTMLTextAreaElement>(null);
   const revision=useRef(0);
+  const copying=useRef(false);
+  const [copyPending,setCopyPending]=useState(false);
   const [copyStatus,setCopyStatus]=useState<"idle"|"copied"|"manual">("idle");
   const resetCopy=()=>{revision.current++;setCopyStatus("idle");};
   const copyText=async()=>{
-    if(!hasContent)return;
+    if(!hasContent||copying.current)return;
+    copying.current=true;
+    setCopyPending(true);
     const attempt=++revision.current;
     setCopyStatus("idle");
     try {
@@ -28,6 +32,9 @@ export default function BriefBuilder({locale, copy: t}:{locale:Locale;copy:Brief
       preview.current?.focus();
       preview.current?.select();
       setCopyStatus("manual");
+    } finally {
+      copying.current=false;
+      setCopyPending(false);
     }
   };
   const download=()=>{
@@ -52,7 +59,7 @@ export default function BriefBuilder({locale, copy: t}:{locale:Locale;copy:Brief
     </div>
     <div className={styles.actions}>
       <button type="button" data-brief-generate disabled={!hasContent} onClick={download}>{t.download}</button>
-      <button type="button" data-brief-copy disabled={!hasContent} onClick={copyText}>{t.copy}</button>
+      <button type="button" data-brief-copy disabled={!hasContent||copyPending} aria-busy={copyPending} onClick={copyText}>{copyPending?t.copying:t.copy}</button>
       <button type="button" data-brief-clear disabled={!hasDraft} onClick={()=>{resetCopy();setValues([...EMPTY]);}}>{t.clear}</button>
     </div>
     {hasContent&&<label className={styles.preview}>{t.preview}
