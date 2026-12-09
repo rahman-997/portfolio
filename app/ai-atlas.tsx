@@ -193,10 +193,10 @@ export default function AIAtlas({locale,copy:t}:{locale:Locale;copy:AtlasCopy}) 
                     style={{ "--node-x": `${area.x}%`, "--node-y": `${area.y}%` } as CSSProperties}
                     className={[styles.node, activeId === area.id ? styles.selected : ""].filter(Boolean).join(" ")}
                     aria-pressed={activeId === area.id}
-                    aria-label={t.explore + " " + t.nodes[area.id].name}
+                    data-atlas-node={area.id}
                     onClick={() => setActiveId(area.id)}
                   >
-                    <span className={styles.nodeIndex}>{area.short}</span>
+                    <span className={styles.nodeIndex}>{area.short}</span>{" "}
                     <span className={styles.nodeName}>{t.nodes[area.id].name}</span>
                   </button>
                 ))}

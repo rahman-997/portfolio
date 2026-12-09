@@ -1,0 +1,5 @@
+# V16 — Signature exploration and real-product presentation
+
+Three editable SVG mark studies (Axis, Interlock, Orbit) are intentionally separate from the production favicon. They are original geometric draft constructions for review, not trademark-cleared, not approved, and not a promise of exclusivity. Axis: technical/angular; Interlock: typographic/compact; Orbit: systems-oriented. Evaluate recognition at 16/24/48 px, circle cropping, monochrome, print, and distinctiveness before replacing the V6 signature. Keep prior assets untouched until an explicit direction is chosen.
+
+The featured project theatre now uses an editorial frame and a single 240 ms transition triggered only by a project switch. Initial LCP image remains static. Reduced-motion users see no transition. Real screenshot contents remain unobscured; existing case study and preview functions retained. Browser assertions added for initial state, user switch and reduced motion. No new dependencies, production deployment or account edits. Exact commit test results and visual review remain required.
