@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   creator: "Abdulrahman Hajar",
   publisher: "Abdulrahman Hajar",
   category: "technology",
-  referrer: "origin-when-cross-origin",
+  referrer: "strict-origin-when-cross-origin",
   manifest: "/manifest.webmanifest",
   formatDetection: { email: false, address: false, telephone: false },
   keywords: [

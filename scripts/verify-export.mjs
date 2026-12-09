@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 import { internalTargetExists } from "./export-link-target.mjs";
 import { assertAtlasProductionContract } from "./atlas-production-contract.mjs";
+import { assertDocumentReferrerPolicy } from "./production-header-contract.mjs";
 
 const root = process.cwd();
 const outDir = join(root, "out");
@@ -73,6 +74,7 @@ for (const file of files) {
   }
 
   if (extname(file) === ".html") {
+    assertDocumentReferrerPolicy(content, relative(root, file));
     for (const match of content.matchAll(/href=["']([^"']+)["']/gi)) {
       const href = match[1];
       if (/^(?:https?:|mailto:|tel:|javascript:|data:)/i.test(href)) continue;

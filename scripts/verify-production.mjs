@@ -1,5 +1,5 @@
 import { assertAtlasProductionContract } from "./atlas-production-contract.mjs";
-import { assessProductionPage, assessProductionPageSet, PRODUCTION_HTML_ROUTES, validateExpectedSha, parseSecurityHeaderMode, assertDeployCommit, assertProductionResponse, assertProductionDocumentIdentity } from "./production-header-contract.mjs";
+import { assessProductionPage, assessProductionPageSet, PRODUCTION_HTML_ROUTES, validateExpectedSha, parseSecurityHeaderMode, assertDeployCommit, assertProductionResponse, assertProductionDocumentIdentity, assertDocumentReferrerPolicy } from "./production-header-contract.mjs";
 
 const baseUrl = (process.env.PORTFOLIO_URL ?? "https://abdulrahman-hajar-portfolio.onrender.com").replace(/\/$/, "");
 const expectedSha = process.env.EXPECTED_GIT_SHA === undefined ? null : process.env.EXPECTED_GIT_SHA.trim();
@@ -96,6 +96,7 @@ for (const path of PRODUCTION_HTML_ROUTES) {
   const response = await request(path);
   const html = await response.text();
   assertProductionDocumentIdentity(response, `${baseUrl}${path}`, html);
+  if (requireSecurityHeaders) assertDocumentReferrerPolicy(html, path);
   documents.set(path, html);
   headerEvidence.push(assessProductionPage(path, html, response.headers, expectedSha));
 }

@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {assessSecurityHeaders, REQUIRED_SECURITY_HEADERS, PRODUCTION_HTML_ROUTES, assessProductionPage, assessProductionPageSet, validateExpectedSha, parseSecurityHeaderMode, assertProductionResponse, assertDeployCommit, assertProductionDocumentIdentity} from "../production-header-contract.mjs";
+import {assertDocumentReferrerPolicy, assessSecurityHeaders, REQUIRED_SECURITY_HEADERS, PRODUCTION_HTML_ROUTES, assessProductionPage, assessProductionPageSet, validateExpectedSha, parseSecurityHeaderMode, assertProductionResponse, assertDeployCommit, assertProductionDocumentIdentity} from "../production-header-contract.mjs";
 const correct=()=>new Headers(REQUIRED_SECURITY_HEADERS);
 test("all five required policy headers match exact normalized tokens",()=>{
   const headers=correct();headers.set("X-Frame-Options"," DENY ");
@@ -145,4 +145,19 @@ test("deploy marker rejects quoted lookalikes and duplicate body or marker attri
   assert.throws(() => assertDeployCommit(html(sha) + html(sha), "/", sha), /invalid deploy marker/);
   assert.throws(() => assertDeployCommit('<body data-deploy-commit="' + sha + '" DATA-DEPLOY-COMMIT="' + other + '">', "/", sha), /invalid deploy marker/);
   assert.equal(assertDeployCommit('<body title="a > b" data-deploy-commit="' + sha + '">', "/", sha), sha);
+});
+
+
+test("referrer metadata matches the hosting policy in the actual document head", () => {
+  const meta = '<meta name="referrer" content="strict-origin-when-cross-origin">';
+  assert.equal(assertDocumentReferrerPolicy("<html><head>" + meta + "</head><body></body></html>", "/"), "strict-origin-when-cross-origin");
+  assert.equal(assertDocumentReferrerPolicy("<head><meta content='strict-origin-when-cross-origin' NAME='REFERRER'/></head>", "/ar/"), "strict-origin-when-cross-origin");
+});
+test("referrer policy rejects missing, weaker, duplicate and misleading metadata", () => {
+  const meta = '<meta name="referrer" content="strict-origin-when-cross-origin">';
+  for (const head of ["", '<meta name="referrer" content="origin-when-cross-origin">', meta + meta, '<meta name="referrer" content="strict-origin-when-cross-origin" content="unsafe-url">', '<meta data-note=\'name="referrer" content="strict-origin-when-cross-origin"\'>', "<!--" + meta + "-->", "<script>const fake='" + meta + "';</script>", "<template>" + meta + "</template>"]) {
+    assert.throws(() => assertDocumentReferrerPolicy("<head>" + head + "</head><body></body>", "/"), /document referrer policy/);
+  }
+  assert.throws(() => assertDocumentReferrerPolicy("<head></head><body>" + meta + "</body>", "/"), /document referrer policy/);
+  assert.throws(() => assertDocumentReferrerPolicy("<head>" + meta + "</head><body>" + meta + "</body>", "/"), /document referrer policy/);
 });

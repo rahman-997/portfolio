@@ -121,3 +121,27 @@ export function assertProductionDocumentIdentity(response, requestedUrl, html) {
   }
   return {path:expected.pathname, language, direction};
 }
+
+
+// Match the explicit static-document policy to the hosting contract. This
+// is a generated HTML check, not a replacement for actual HTTP headers.
+export function assertDocumentReferrerPolicy(html, path) {
+  const tags = html.matchAll(/<!--[\s\S]*?-->|<(script|style|template|textarea|title)\b(?:[^"'<>]|"[^"]*"|'[^']*')*>[\s\S]*?<\/\1\s*>|<(\/?)([a-z][\w:-]*)\b(?:[^"'<>]|"[^"]*"|'[^']*')*>/gi);
+  let inHead = false;
+  const policies = [];
+  for (const match of tags) {
+    const name = match[3]?.toLowerCase();
+    if (name === "head") { inHead = match[2] !== "/"; continue; }
+    if (name !== "meta" || match[2] === "/") continue;
+    const attrs = [...match[0].matchAll(/\s+([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+)))?/g)];
+    const values = key => attrs.filter(item => item[1].toLowerCase() === key).map(item => item[2] ?? item[3] ?? item[4] ?? "");
+    const names = values("name");
+    if (!names.some(value => value.toLowerCase() === "referrer")) continue;
+    const content = values("content");
+    policies.push(inHead && names.length === 1 && content.length === 1 ? content[0] : null);
+  }
+  if (policies.length !== 1 || policies[0] !== REQUIRED_SECURITY_HEADERS["referrer-policy"]) {
+    throw new Error("Missing, duplicate or inconsistent document referrer policy: " + path);
+  }
+  return policies[0];
+}
