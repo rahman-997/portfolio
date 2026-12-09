@@ -1,0 +1,3 @@
+# V34 — Static directory inventory correction
+
+V33 CI 47321557992 failed static export validation at the new development project inventory assertion, after lint, typecheck, contract tests and build passed. Security 47321558013 passed. Browser and Lighthouse were pending when investigated. V34 sets a stable explicit string marker on each directory item and counts only actual opening li tags with that exact marker, not serialized hydration payloads. Still requires exactly 15 items and preserves the TABZEST fragment and link checks. Existing browser DOM inventory and compact mobile height assertions remain. No project entries, public site, deployment, main, or dependencies changed. Exact V34 runs must pass before release. V32 remains the last fully verified baseline.

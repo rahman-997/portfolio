@@ -1,0 +1,3 @@
+# V19 — Local client project brief
+
+V18: all four workflows passed at 8007fdec03d9d91a13dec2ad971fd76c63061aaf. V19 adds a localized optional client-side brief builder with four bounded fields, plain-text download and explicit clear. No data submission, backend, localStorage, tracking or external dependencies added. The static brief download remains available as a fallback; interactive builder requires JS. No claim of automatic client acquisition. Browser assertions test disabled empty state, Unicode TXT download and reset across the existing matrix. Exact V19 CI, actual visual review, AXIS identity approval and complete translations still required. No deployment, account modifications or main merge.

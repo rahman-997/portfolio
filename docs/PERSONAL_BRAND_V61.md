@@ -1,0 +1,3 @@
+# V61 — strict post-deployment response integrity
+
+Based on verified V60. Strict acceptance now rejects non-200 responses, cross-origin final response URLs and incorrect MIME types, including HTTP 200 HTML fallbacks for PDF, image and text assets. Advisory observation retains prior MIME behavior. Deploy polling uses the existing body revision contract instead of a substring search; strict acceptance also requires BookHaven limited-preview and reset disclosures. Unused successful asset response bodies are canceled. Four regression tests extend the existing contract suite; fresh CI required. No production dispatch, deployment, configuration change, runtime dependency or cost. MIME verification is not binary content integrity or a guarantee of security.

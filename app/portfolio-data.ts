@@ -1,10 +1,11 @@
 export const SITE_URL = "https://abdulrahman-hajar-portfolio.onrender.com";
 export const PORTFOLIO_UPDATED_AT = "2026-11-23T11:44:00.000Z";
-export const THEME_COLOR = "#07100f";
+export const THEME_COLOR = "#1D1D1D";
 
 export const PROFILE_LINKS = {
   github: "https://github.com/rahman-997",
-  linkedin: "https://www.linkedin.com/in/abdulrahman-hajjar-5430281a1/",
+  instagram: "https://www.instagram.com/eng.rahman97/",
+  linkedin: "https://www.linkedin.com/in/abdulrahman-hajar-5430281a1/",
 } as const;
 
 export const PROJECTS = {
@@ -116,7 +117,7 @@ export const PROJECTS = {
       ],
       [
         "Reviewable free deployment",
-        "The deployment supports MongoDB Atlas and an embedded demo database fallback so the complete flow remains inspectable on a zero-cost portfolio stack.",
+        "The deployment supports MongoDB Atlas for durable data. The embedded database fallback is intended only for portfolio previews: demo data may reset after sleep, restart, or redeployment. On 7 December 2026, the public readiness response reported ephemeral storage (durable=false), and the public catalog contract passed. Account, checkout and permanent order storage remain unverified.",
       ],
     ],
     reliability: [
@@ -310,6 +311,10 @@ export const PROJECTS = {
       [
         "One error boundary",
         "Central error middleware owns expected and unexpected HTTP error formatting so controllers do not duplicate failure handling.",
+      ],
+      [
+        "Demo persistence boundary",
+        "The hosted demo uses an ephemeral filesystem: demo data may reset after restart or redeployment. The health endpoint is not evidence of durable storage.",
       ],
     ],
     reliability: [
