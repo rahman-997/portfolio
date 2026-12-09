@@ -1,0 +1,11 @@
+# V56 — Refresh dated Eventify demo evidence
+
+Verified V55 baseline 8bedc903b3f0aea11c8de553a3d3f1dace88b2e3: nine workflows successful; 58 contracts, three raster tests, 122 exact static payloads; compressed Lighthouse 96, accessibility/SEO/best practices 100. Freeze V55 as rollback/review fallback until fresh V56 checks pass.
+
+## New live observation, 7 December 2026
+
+Read-only diagnostic branch qa/portfolio-v42-demo-acceptance-20261207, head 377e53d3777aa9259c3f7f6397ae69c10d805c82. [Run 47827430836](https://github.com/rahman-997/portfolio/actions/runs/47827430836) and [prior run 47825189252](https://github.com/rahman-997/portfolio/actions/runs/47825189252). At 13:09:25 UTC, readiness returned HTTP 200, database=true, redis=true, worker=false, matching CORS; catalog GET returned HTTP 200 with matching expected pagination schema and CORS. At 13:10:16 UTC, after one worker readiness request and bounded pause, worker returned HTTP 200, database=true, redis=true; API readiness returned worker=true. Both diagnostics passed three unit tests each. Worker evidence artifact 16062739835 and catalog evidence 16061599273. All six documented endpoints also responded HTTP 200, first attempt in this run. Prior cold-start observations and recovery support sleep as a likely cause, not an absolute guarantee. No event records persisted. No authenticated or mutating booking/delivery checks. Catalog could legitimately be empty; no claim that specific events were present or frontend rendering succeeded. No continuous uptime or actual job completion certification.
+
+## Scope
+
+Replace the outdated 24 November backend-degradation observation with dated, trilingual contract evidence and a continuing free-host worker limitation. Keep Eventify classified as limited, preserve source/demo links, card counts, original authorship and all other project claims. Add browser assertions for the observation date and explicit remaining limitation. No dependency or runtime service changes. No new scheduled probes or keepalive. No production/hosting changes, merge, publication or paid services. Final production acceptance remains blocked on actual four header gaps, physical-device/owner approval and explicit authorization.
