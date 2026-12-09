@@ -947,3 +947,22 @@
 .projectRecovery p{margin:0;font-size:.83rem;line-height:1.6}
 .projectRecovery button{min-height:44px;max-width:100%;padding:.6rem .85rem;border:1px solid var(--accent);border-radius:7px;background:var(--accent);color:var(--accentInk);font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
 .projectRecovery button:focus-visible,.project:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+
+/* Cinematic signature: only decorative effects move. Native scrolling remains intact. */
+@media (prefers-reduced-motion:no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .page[data-cinematic-motion="on"] .header::after {
+      content:"";position:absolute;inset-inline:0;inset-block-end:0;height:2px;
+      background:var(--accent);transform-origin:left center;pointer-events:none;
+      animation:cinematic-progress linear both;animation-timeline:scroll(root block);
+    }
+    .page[dir="rtl"][data-cinematic-motion="on"] .header::after {transform-origin:right center}
+    @keyframes cinematic-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  }
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .page[data-cinematic-motion="on"] .project:hover{border-block-start-color:var(--accent);box-shadow:0 14px 32px var(--softGlow)}
+  .page[data-cinematic-motion="on"] .project{transition:border-color .24s ease,box-shadow .24s ease,transform .24s ease}
+}
+.page[data-cinematic-motion="off"] .project,.page[data-cinematic-motion="off"] .projectPreviewImage{transition:none}
+.page[data-cinematic-motion="off"] .project:hover,.page[data-cinematic-motion="off"] .project:hover .projectPreviewImage{transform:none}

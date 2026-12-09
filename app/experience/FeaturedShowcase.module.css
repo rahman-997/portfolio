@@ -447,5 +447,7 @@
 .switch,.switchActive{border-radius:6px;min-height:55px}.switchActive{box-shadow:inset 0 -3px 0 var(--accent)}
 .detailsActions .studyLink,.detailsActions button.captureLink{border-radius:6px}
 .stageMetadata{font-size:.7rem}.proofNote{font-size:.66rem}
-@media(prefers-reduced-motion:no-preference){.screen[data-user-selected="true"] .screenImage{animation:editorial-swap 240ms ease-out both}@keyframes editorial-swap{from{opacity:.74;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}}
+@media(prefers-reduced-motion:no-preference){.screen[data-user-selected="true"] .screenImage{animation:editorial-swap 480ms cubic-bezier(.2,.75,.2,1) both}@keyframes editorial-swap{from{opacity:.68;transform:translateY(5px) scale(1.015)}to{opacity:1;transform:translateY(0) scale(1)}}}
 @media(prefers-reduced-motion:reduce){.screenImage{animation:none!important}}
+
+:global([data-cinematic-motion="off"]) .screenImage{animation:none!important}

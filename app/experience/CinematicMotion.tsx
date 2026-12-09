@@ -1,0 +1,101 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type { Locale } from "./locale";
+import styles from "./cinematic-motion.module.css";
+
+const labels = {
+  en: { motion: "Cinematic effects", on: "On", off: "Off" },
+  ar: { motion: "المؤثرات السينمائية", on: "مفعّلة", off: "متوقفة" },
+  tr: { motion: "Sinematik efektler", on: "Açık", off: "Kapalı" },
+} as const;
+
+export function CinematicBackdrop() {
+  return <div className={styles.scene} data-cinematic-scene aria-hidden="true">
+    <div className={styles.light}/>
+    <svg className={styles.orbits} viewBox="0 0 1000 680" fill="none" focusable="false">
+      <g className={styles.rails}>
+        <ellipse cx="590" cy="340" rx="388" ry="219" transform="rotate(-22 590 340)"/>
+        <ellipse cx="590" cy="340" rx="337" ry="175" transform="rotate(-22 590 340)"/>
+        <ellipse cx="590" cy="340" rx="279" ry="130" transform="rotate(25 590 340)"/>
+        <path d="M110 570 890 108M260 81 906 596" strokeDasharray="2 12"/>
+        <path d="M26 340H974M590 25V655" strokeDasharray="1 12"/>
+      </g>
+      <g className={styles.trace}>
+        <ellipse cx="590" cy="340" rx="388" ry="219" transform="rotate(-22 590 340)" pathLength="100"/>
+        <ellipse cx="590" cy="340" rx="279" ry="130" transform="rotate(25 590 340)" pathLength="100"/>
+      </g>
+      <g className={styles.nodes}>
+        <circle cx="270" cy="509" r="5"/><circle cx="855" cy="174" r="4"/>
+        <circle cx="590" cy="103" r="3"/><circle cx="860" cy="500" r="3"/>
+        <path d="M270 496v26m-13-13h26M855 163v22m-11-11h22" strokeWidth="1"/>
+      </g>
+    </svg>
+    <span className={styles.corner} aria-hidden="true"/>
+  </div>;
+}
+
+export function CinematicControl({ locale }: { locale: Locale }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const [enabled, setEnabled] = useState(true);
+  const copy = labels[locale];
+
+  useEffect(() => {
+    const page = ref.current?.closest<HTMLElement>("[data-cinematic-portfolio]");
+    const hero = ref.current?.closest<HTMLElement>("[data-editorial-hero]");
+    const scene = hero?.querySelector<HTMLElement>("[data-cinematic-scene]");
+    if (!page || !hero || !scene) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
+    let frame = 0;
+    let x = 65, y = 45;
+    const center = () => {
+      scene.style.removeProperty("--cinema-x");
+      scene.style.removeProperty("--cinema-y");
+    };
+    const move = (event: PointerEvent) => {
+      if (!enabled || reduced.matches || !fine.matches) return;
+      const bounds = hero.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+      x = Math.max(0, Math.min(100, (event.clientX - bounds.left) / bounds.width * 100));
+      y = Math.max(0, Math.min(100, (event.clientY - bounds.top) / bounds.height * 100));
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        scene.style.setProperty("--cinema-x", x.toFixed(1) + "%");
+        scene.style.setProperty("--cinema-y", y.toFixed(1) + "%");
+      });
+    };
+    const reset = () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = 0;
+      center();
+    };
+    const sync = () => {
+      page.dataset.cinematicMotion = enabled && !reduced.matches ? "on" : "off";
+      reset();
+    };
+    sync();
+    reduced.addEventListener("change", sync);
+    fine.addEventListener("change", reset);
+    hero.addEventListener("pointermove", move, { passive: true });
+    hero.addEventListener("pointerleave", reset);
+    return () => {
+      reset();
+      reduced.removeEventListener("change", sync);
+      fine.removeEventListener("change", reset);
+      hero.removeEventListener("pointermove", move);
+      hero.removeEventListener("pointerleave", reset);
+      delete page.dataset.cinematicMotion;
+    };
+  }, [enabled]);
+
+  return <button ref={ref} type="button" className={styles.control}
+    data-cinematic-toggle aria-label={copy.motion} aria-pressed={enabled}
+    onClick={() => setEnabled(value => !value)}>
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <path d="M12 2v5m0 10v5M2 12h5m10 0h5M5 5l3.5 3.5m7 7L19 19M19 5l-3.5 3.5m-7 7L5 19"/><circle cx="12" cy="12" r="2.5"/>
+    </svg>
+    <span>{copy.motion}</span><span className={styles.status}>{enabled ? copy.on : copy.off}</span>
+  </button>;
+}

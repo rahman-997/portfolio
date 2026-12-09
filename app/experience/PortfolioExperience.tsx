@@ -2,6 +2,7 @@ import Image from "next/image";
 import AIAtlas from "../ai-atlas";
 import MobileNavigation from "./MobileNavigation";
 import FeaturedShowcase from "./FeaturedShowcase";
+import { CinematicBackdrop, CinematicControl } from "./CinematicMotion";
 import { PROFILE_LINKS } from "../portfolio-data";
 import { PUBLIC_PROJECT_COUNT, PUBLIC_CASE_STUDY_COUNT } from "./projects";
 import ProjectExplorer from "./ProjectExplorer";
@@ -20,7 +21,7 @@ export default function PortfolioExperience({locale}:{locale:Locale}) {
   const t=TEXT[locale];
   const more=extraSections[locale];
   const studio=STUDIO_HERO[locale];
-  return <div className={styles.page} lang={locale} dir={locale==="ar"?"rtl":"ltr"}>
+  return <div className={styles.page} data-cinematic-portfolio lang={locale} dir={locale==="ar"?"rtl":"ltr"}>
     <a className={styles.skip} href="#main">{t.skip}</a>
     <header className={styles.header} data-portfolio-header="true">
       <a className={styles.brand} href="#top" aria-label="Abdulrahman Hajar">
@@ -44,6 +45,7 @@ export default function PortfolioExperience({locale}:{locale:Locale}) {
     <main id="main">
       <section id="top" className={styles.hero} data-editorial-hero>
         <div className={styles.heroBackdrop} aria-hidden="true"/>
+        <CinematicBackdrop/>
         <div className={styles.heroText}>
           <p className={styles.heroEyebrow}><span className={styles.liveDot}/>{t.hello}</p>
           <h1><span>{t.heroTop}</span> <em>{t.heroBottom}</em></h1>
@@ -68,6 +70,7 @@ export default function PortfolioExperience({locale}:{locale:Locale}) {
           <ul className={styles.heroProof} aria-label={studio.proofLabel}>
             {studio.proof.map((item)=><li key={item} data-hero-proof>{item}</li>)}
           </ul>
+          <CinematicControl locale={locale}/>
         </div>
         <div className={styles.heroVisual}>
           <FeaturedShowcase locale={locale}/>
