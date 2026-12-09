@@ -959,3 +959,12 @@
 .projectEvidence .captureCaption{margin:0;font-size:.72rem;overflow-wrap:anywhere}
 .evidenceMark{flex:none;color:var(--accent);font-size:1rem;line-height:1}
 .projectGrid[data-project-layout="gallery"]>.project[data-project-media="text"]:last-child:nth-child(odd){grid-column:1/-1}
+
+/* V73 trial: skip initial offscreen card painting without removing the content,
+   section headings, or anchor targets. Existing minimum heights reserve space.
+   Keep all content rendered for print and browsers without support. */
+@media screen {
+  @supports (content-visibility: auto) and (contain-intrinsic-block-size: auto 0px) {
+    .valueGrid article { content-visibility: auto; contain-intrinsic-block-size: auto 0px; }
+  }
+}

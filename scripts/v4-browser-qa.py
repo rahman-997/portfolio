@@ -570,6 +570,22 @@ with sync_playwright() as pw:
                           page.locator("#ai-lab [aria-busy='true']").count() == 0,
                           f"{name}: portrait view missing or still loading")
                     page.get_by_role("button", name=COPY[locale]["network"], exact=True).click()
+                    # Offscreen rendering must not break native fragment navigation or content.
+                    for fragment, selector, minimum in (
+                        ("process", "#process [data-workflow-step]", 4),
+                        ("systems", "#systems article", 3),
+                    ):
+                        page.evaluate("(fragment) => { location.hash = fragment; }", fragment)
+                        cards = page.locator(selector)
+                        check(cards.count() >= minimum, f"{name}: #{fragment} cards missing")
+                        for card in cards.all():
+                            card.scroll_into_view_if_needed(timeout=10000)
+                            heading = card.locator("h3")
+                            heading.wait_for(state="visible", timeout=10000)
+                            check(bool(heading.inner_text().strip()) and heading.evaluate(
+                                "el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight; }"),
+                                f"{name}: offscreen #{fragment} heading not rendered")
+                    page.evaluate("() => { history.replaceState(null, '', location.pathname + location.search); }")
                     # Theme toggle must work and persist after page navigation.
                     button = page.locator('button[title*="theme"], button[title*="الوضع"], button[title*="temaya"]')
                     if button.count() == 0:
