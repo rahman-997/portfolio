@@ -82,3 +82,36 @@ export function assertProductionResponse(response, requestedUrl, allowedTypes) {
     throw new Error("Unexpected content type for " + requestedUrl + ": " + (type || "missing"));
   }
 }
+
+// Generated static HTML identity: do not accept a different same-origin document
+// with the same deploy marker. This is an export contract, not an HTML sanitizer.
+export function assertProductionDocumentIdentity(response, requestedUrl, html) {
+  assertProductionResponse(response, requestedUrl, ["text/html"]);
+  const expected = new URL(requestedUrl);
+  if (!PRODUCTION_HTML_ROUTES.includes(expected.pathname) || expected.search || expected.hash) {
+    throw new Error("Unexpected requested document URL: " + requestedUrl);
+  }
+  if (new URL(response.url).href !== expected.href) {
+    throw new Error("Unexpected document destination: " + requestedUrl);
+  }
+  const language = expected.pathname === "/ar/" ? "ar" : expected.pathname === "/tr/" ? "tr" : "en";
+  const direction = language === "ar" ? "rtl" : "ltr";
+  const opening = html.match(/^\s*(?:<!doctype\s+html\s*>\s*)?<html\b[^>]*>/i)?.[0] ?? "";
+  const attr = (tag, name) => {
+    const pattern = new RegExp("\\s" + name + "\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)')", "gi");
+    const values = [...tag.matchAll(pattern)];
+    if (values.length > 1) throw new Error("Duplicate document attribute: " + name);
+    return values.length ? values[0][1] ?? values[0][2] : null;
+  };
+  if (attr(opening, "lang") !== language || (attr(opening, "dir") ?? "ltr") !== direction) {
+    throw new Error("Unexpected document language or direction: " + requestedUrl);
+  }
+  const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head\s*>/i)?.[1] ?? "";
+  const metadata = head.replace(/<!--[\s\S]*?-->|<(script|style|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "");
+  const canonicals = [...metadata.matchAll(/<link\b[^>]*>/gi)]
+    .map(match => match[0]).filter(tag => attr(tag, "rel")?.toLowerCase() === "canonical");
+  if (canonicals.length !== 1 || attr(canonicals[0], "href") !== expected.href) {
+    throw new Error("Unexpected or missing document canonical: " + requestedUrl);
+  }
+  return {path:expected.pathname, language, direction};
+}

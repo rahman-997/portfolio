@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {assessSecurityHeaders, REQUIRED_SECURITY_HEADERS, PRODUCTION_HTML_ROUTES, assessProductionPage, assessProductionPageSet, validateExpectedSha, parseSecurityHeaderMode, assertProductionResponse, assertDeployCommit} from "../production-header-contract.mjs";
+import {assessSecurityHeaders, REQUIRED_SECURITY_HEADERS, PRODUCTION_HTML_ROUTES, assessProductionPage, assessProductionPageSet, validateExpectedSha, parseSecurityHeaderMode, assertProductionResponse, assertDeployCommit, assertProductionDocumentIdentity} from "../production-header-contract.mjs";
 const correct=()=>new Headers(REQUIRED_SECURITY_HEADERS);
 test("all five required policy headers match exact normalized tokens",()=>{
   const headers=correct();headers.set("X-Frame-Options"," DENY ");
@@ -77,4 +77,44 @@ test("strict response rejects partial or cross-origin success", () => {
 });
 test("deploy polling must not accept marker strings outside the opening body", () => {
   assert.throws(() => assertDeployCommit('<html><body data-deploy-commit="'+other+'"><script>const marker=\'data-deploy-commit="'+sha+'"\';</script></body></html>', "/", sha), /mismatch/);
+});
+
+
+const docUrl = path => "https://example.com" + path;
+const docResponse = (path, type = "text/html; charset=utf-8") => asset(200, type, docUrl(path));
+const docHtml = (path, lang = "en", dir = null, head = null) =>
+  '<!DOCTYPE html><html lang="' + lang + '"' + (dir === null ? "" : ' dir="' + dir + '"') +
+  '><head>' + (head ?? '<link rel="canonical" href="' + docUrl(path) + '"/>') + '</head>' + html().replace("<html>", "").replace("</html>", "") + '</html>';
+
+test("all nine route identities require the canonical URL and expected locale", () => {
+  for (const path of PRODUCTION_HTML_ROUTES) {
+    const lang = path === "/ar/" ? "ar" : path === "/tr/" ? "tr" : "en";
+    const dir = lang === "ar" ? "rtl" : "ltr";
+    const result = assertProductionDocumentIdentity(docResponse(path), docUrl(path), docHtml(path, lang, lang === "en" ? null : dir));
+    assert.deepEqual(result, {path, language:lang, direction:dir});
+  }
+});
+test("same-origin wrong page, redirect query, and non-HTML response fail", () => {
+  const path = "/work/fitflow/";
+  assert.throws(() => assertProductionDocumentIdentity(docResponse("/work/mizan/"), docUrl(path), docHtml(path)), /Unexpected document destination/);
+  assert.throws(() => assertProductionDocumentIdentity(docResponse(path + "?fallback=1"), docUrl(path), docHtml(path)), /Unexpected document destination/);
+  assert.throws(() => assertProductionDocumentIdentity(docResponse(path, "application/json"), docUrl(path), docHtml(path)), /Unexpected content type/);
+});
+test("same-commit wrong canonical, missing canonical and duplicate canonicals fail", () => {
+  const path = "/work/fitflow/";
+  for (const document of [docHtml("/work/mizan/"), docHtml(path,"en",null,""), docHtml(path,"en",null,'<link rel="canonical" href="' + docUrl(path) + '"/><link rel="canonical" href="' + docUrl(path) + '"/>')]) {
+    assert.throws(() => assertProductionDocumentIdentity(docResponse(path), docUrl(path), document), /document canonical/);
+  }
+});
+test("fake canonical markup in comments or inline scripts is not metadata", () => {
+  const path = "/work/fitflow/";
+  const link = '<link rel="canonical" href="' + docUrl(path) + '"/>';
+  for (const head of ["<!--" + link + "-->", "<script>const link = '" + link + "';</script>", "<template>" + link + "</template>"]) {
+    assert.throws(() => assertProductionDocumentIdentity(docResponse(path), docUrl(path), docHtml(path,"en",null,head)), /document canonical/);
+  }
+});
+test("Arabic direction and English/Turkish language cannot silently mismatch", () => {
+  for (const [path, lang, dir] of [["/ar/","ar",null],["/ar/","ar","ltr"],["/ar/","en","rtl"],["/tr/","en","ltr"],["/","en","rtl"]]) {
+    assert.throws(() => assertProductionDocumentIdentity(docResponse(path), docUrl(path), docHtml(path,lang,dir)), /document language or direction/);
+  }
 });
