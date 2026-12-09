@@ -43,7 +43,7 @@ export function DevelopmentProjects({locale}:Props) {
 
 export function EvidenceSection({locale}:Props){
   const t=extraSections[locale].evidence;
-  return <section id="highlights" className={styles.evidence} aria-labelledby="highlights-heading">
+  return <section data-cinematic-chapter id="highlights" className={styles.evidence} aria-labelledby="highlights-heading">
     <div className={styles.intro}>
       <div className={styles.eyebrow}>{t.eyebrow}</div>
       <div><h2 id="highlights-heading">{t.title}</h2><p>{t.lead}</p></div>
@@ -70,7 +70,7 @@ export function EvidenceSection({locale}:Props){
 
 export function ProcessSection({locale}:Props){
   const t=extraSections[locale].process;
-  return <section id="process" className={styles.process} aria-labelledby="process-heading">
+  return <section data-cinematic-chapter id="process" className={styles.process} aria-labelledby="process-heading">
     <div className={styles.intro}>
       <div className={styles.eyebrow}>{t.eyebrow}</div>
       <div><h2 id="process-heading">{t.title}</h2><p>{t.lead}</p></div>
@@ -92,7 +92,7 @@ export function CollaborateSection({locale}:Props){
   const t=extraSections[locale].collaborate;
   const brief=INQUIRY_COPY[locale];
   const serviceEvidence = [{name:"FitFlow",href:"/work/fitflow/"}, {name:"Mizan Finance",href:"/work/mizan/"}, {name:"BookHaven",href:"/work/bookhaven/"}] as const;
-  return <section id="collaborate" className={styles.collaborate} aria-labelledby="collaborate-heading">
+  return <section data-cinematic-chapter id="collaborate" className={styles.collaborate} aria-labelledby="collaborate-heading">
     <div className={styles.intro}>
       <div className={styles.eyebrow}>{t.eyebrow}</div>
       <div><h2 id="collaborate-heading">{t.title}</h2><p>{t.lead}</p></div>
@@ -128,7 +128,7 @@ export function CollaborateSection({locale}:Props){
 
 export function FaqSection({locale}:Props){
   const t=extraSections[locale].faq;
-  return <section id="faq" className={styles.faq} aria-labelledby="faq-heading">
+  return <section data-cinematic-chapter id="faq" className={styles.faq} aria-labelledby="faq-heading">
     <div className={styles.intro}>
       <div className={styles.eyebrow}>{t.eyebrow}</div>
       <div><h2 id="faq-heading">{t.title}</h2><p>{t.lead}</p></div>

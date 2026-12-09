@@ -25,7 +25,7 @@ export default function PortfolioExperience({locale}:{locale:Locale}) {
     <a className={styles.skip} href="#main">{t.skip}</a>
     <header className={styles.header} data-portfolio-header="true">
       <a className={styles.brand} href="#top" aria-label="Abdulrahman Hajar">
-        <span className={styles.monogram} data-rahman-signature><Image src="/favicon.svg" width={48} height={48} alt="" unoptimized /></span>
+        <span className={styles.monogram} data-rahman-signature><span className={styles.signatureHalo} aria-hidden="true"/><Image src="/favicon.svg" width={48} height={48} alt="" unoptimized /></span>
         <span className={styles.brandText}><strong className={styles.editorialName}>Abdulrahman Hajar</strong><small>{t.role}</small></span>
       </a>
       <nav className={styles.nav} aria-label={locale==="ar"?"التنقل الرئيسي":locale==="tr"?"Ana gezinme":"Primary navigation"}>
@@ -84,7 +84,7 @@ export default function PortfolioExperience({locale}:{locale:Locale}) {
         <a href={PROFILE_LINKS.github} target="_blank" rel="noopener noreferrer">github.com/rahman-997 <span aria-hidden="true">↗</span></a>
       </section>
 
-      <section id="work" className={styles.work}>
+      <section data-cinematic-chapter id="work" className={styles.work}>
         <div className={styles.sectionHeader}>
           <p className={styles.sectionLabel}>{t.projectEyebrow}</p>
           <div><h2>{t.projectTitle}</h2><p>{t.projectLead}</p></div>
@@ -96,7 +96,7 @@ export default function PortfolioExperience({locale}:{locale:Locale}) {
       <EvidenceSection locale={locale}/>
 
       <div className={styles.atlasSection}>
-        <div className={styles.atlasIntro}>
+        <div className={styles.atlasIntro} data-cinematic-chapter>
           <p className={styles.sectionLabel}>{t.atlasEyebrow}</p>
           <h2>{t.atlasTitle}</h2>
         </div>
@@ -105,7 +105,7 @@ export default function PortfolioExperience({locale}:{locale:Locale}) {
 
       <ProcessSection locale={locale}/>
 
-      <section id="systems" className={styles.systems}>
+      <section data-cinematic-chapter id="systems" className={styles.systems}>
         <div className={styles.sectionHeader}>
           <p className={styles.sectionLabel}>{t.systemEyebrow}</p>
           <div><h2>{t.systemTitle}</h2><p>{t.systemLead}</p></div>
@@ -116,7 +116,7 @@ export default function PortfolioExperience({locale}:{locale:Locale}) {
         <div id="stack" className={styles.techBar}>{stack.map(tech=><span key={tech}>{tech}</span>)}</div>
       </section>
 
-      <section id="about" className={styles.about}>
+      <section data-cinematic-chapter id="about" className={styles.about}>
         <div><p className={styles.sectionLabel}>{t.aboutEyebrow}</p><h2>{t.aboutTitle}</h2></div>
         <div><p>{t.aboutText}</p><span className={styles.education}>{t.aboutNote}</span></div>
       </section>
@@ -124,7 +124,7 @@ export default function PortfolioExperience({locale}:{locale:Locale}) {
       <CollaborateSection locale={locale}/>
       <FaqSection locale={locale}/>
 
-      <section id="contact" className={styles.contact}>
+      <section data-cinematic-chapter id="contact" className={styles.contact}>
         <p>{locale==="ar"?"لنصنع شيئاً / RAHMAN":locale==="tr"?"BİRLİKTE ÜRETELİM / RAHMAN":"LET'S BUILD / RAHMAN"}</p>
         <h2>{t.endTitle}</h2>
         <p className={styles.contactLead}>{t.endText}</p>

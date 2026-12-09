@@ -26,12 +26,18 @@ with sync_playwright() as pw:
                     assert scene.count()==1 and scene.get_attribute("aria-hidden")=="true"
                     assert scene.evaluate("(e)=>getComputedStyle(e).pointerEvents")=="none"
                     assert page.locator("h1").is_visible()
+                    chapter=page.locator("#work h2").first
+                    assert page.locator("[data-cinematic-chapter]").count()==9
+                    assert page.locator("[data-rahman-signature] span[aria-hidden=true]").count()==1
                     assert page.evaluate("document.documentElement.scrollWidth-innerWidth")<=2
                     page.wait_for_function("document.querySelector('[data-cinematic-portfolio]').dataset.cinematicMotion === "+json.dumps("off" if reduced=="reduce" else "on"))
                     if reduced=="reduce":
                         assert not toggle.is_visible()
                         assert scene.evaluate("(e)=>e.getAnimations({subtree:true}).length")==0
                         assert depth.evaluate("(e)=>getComputedStyle(e).transform")=="none"
+                        chapter.scroll_into_view_if_needed()
+                        assert chapter.is_visible()
+                        assert not chapter.get_attribute("data-chapter-arrived")
                     else:
                         assert toggle.is_visible()
                         assert toggle.get_attribute("aria-pressed")=="true"
@@ -52,6 +58,10 @@ with sync_playwright() as pw:
                             page.wait_for_function("!document.querySelector('[data-cinematic-depth]').hasAttribute('data-depth-active')")
                         else:
                             assert not depth.get_attribute("data-depth-active")
+                        chapter.scroll_into_view_if_needed()
+                        page.wait_for_function("document.querySelector('#work h2').dataset.chapterArrived === 'true'")
+                        assert chapter.evaluate("(e)=>getComputedStyle(e,'::after').content")!="none"
+                        assert chapter.evaluate("(e)=>getComputedStyle(e).opacity")=="1"
                         toggle.click()
                         assert toggle.get_attribute("aria-pressed")=="false"
                         page.wait_for_function("document.querySelector('[data-cinematic-portfolio]').dataset.cinematicMotion === 'off'")
@@ -59,6 +69,8 @@ with sync_playwright() as pw:
                         assert not scene.evaluate("(e)=>e.style.getPropertyValue('--cinema-x')")
                         assert depth.evaluate("(e)=>getComputedStyle(e).transform")=="none"
                         assert not depth.get_attribute("data-depth-active")
+                        assert not chapter.get_attribute("data-chapter-arrived")
+                        assert chapter.evaluate("(e)=>getComputedStyle(e,'::after').content")=="none"
                         toggle.click()
                         page.wait_for_function("document.querySelector('[data-cinematic-portfolio]').dataset.cinematicMotion === 'on'")
                     assert not errors,errors

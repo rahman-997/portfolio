@@ -966,3 +966,33 @@
 }
 .page[data-cinematic-motion="off"] .project,.page[data-cinematic-motion="off"] .projectPreviewImage{transition:none}
 .page[data-cinematic-motion="off"] .project:hover,.page[data-cinematic-motion="off"] .project:hover .projectPreviewImage{transform:none}
+
+/* Cinematic chapter marks: paint a decorative underline only when a heading
+   enters the viewport. Text and links are always visible and stationary. */
+.signatureHalo{position:absolute;inset:1px;border:1px solid var(--accent);border-radius:50%;opacity:0;pointer-events:none}
+.monogram{position:relative}
+@keyframes signature-pulse{
+  0%{opacity:0;transform:scale(.35)}
+  30%{opacity:.8}
+  100%{opacity:0;transform:scale(1.35)}
+}
+@keyframes chapter-ink{
+  from{transform:scaleX(0);opacity:.15}
+  35%{opacity:.8}
+  to{transform:scaleX(1);opacity:.6}
+}
+@media(prefers-reduced-motion:no-preference){
+  .page[data-cinematic-motion="on"] .signatureHalo{animation:signature-pulse 1.15s ease-out both}
+  .page[data-cinematic-motion="on"] [data-chapter-arrived="true"]{
+    position:relative;
+  }
+  .page[data-cinematic-motion="on"] [data-chapter-arrived="true"]::after{
+    content:"";position:absolute;inset-inline-start:0;inset-block-end:-5px;
+    width:min(86px,32%);height:2px;background:linear-gradient(to right,var(--accent),var(--gold));
+    transform-origin:left center;pointer-events:none;
+    animation:chapter-ink .85s cubic-bezier(.2,.65,.2,1) both;
+  }
+  .page[dir="rtl"][data-cinematic-motion="on"] [data-chapter-arrived="true"]::after{
+    transform-origin:right center;background:linear-gradient(to left,var(--accent),var(--gold));
+  }
+}

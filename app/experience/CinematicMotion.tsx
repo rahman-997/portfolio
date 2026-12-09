@@ -104,8 +104,29 @@ export function CinematicControl({ locale }: { locale: Locale }) {
       page.dataset.cinematicMotion = enabled && !reduced.matches ? "on" : "off";
       reset();
     };
-    sync();
-    reduced.addEventListener("change", sync);
+    const chapters = Array.from(page.querySelectorAll<HTMLElement>("[data-cinematic-chapter]"));
+    const headings = chapters.map(chapter => chapter.querySelector<HTMLElement>("h2")).filter((heading): heading is HTMLElement => heading !== null);
+    let observer: IntersectionObserver | undefined;
+    const stopChapters = () => {
+      observer?.disconnect();
+      observer = undefined;
+      headings.forEach(heading => heading.removeAttribute("data-chapter-arrived"));
+    };
+    const syncChapters = () => {
+      sync();
+      stopChapters();
+      if (!enabled || reduced.matches || !("IntersectionObserver" in window)) return;
+      observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.setAttribute("data-chapter-arrived", "true");
+          observer?.unobserve(entry.target);
+        }
+      }, { threshold: .35, rootMargin: "0px 0px -8% 0px" });
+      headings.forEach(heading => observer?.observe(heading));
+    };
+    syncChapters();
+    reduced.addEventListener("change", syncChapters);
     fine.addEventListener("change", reset);
     hero.addEventListener("pointermove", move, { passive: true });
     hero.addEventListener("pointerleave", reset);
@@ -113,7 +134,8 @@ export function CinematicControl({ locale }: { locale: Locale }) {
     document.addEventListener("visibilitychange", reset);
     return () => {
       reset();
-      reduced.removeEventListener("change", sync);
+      stopChapters();
+      reduced.removeEventListener("change", syncChapters);
       fine.removeEventListener("change", reset);
       hero.removeEventListener("pointermove", move);
       hero.removeEventListener("pointerleave", reset);
