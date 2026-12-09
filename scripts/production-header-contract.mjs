@@ -29,9 +29,14 @@ export function validateExpectedSha(value) {
 
 // Read only the actual opening body tag. Inline script strings are not evidence.
 export function readDeployCommit(html, path) {
-  const body = html.match(/<body\b[^>]*>/i)?.[0] ?? "";
-  const markers = [...body.matchAll(/\sdata-deploy-commit="([^"]+)"/g)];
-  const actual = markers.length === 1 ? markers[0][1] : null;
+  // Tokenize generated export markup, ignoring comments and raw/inert elements.
+  // This is intentionally an export contract, not a general HTML parser.
+  const tags = html.matchAll(/<!--[\s\S]*?-->|<(script|style|template)\b(?:[^"'<>]|"[^"]*"|'[^']*')*>[\s\S]*?<\/\1\s*>|<([a-z][\w:-]*)\b(?:[^"'<>]|"[^"]*"|'[^']*')*>/gi);
+  const bodies = [...tags].filter(match => match[2]?.toLowerCase() === "body");
+  const body = bodies.length === 1 ? bodies[0][0] : "";
+  const attrs = [...body.matchAll(/\s+([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+)))?/g)];
+  const markers = attrs.filter(item => item[1].toLowerCase() === "data-deploy-commit");
+  const actual = markers.length === 1 ? markers[0][2] ?? markers[0][3] ?? markers[0][4] ?? null : null;
   if (!actual || !/^[a-f0-9]{40}$/.test(actual)) throw new Error("Missing or invalid deploy marker: " + path);
   return actual;
 }

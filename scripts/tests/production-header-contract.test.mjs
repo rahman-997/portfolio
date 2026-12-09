@@ -129,3 +129,20 @@ test("attribute-like text inside quoted values is not document identity", () => 
   const actualCanonical = '<link data-note=\'rel="alternate" href="https://example.com/"\' rel="canonical" href="' + docUrl(path) + '"/>';
   assert.doesNotThrow(() => assertProductionDocumentIdentity(docResponse(path), docUrl(path), docHtml(path,"ar","rtl",actualCanonical)));
 });
+
+
+test("deploy marker ignores comments, raw text and inert template markup", () => {
+  const fake = '<body data-deploy-commit="' + sha + '">';
+  for (const prefix of ["<!--" + fake + "-->", "<script>const marker='" + fake + "';</script>", "<style>/*" + fake + "*/</style>", "<template>" + fake + "</template>"]) {
+    assert.throws(() => assertDeployCommit(prefix + html(other), "/", sha), /mismatch/);
+    assert.equal(assertDeployCommit(prefix + html(sha), "/", sha), sha);
+    assert.throws(() => assertDeployCommit(prefix, "/", sha), /invalid deploy marker/);
+  }
+});
+test("deploy marker rejects quoted lookalikes and duplicate body or marker attributes", () => {
+  const fakeAttribute = "<body data-note='data-deploy-commit=\"" + sha + "\"'>";
+  assert.throws(() => assertDeployCommit(fakeAttribute, "/", sha), /invalid deploy marker/);
+  assert.throws(() => assertDeployCommit(html(sha) + html(sha), "/", sha), /invalid deploy marker/);
+  assert.throws(() => assertDeployCommit('<body data-deploy-commit="' + sha + '" DATA-DEPLOY-COMMIT="' + other + '">', "/", sha), /invalid deploy marker/);
+  assert.equal(assertDeployCommit('<body title="a > b" data-deploy-commit="' + sha + '">', "/", sha), sha);
+});
