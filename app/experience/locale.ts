@@ -32,7 +32,7 @@ export const TEXT = {
     github: "GitHub profile", linkedIn: "Connect on LinkedIn", top: "Back to top",
     themeLight: "Switch to light theme", themeDark: "Switch to dark theme",
     language: "Choose language", repoNotice: "Only public repositories are listed. Private repositories are not exposed.",
-    otherLocaleNote: "Detailed legacy case studies and résumé remain available in English."
+    otherLocaleNote: "Case studies are available in English, Arabic and Turkish. The résumé is in English."
   },
   ar: {
     skip: "تخطَّ إلى المحتوى", role: "مهندس واجهات أمامية · مصمّم UI/UX",
@@ -63,7 +63,7 @@ export const TEXT = {
     github: "حساب GitHub", linkedIn: "تواصل عبر LinkedIn", top: "العودة للأعلى",
     themeLight: "تفعيل الوضع الفاتح", themeDark: "تفعيل الوضع الداكن",
     language: "اختر اللغة", repoNotice: "نعرض المستودعات العامة فقط. المشاريع الخاصة تبقى خاصة.",
-    otherLocaleNote: "دراسات الحالة التقنية السابقة والسيرة الذاتية متوفرة بالإنجليزية."
+    otherLocaleNote: "دراسات الحالة متاحة بالعربية والإنجليزية والتركية. السيرة الذاتية بالإنجليزية."
   },
   tr: {
     skip: "İçeriğe geç", role: "Frontend Mühendisi · UI/UX Tasarımcısı",
@@ -94,7 +94,7 @@ export const TEXT = {
     github: "GitHub profili", linkedIn: "LinkedIn'de iletişim", top: "Başa dön",
     themeLight: "Açık temaya geç", themeDark: "Koyu temaya geç",
     language: "Dil seçimi", repoNotice: "Yalnızca herkese açık depolar listelenir. Özel depolar açıklanmaz.",
-    otherLocaleNote: "Ayrıntılı önceki incelemeler ve özgeçmiş İngilizce olarak sunulmaktadır."
+    otherLocaleNote: "Vaka çalışmaları Türkçe, İngilizce ve Arapça olarak sunulur. Özgeçmiş İngilizcedir."
   },
 } as const;
 export function copyFor(locale: Locale) { return TEXT[locale]; }

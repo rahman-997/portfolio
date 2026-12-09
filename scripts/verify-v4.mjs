@@ -13,10 +13,18 @@ for(const language of ["en","ar","tr"]){
   if(language==="ar")check(/<html[^>]*dir="rtl"/.test(html),"Missing document RTL direction");
   check(html.includes('id="ai-lab"'),"Missing AI Atlas: "+path);
   check(html.includes('id="work"'),"Missing project gallery: "+path);
+  check(html.includes('data-project-index') && (html.match(/data-project-permalink/g)??[]).length >= 7,"Missing shareable project index: "+path);
+  for(const id of allowedPublicIds){
+    check(html.includes('id="project-'+id+'"') && html.includes('href="#project-'+id+'"'),"Missing native project fragment: "+id+" in "+path);
+  }
+  check(html.includes('data-project-layout="gallery"') && html.includes('data-project-view="list"'),"Missing catalog display modes: "+path);
+  check(html.includes('id="portfolio-project-sort"') && html.includes('value="study"') && html.includes('value="name"'),"Missing project sorting controls: "+path);
   check(html.includes('id="portfolio-availability"') && html.includes('id="portfolio-availability-note"'),"Missing availability filter and disclosure: "+path);
-  for (const [kind,count] of [["demo",3],["limited",1],["source",2],["api",1]]) {
+  for (const [kind,count] of [["demo",2],["limited",2],["source",2],["api",1]]) {
     check((html.match(new RegExp('data-availability="'+kind+'"','g'))??[]).length===count,"Wrong availability count for "+kind+": "+path);
   }
+  const bookhavenNotice = {"en":"Checked 7 Dec 2026: the public catalog responded; this demo uses temporary database storage. Data may reset; do not enter real customer or payment data.","ar":"فحص 7 كانون الأول 2026: استجاب كتالوج الكتب؛ تستخدم المعاينة قاعدة بيانات مؤقتة قد تُعاد تهيئتها. لا تُدخل بيانات عملاء أو دفع حقيقية.","tr":"7 Aralık 2026 kontrolü: kitap kataloğu yanıt verdi; demo geçici veritabanı kullanır. Veriler sıfırlanabilir; gerçek müşteri veya ödeme bilgisi girmeyin."}[language];
+  check(html.includes(bookhavenNotice), "Missing dated BookHaven storage disclosure: "+path);
   for (const [kind,count] of [["real",3],["unavailable",4]]) {
     check((html.match(new RegExp('data-project-capture="'+kind+'"','g'))??[]).length===count,"Wrong capture evidence count for "+kind+": "+path);
   }
