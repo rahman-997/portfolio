@@ -37,3 +37,16 @@ test("missing required files, secret-looking files and incorrect SHA fail",t=>{
   rmSync(join(root,".env.local"));rmSync(join(root,"briefs/project-brief-ar.txt"));
   assert.throws(()=>inventoryExport(root,SHA),/Required release file missing/);
 });
+
+test("all nine HTML routes must contain the exact body revision",t=>{
+  const root=fixture(t),path=join(root,"work/venues-api/index.html");
+  writeFileSync(path,'<body data-deploy-commit="'+"b".repeat(40)+'">stale</body>');
+  assert.throws(()=>inventoryExport(root,SHA),/Commit marker mismatch: work\/venues-api/);
+  writeFileSync(path,'<body><script>const marker=\'data-deploy-commit="'+SHA+'"\';</script></body>');
+  assert.throws(()=>inventoryExport(root,SHA),/invalid deploy marker/);
+});
+test("duplicate body revision markers fail before manifest creation",t=>{
+  const root=fixture(t);
+  writeFileSync(join(root,"resume/index.html"),'<body data-deploy-commit="'+SHA+'" data-deploy-commit="'+SHA+'">test</body>');
+  assert.throws(()=>inventoryExport(root,SHA),/invalid deploy marker/);
+});
