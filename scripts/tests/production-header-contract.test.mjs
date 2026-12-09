@@ -118,3 +118,14 @@ test("Arabic direction and English/Turkish language cannot silently mismatch", (
     assert.throws(() => assertProductionDocumentIdentity(docResponse(path), docUrl(path), docHtml(path,lang,dir)), /document language or direction/);
   }
 });
+
+
+test("attribute-like text inside quoted values is not document identity", () => {
+  const path = "/ar/";
+  const fakeLanguage = docHtml(path,"en","rtl").replace('lang="en"', 'data-note=\'lang="ar"\'');
+  assert.throws(() => assertProductionDocumentIdentity(docResponse(path), docUrl(path), fakeLanguage), /document language/);
+  const fakeCanonical = '<link data-note=\'rel="canonical" href="' + docUrl(path) + '"\' rel="alternate" href="https://example.com/"/>';
+  assert.throws(() => assertProductionDocumentIdentity(docResponse(path), docUrl(path), docHtml(path,"ar","rtl",fakeCanonical)), /document canonical/);
+  const actualCanonical = '<link data-note=\'rel="alternate" href="https://example.com/"\' rel="canonical" href="' + docUrl(path) + '"/>';
+  assert.doesNotThrow(() => assertProductionDocumentIdentity(docResponse(path), docUrl(path), docHtml(path,"ar","rtl",actualCanonical)));
+});

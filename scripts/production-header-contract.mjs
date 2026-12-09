@@ -98,10 +98,11 @@ export function assertProductionDocumentIdentity(response, requestedUrl, html) {
   const direction = language === "ar" ? "rtl" : "ltr";
   const opening = html.match(/^\s*(?:<!doctype\s+html\s*>\s*)?<html\b[^>]*>/i)?.[0] ?? "";
   const attr = (tag, name) => {
-    const pattern = new RegExp("\\s" + name + "\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)')", "gi");
-    const values = [...tag.matchAll(pattern)];
+    // Consume complete attribute values, rather than matching names inside quotes.
+    const attributes = [...tag.matchAll(/\s+([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+)))?/g)];
+    const values = attributes.filter(item => item[1].toLowerCase() === name);
     if (values.length > 1) throw new Error("Duplicate document attribute: " + name);
-    return values.length ? values[0][1] ?? values[0][2] : null;
+    return values.length ? values[0][2] ?? values[0][3] ?? values[0][4] ?? null : null;
   };
   if (attr(opening, "lang") !== language || (attr(opening, "dir") ?? "ltr") !== direction) {
     throw new Error("Unexpected document language or direction: " + requestedUrl);
