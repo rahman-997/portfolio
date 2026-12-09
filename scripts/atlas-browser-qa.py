@@ -209,7 +209,9 @@ with sync_playwright() as playwright:
             atlas.screenshot(path=str(OUTPUT / f"{name}-flow.png"), animations="disabled")
 
             page.get_by_role("button", name="Neural portrait").click()
-            check(page.get_by_role("img", name="Abstract cyan and gold digital head made from contour lines; decorative visualization only").count() == 1,
+            portrait = page.get_by_role("img", name="Abstract cyan and gold digital head made from contour lines; decorative visualization only")
+            portrait.wait_for(state="visible")
+            check(portrait.count() == 1,
                   f"{name}: missing digital portrait")
             audit_atlas(page, name, "portrait")
             atlas.screenshot(path=str(OUTPUT / f"{name}-portrait.png"), animations="disabled")
