@@ -32,3 +32,12 @@
 }
 @media(max-width:820px){.orbits{width:110%;inset-inline-end:-17%;opacity:.25;top:52%}.corner{width:34px;height:34px;inset-inline-end:14px}}
 @media(prefers-reduced-motion:reduce){.control{display:none}.orbits,.trace{animation:none!important}}
+
+/* Finite animated signature: decorative only, no perpetual animation loop. */
+@keyframes corner-signature {
+  from {opacity:0;transform:translate(6px,-6px) scale(.65)}
+  to {opacity:.5;transform:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  :global([data-cinematic-motion="on"]) .corner{animation:corner-signature .8s ease-out both}
+}

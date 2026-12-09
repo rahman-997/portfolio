@@ -21,6 +21,8 @@ with sync_playwright() as pw:
                     scene=page.locator("[data-cinematic-scene]")
                     toggle=page.locator("[data-cinematic-toggle]")
                     root=page.locator("[data-cinematic-portfolio]")
+                    depth=page.locator("[data-cinematic-depth]")
+                    assert depth.count()==1
                     assert scene.count()==1 and scene.get_attribute("aria-hidden")=="true"
                     assert scene.evaluate("(e)=>getComputedStyle(e).pointerEvents")=="none"
                     assert page.locator("h1").is_visible()
@@ -29,6 +31,7 @@ with sync_playwright() as pw:
                     if reduced=="reduce":
                         assert not toggle.is_visible()
                         assert scene.evaluate("(e)=>e.getAnimations({subtree:true}).length")==0
+                        assert depth.evaluate("(e)=>getComputedStyle(e).transform")=="none"
                     else:
                         assert toggle.is_visible()
                         assert toggle.get_attribute("aria-pressed")=="true"
@@ -36,11 +39,26 @@ with sync_playwright() as pw:
                             hero=page.locator("[data-editorial-hero]").bounding_box()
                             page.mouse.move(hero["x"]+hero["width"]*.35,hero["y"]+hero["height"]*.3)
                             page.wait_for_function("document.querySelector('[data-cinematic-scene]').style.getPropertyValue('--cinema-x') !== ''")
+                            stage=page.locator("[data-featured-showcase]")
+                            stage.scroll_into_view_if_needed()
+                            box=stage.bounding_box()
+                            page.mouse.move(box["x"]+box["width"]*.75,box["y"]+box["height"]*.3)
+                            page.wait_for_function("document.querySelector('[data-cinematic-depth]').dataset.depthActive === 'true'")
+                            angles=depth.evaluate("(e)=>[parseFloat(e.style.getPropertyValue('--depth-x')),parseFloat(e.style.getPropertyValue('--depth-y'))]")
+                            assert all(abs(a)<=4 for a in angles) and any(abs(a)>.1 for a in angles)
+                            page.wait_for_timeout(200)
+                            assert depth.evaluate("(e)=>getComputedStyle(e).transform")!="none"
+                            page.mouse.move(1,1)
+                            page.wait_for_function("!document.querySelector('[data-cinematic-depth]').hasAttribute('data-depth-active')")
+                        else:
+                            assert not depth.get_attribute("data-depth-active")
                         toggle.click()
                         assert toggle.get_attribute("aria-pressed")=="false"
                         page.wait_for_function("document.querySelector('[data-cinematic-portfolio]').dataset.cinematicMotion === 'off'")
                         assert scene.evaluate("(e)=>e.getAnimations({subtree:true}).length")==0
                         assert not scene.evaluate("(e)=>e.style.getPropertyValue('--cinema-x')")
+                        assert depth.evaluate("(e)=>getComputedStyle(e).transform")=="none"
+                        assert not depth.get_attribute("data-depth-active")
                         toggle.click()
                         page.wait_for_function("document.querySelector('[data-cinematic-portfolio]').dataset.cinematicMotion === 'on'")
                     assert not errors,errors

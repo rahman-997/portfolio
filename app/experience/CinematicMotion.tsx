@@ -44,11 +44,21 @@ export function CinematicControl({ locale }: { locale: Locale }) {
     const page = ref.current?.closest<HTMLElement>("[data-cinematic-portfolio]");
     const hero = ref.current?.closest<HTMLElement>("[data-editorial-hero]");
     const scene = hero?.querySelector<HTMLElement>("[data-cinematic-scene]");
+    const stage = hero?.querySelector<HTMLElement>("[data-featured-showcase]");
+    const depth = stage?.querySelector<HTMLElement>("[data-cinematic-depth]");
     if (!page || !hero || !scene) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
     let frame = 0;
     let x = 65, y = 45;
+    let rx = 0, ry = 0, shine = 50;
+    let activeDepth = false;
+    const resetDepth = () => {
+      depth?.style.removeProperty("--depth-x");
+      depth?.style.removeProperty("--depth-y");
+      depth?.style.removeProperty("--depth-shine");
+      depth?.removeAttribute("data-depth-active");
+    };
     const center = () => {
       scene.style.removeProperty("--cinema-x");
       scene.style.removeProperty("--cinema-y");
@@ -59,17 +69,36 @@ export function CinematicControl({ locale }: { locale: Locale }) {
       if (!bounds.width || !bounds.height) return;
       x = Math.max(0, Math.min(100, (event.clientX - bounds.left) / bounds.width * 100));
       y = Math.max(0, Math.min(100, (event.clientY - bounds.top) / bounds.height * 100));
+      const rect = stage?.getBoundingClientRect();
+      activeDepth = !!rect && rect.width > 0 && rect.height > 0 &&
+        window.innerWidth >= 821 && event.clientX >= rect.left && event.clientX <= rect.right &&
+        event.clientY >= rect.top && event.clientY <= rect.bottom;
+      if (activeDepth && rect) {
+        const u = (event.clientX - rect.left) / rect.width;
+        const v = (event.clientY - rect.top) / rect.height;
+        ry = (u - .5) * 8;
+        rx = (.5 - v) * 8;
+        shine = u * 100;
+      }
       if (frame) return;
       frame = window.requestAnimationFrame(() => {
         frame = 0;
         scene.style.setProperty("--cinema-x", x.toFixed(1) + "%");
         scene.style.setProperty("--cinema-y", y.toFixed(1) + "%");
+        if (depth && activeDepth) {
+          depth.style.setProperty("--depth-x", rx.toFixed(2) + "deg");
+          depth.style.setProperty("--depth-y", ry.toFixed(2) + "deg");
+          depth.style.setProperty("--depth-shine", shine.toFixed(1) + "%");
+          depth.dataset.depthActive = "true";
+        } else resetDepth();
       });
     };
     const reset = () => {
       if (frame) window.cancelAnimationFrame(frame);
       frame = 0;
       center();
+      activeDepth = false;
+      resetDepth();
     };
     const sync = () => {
       page.dataset.cinematicMotion = enabled && !reduced.matches ? "on" : "off";
@@ -80,12 +109,16 @@ export function CinematicControl({ locale }: { locale: Locale }) {
     fine.addEventListener("change", reset);
     hero.addEventListener("pointermove", move, { passive: true });
     hero.addEventListener("pointerleave", reset);
+    window.addEventListener("blur", reset);
+    document.addEventListener("visibilitychange", reset);
     return () => {
       reset();
       reduced.removeEventListener("change", sync);
       fine.removeEventListener("change", reset);
       hero.removeEventListener("pointermove", move);
       hero.removeEventListener("pointerleave", reset);
+      window.removeEventListener("blur", reset);
+      document.removeEventListener("visibilitychange", reset);
       delete page.dataset.cinematicMotion;
     };
   }, [enabled]);

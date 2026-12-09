@@ -451,3 +451,23 @@
 @media(prefers-reduced-motion:reduce){.screenImage{animation:none!important}}
 
 :global([data-cinematic-motion="off"]) .screenImage{animation:none!important}
+
+/* Cinematic glass: the noninteractive evidence frame alone receives bounded depth.
+   No touch gestures, layout shifts, delayed first paint, or moving controls. */
+@media(min-width:821px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  :global([data-cinematic-motion="on"]) .screen{
+    transform:perspective(1000px) rotateX(var(--depth-x,0deg)) rotateY(var(--depth-y,0deg));
+    transition:transform 170ms ease-out,box-shadow 170ms ease-out;
+    transform-origin:center;
+  }
+  :global([data-cinematic-motion="on"]) .screen[data-depth-active="true"]{
+    box-shadow:0 16px 36px rgba(0,0,0,.2);
+  }
+  :global([data-cinematic-motion="on"]) .screen[data-depth-active="true"]::before{
+    content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+    background:linear-gradient(105deg,transparent 15%,rgba(255,255,255,.09) var(--depth-shine,50%),transparent 85%);
+    border:1px solid rgba(255,255,255,.15);
+  }
+}
+:global([data-cinematic-motion="off"]) .screen{transform:none;transition:none}
+@media(prefers-reduced-motion:reduce){.screen{transform:none!important;transition:none!important}}
