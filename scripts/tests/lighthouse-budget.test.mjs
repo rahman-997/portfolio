@@ -50,3 +50,22 @@ test("healthy synthetic run has no warnings or blockers", () => {
   input.audits["largest-contentful-paint"].numericValue = 2300;
   assert.deepEqual(evaluateLighthouseBudget(input), { blockers: [], advisories: [] });
 });
+
+test("compressed scenarios warn at 2500ms but preserve valid quality gates", () => {
+  const input = baseline();
+  input.categories.performance.score = 0.96;
+  input.audits["largest-contentful-paint"].numericValue = 2685;
+  assert.deepEqual(evaluateLighthouseBudget(input).advisories, []);
+  const result = evaluateLighthouseBudget(input, {compressed: true});
+  assert.equal(result.blockers.length, 0);
+  assert.ok(result.advisories.some(x => x.includes("2500ms compressed")));
+});
+test("non-finite and out-of-range metrics cannot pass", () => {
+  const input = baseline();
+  input.categories.accessibility.score = NaN;
+  input.categories.performance.score = 2;
+  input.audits["cumulative-layout-shift"].numericValue = -1;
+  input.audits["largest-contentful-paint"].numericValue = 0;
+  input.audits["total-blocking-time"].numericValue = -1;
+  assert.equal(evaluateLighthouseBudget(input).blockers.length, 5);
+});
