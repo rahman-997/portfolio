@@ -563,8 +563,12 @@ with sync_playwright() as pw:
                     check(page.locator("#ai-lab [role='group'] button[data-atlas-node][aria-pressed]").count() == 8,
                           f"{name}: Atlas network lost nodes")
                     page.get_by_role("button", name=COPY[locale]["portrait"], exact=True).click()
-                    check(page.locator("#ai-lab [role='img']").count() == 1,
-                          f"{name}: portrait view missing")
+                    # The portrait is code-split. Wait for the real SVG, not its loading status.
+                    portrait = page.locator("#ai-lab [role='img']").filter(has=page.locator("svg"))
+                    portrait.wait_for(state="visible", timeout=10000)
+                    check(portrait.count() == 1 and
+                          page.locator("#ai-lab [aria-busy='true']").count() == 0,
+                          f"{name}: portrait view missing or still loading")
                     page.get_by_role("button", name=COPY[locale]["network"], exact=True).click()
                     # Theme toggle must work and persist after page navigation.
                     button = page.locator('button[title*="theme"], button[title*="الوضع"], button[title*="temaya"]')
