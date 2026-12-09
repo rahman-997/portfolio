@@ -1,0 +1,3 @@
+# V22 — Localized web résumé
+
+V21 exact commit passed all four workflows. Retained newer LinkedIn correction commit. Added Arabic RTL and Turkish native details with professional profile, education, existing skills, five localized project summaries and current centralized contact URLs. Preserved English original, credentials as currently stated in repository, PDF files and canonical URL. PDFs remain English. Translations require owner review; no claim of independently verified credentials or full standalone chrome localization. Added static and browser assertions. No production changes, dependencies or paid services. Exact V22 workflows required.
