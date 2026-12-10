@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
-import Image from "next/image";
+import { captureSrcSet } from "./responsive-captures";
 import type { Locale } from "./locale";
 import type { CatalogLabels } from "./client-labels";
 import type { ProjectGroup } from "./projects";
@@ -174,7 +174,8 @@ export default function ProjectExplorer({locale,labels:t,projects}:{locale:Local
           <span className={styles.projectNumber}>{String(p.order).padStart(2,"0")} · {cardCopy.group[p.group]}</span>
           <span className={p.original?styles.originalTag:styles.forkTag}>{p.original?t.original:t.fork}</span>
         </div>
-        {p.cover ? <figure className={styles.projectMedia} data-project-capture="real"><div className={styles.projectPreview}><Image unoptimized src={p.cover} alt={`${p.name} — ${previewLabel}`} width={1280} height={720} sizes="(max-width: 680px) calc(100vw - 40px), (max-width: 1020px) 45vw, 420px" loading="lazy" fetchPriority="low" decoding="async" className={styles.projectPreviewImage}/></div><figcaption>{cardCopy.screenshot}</figcaption></figure> : <div className={`${styles.projectMedia} ${styles.projectEvidence}`} data-project-capture="unavailable"><span className={styles.evidenceMark} aria-hidden="true">◇</span><span className={styles.captureCaption}>{cardCopy.noCapture}</span></div>}
+        {p.cover ? <figure className={styles.projectMedia} data-project-capture="real"><div className={styles.projectPreview}>{/* eslint-disable-next-line @next/next/no-img-element -- static export uses local responsive derivatives */}
+          <img src={p.cover} srcSet={captureSrcSet(p.cover)} alt={`${p.name} — ${previewLabel}`} width={1280} height={720} sizes="(max-width: 680px) calc(100vw - 40px), (max-width: 1020px) 45vw, 420px" loading="lazy" fetchPriority="low" decoding="async" className={styles.projectPreviewImage}/></div><figcaption>{cardCopy.screenshot}</figcaption></figure> : <div className={`${styles.projectMedia} ${styles.projectEvidence}`} data-project-capture="unavailable"><span className={styles.evidenceMark} aria-hidden="true">◇</span><span className={styles.captureCaption}>{cardCopy.noCapture}</span></div>}
         <h3>{p.name}</h3>
         <span className={styles.projectAvailability} data-availability={p.availability}>{access.status[p.availability]}</span>
         <strong className={styles.projectHeadline}>{p.headline}</strong>

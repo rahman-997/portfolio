@@ -107,6 +107,11 @@ with sync_playwright() as pw:
                     check(fitflow_tab.get_attribute("aria-pressed") == "true",
                           f"{name}: featured project initial state missing")
                     check(stage.locator('[data-active-project="fitflow"]').get_attribute("data-user-selected") == "false", f"{name}: initial LCP image must not animate")
+                    if label == "mobile":
+                        initial_cover = stage.locator('[data-active-project="fitflow"] img')
+                        page.wait_for_function("() => { const im = document.querySelector('[data-active-project=fitflow] img'); return im && im.complete && im.naturalWidth > 0; }", timeout=15000)
+                        check(initial_cover.evaluate("el => el.currentSrc.endsWith('/projects/fitflow-real-interface-720.webp')"),
+                              f"{name}: low-density viewport did not select responsive hero derivative")
                     mizan_tab.click()
                     check(stage.locator('[data-active-project="mizan"]').get_attribute("data-user-selected") == "true", f"{name}: user-driven project transition not marked")
                     check(stage.locator('[data-active-project="mizan"] img').evaluate("(el) => getComputedStyle(el).animationName") == "none", f"{name}: reduced motion must suppress project transition")

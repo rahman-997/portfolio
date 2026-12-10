@@ -2,6 +2,8 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
+import { preload } from "react-dom";
+import { captureSrcSet, featuredCaptureSizes } from "./responsive-captures";
 import Link from "next/link";
 import type { FeaturedCopy, LocalizedFeaturedProject } from "./featured-showcase-data";
 import styles from "./FeaturedShowcase.module.css";
@@ -17,6 +19,10 @@ export default function FeaturedShowcase({ projects, copy }: { projects: readonl
   };
   const closePreview = () => previewRef.current?.close();
   const project = projects.find((item) => item.id === selected) ?? projects[0];
+  const srcSet = captureSrcSet(project.image);
+  if (selected === "fitflow") {
+    preload(project.image, { as: "image", imageSrcSet: srcSet, imageSizes: featuredCaptureSizes, fetchPriority: "high" });
+  }
 
   return (
     <section className={styles.stage} aria-label={copy.choose} data-featured-showcase>
@@ -31,18 +37,20 @@ export default function FeaturedShowcase({ projects, copy }: { projects: readonl
       </div>
 
       <div className={styles.screen} data-active-project={selected} data-user-selected={hasSelected ? "true" : "false"}>
-        <Image
+        {/* Native responsive image: static export has no runtime optimizer. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
           key={project.id}
-          unoptimized
           src={project.image}
+          srcSet={srcSet}
           alt={project.alt}
           width={1440}
           height={960}
-          sizes="(max-width: 820px) 100vw, 620px"
+          sizes={featuredCaptureSizes}
           className={styles.screenImage}
           fetchPriority={selected === "fitflow" ? "high" : "auto"}
           decoding={selected === "fitflow" ? "sync" : "async"}
-          priority={selected === "fitflow"}
+          loading="eager"
         />
       </div>
 

@@ -1,4 +1,5 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { extname, join, relative } from "node:path";
 import { internalTargetExists } from "./export-link-target.mjs";
 import { assertAtlasProductionContract } from "./atlas-production-contract.mjs";
@@ -273,6 +274,62 @@ for (const [file, maxBytes, format] of [
     throw new Error(`Static hero/gallery asset ${file} exceeds ${maxBytes} bytes or has invalid ${format} signature`);
   }
 }
+
+
+ // V75: exact derived capture hashes, reviewed original hashes and responsive SSR.
+const responsiveCaptures = [
+  [
+    "fitflow-real-interface-720.webp",
+    13906,
+    "4b829e349333b251c5e80bab49377f0c7f1fa4372e2efd56be164e7ca56cedcd",
+    "36f9676c7938e92e83bbb1cc36c56a9b158a387bcc5574818c1a180f535f038f"
+  ],
+  [
+    "fitflow-real-interface-960.webp",
+    20062,
+    "010d5ffeb279bc23af80e6ae6b8532ec950abd372a8f48dcf735662a2eb223d2",
+    "36f9676c7938e92e83bbb1cc36c56a9b158a387bcc5574818c1a180f535f038f"
+  ],
+  [
+    "mizan-live-dashboard-720.webp",
+    19330,
+    "d6ff205e8ad31a5f99d8270b7c36dae65dffdf4c520759bf7d14d39b1d0b9414",
+    "e204c18c1fe2a93db6b907d1a2bd7819466c08b5b4095cce2fcfbd6d9b225052"
+  ],
+  [
+    "mizan-live-dashboard-960.webp",
+    28318,
+    "d0522526df67a11360765df603a9efe261ab4056affd1260404f83acf4a3b894",
+    "e204c18c1fe2a93db6b907d1a2bd7819466c08b5b4095cce2fcfbd6d9b225052"
+  ]
+];
+for (const [name, bytes, digest, originalDigest] of responsiveCaptures) {
+  const asset = readFileSync(join(outDir, "projects", name));
+  const original = readFileSync(join(outDir, "projects", name.replace(/-(720|960)\.webp$/, ".webp")));
+  if (asset.length !== bytes || asset.length >= original.length ||
+      createHash("sha256").update(asset).digest("hex") !== digest ||
+      createHash("sha256").update(original).digest("hex") !== originalDigest ||
+      asset.toString("ascii", 0, 4) !== "RIFF" || asset.toString("ascii", 8, 12) !== "WEBP") {
+    throw new Error("Responsive capture integrity failed: " + name);
+  }
+}
+for (const route of ["index.html", "ar/index.html", "tr/index.html"]) {
+  const html = readFileSync(join(outDir, route), "utf8");
+  const links = [...html.matchAll(/<link\b[^>]*>/gi)].map(m => m[0]);
+  const responsive = links.filter(tag => /\brel="preload"/i.test(tag) && /\bas="image"/i.test(tag) &&
+    /\bimagesrcset="[^"]*fitflow-real-interface-720\.webp 720w[^"]*"/i.test(tag) && /\bimagesizes="/i.test(tag));
+  if (responsive.length !== 1 || links.some(tag => /\brel="preload"/i.test(tag) && /\bhref="\/projects\/fitflow-real-interface\.webp"/i.test(tag))) {
+    throw new Error("Expected one responsive hero preload, without original-only duplicate: " + route);
+  }
+  const images = [...html.matchAll(/<img\b[^>]*>/gi)].map(m => m[0]);
+  for (const name of ["fitflow-real-interface", "mizan-live-dashboard"]) {
+    if (!images.some(tag => tag.includes('/projects/' + name + '.webp') &&
+       tag.includes('/projects/' + name + '-720.webp 720w') && tag.includes('/projects/' + name + '-960.webp 960w') && /\bsizes="/i.test(tag))) {
+      throw new Error("Responsive capture srcset missing: " + route + " " + name);
+    }
+  }
+}
+console.log("V75 responsive capture integrity and preload verified.");
 
 const fitflowHtml = readFileSync(join(outDir, "work/fitflow/index.html"), "utf8");
 if (!fitflowHtml.includes("/projects/fitflow-real-interface.webp")) {
