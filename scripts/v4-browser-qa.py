@@ -580,6 +580,9 @@ with sync_playwright() as pw:
                         check(cards.count() >= minimum, f"{name}: #{fragment} cards missing")
                         for card in cards.all():
                             card.scroll_into_view_if_needed(timeout=10000)
+                            # Full-page captures must not omit static card contents.
+                            check(card.evaluate("el => getComputedStyle(el).contentVisibility === 'visible' || !('contentVisibility' in getComputedStyle(el))"),
+                                  f"{name}: #{fragment} static card may be skipped in full-page captures")
                             heading = card.locator("h3")
                             heading.wait_for(state="visible", timeout=10000)
                             check(bool(heading.inner_text().strip()) and heading.evaluate(
