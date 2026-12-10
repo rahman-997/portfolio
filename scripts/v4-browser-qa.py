@@ -78,6 +78,18 @@ with sync_playwright() as pw:
                     check(page.locator("[data-portfolio-header]").count() == 1, f"{name}: expected exactly one main portfolio header")
                     stage = page.locator('[data-featured-showcase]')
                     check(stage.count() == 1, f"{name}: interactive project theatre missing")
+                    if label == "mobile":
+                        hero_meta = page.locator("[data-hero-meta]")
+                        check(hero_meta.count() == 1 and hero_meta.locator("[data-hero-cv]").count() == 1 and
+                              hero_meta.locator("[data-brand-profiles] a").count() == 3 and
+                              hero_meta.locator("[data-hero-proof]").count() > 0,
+                              f"{name}: mobile supporting links or proof were lost")
+                        stage_box = stage.bounding_box()
+                        meta_box = hero_meta.bounding_box()
+                        check(stage_box is not None and meta_box is not None and
+                              stage_box["y"] <= 600 and
+                              meta_box["y"] >= stage_box["y"] + stage_box["height"] - 2,
+                              f"{name}: featured image is not surfaced before secondary hero links: {stage_box}, {meta_box}")
                     visual_layout = stage.evaluate("""el => {
                         const screen = el.querySelector('[data-active-project]').getBoundingClientRect();
                         const details = el.querySelector('[class*="projectDetails"]').getBoundingClientRect();

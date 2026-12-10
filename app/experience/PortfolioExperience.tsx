@@ -56,6 +56,11 @@ export default function PortfolioExperience({locale}:{locale:Locale}) {
               {studio.client} <span aria-hidden="true">↗</span>
             </a>
           </div>
+        </div>
+        <div className={styles.heroVisual}>
+          <FeaturedShowcase {...featuredShowcaseData(locale)}/>
+        </div>
+        <div className={styles.heroMeta} data-hero-meta>
           <div className={styles.heroResume}>
             <span id="hero-cv-context">{studio.cvContext}</span>
             <a href="/Abdulrahman-Hajar-Frontend-Resume.pdf" download aria-describedby="hero-cv-context" data-hero-cv>
@@ -70,9 +75,6 @@ export default function PortfolioExperience({locale}:{locale:Locale}) {
           <ul className={styles.heroProof} aria-label={studio.proofLabel}>
             {studio.proof.map((item)=><li key={item} data-hero-proof>{item}</li>)}
           </ul>
-        </div>
-        <div className={styles.heroVisual}>
-          <FeaturedShowcase {...featuredShowcaseData(locale)}/>
         </div>
       </section>
 
