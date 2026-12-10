@@ -468,3 +468,20 @@ console.log(
 
 const axisSource = readFileSync(join(outDir,"favicon.svg"),"utf8");
 if(!axisSource.includes("M28 26H73L101 54L73 82H62L98 104H69L46 83V104H28Z M46 43V65H66L77 54L66 43Z")||!axisSource.includes('M92 23H104V35H92Z'))throw new Error("AXIS signature drift");
+
+ 
+// V77: source-usage guard for retired experience CSS module selectors.
+const prunedExperienceClasses = ["markDot","heroFoot","visualRing","visualOrbit","visualPanel","panelEyebrow","visualSymbol","panelFooter","floatingStatus","cardGlyph","featuredHeader","featureMain","featureSecondary","featureImage","featureInfo","projectPlaceholder"];
+const experienceImporters = ["PortfolioExperience.tsx", "ProjectExplorer.tsx", "ExperienceControls.tsx", "MobileNavigation.tsx"];
+const experienceSources = experienceImporters.map((file) => readFileSync(join(root, "app/experience", file), "utf8")).join(String.fromCharCode(10));
+const experienceCss = readFileSync(join(root, "app/experience/experience.module.css"), "utf8");
+for (const name of prunedExperienceClasses) {
+  if (experienceSources.includes("styles." + name) ||
+      new RegExp("\\." + name + "(?=$|[^A-Za-z0-9_-])").test(
+        experienceCss.split("/*").map((part, index) => index === 0 ? part : part.slice(part.indexOf("*/") + 2)).join("/*")
+      )) {
+    throw new Error("Retired experience CSS selector was reintroduced or still referenced: " + name);
+  }
+}
+if (/styles\s*\[/.test(experienceSources)) throw new Error("Dynamic experience CSS module lookup needs explicit pruning review");
+console.log("V77: 16 unused legacy experience CSS classes pruned and source-usage guarded.");
