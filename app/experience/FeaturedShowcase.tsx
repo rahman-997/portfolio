@@ -122,7 +122,7 @@ export default function FeaturedShowcase({ locale }: { locale: Locale }) {
         </span>
       </div>
 
-      <div className={styles.screen} data-active-project={selected} data-user-selected={hasSelected ? "true" : "false"}>
+      <div className={styles.screen} data-cinematic-depth data-active-project={selected} data-user-selected={hasSelected ? "true" : "false"}>
         <Image
           key={project.id}
           unoptimized
