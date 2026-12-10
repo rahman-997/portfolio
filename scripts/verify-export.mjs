@@ -474,12 +474,10 @@ if(!axisSource.includes("M28 26H73L101 54L73 82H62L98 104H69L46 83V104H28Z M46 4
 const prunedExperienceClasses = ["markDot","heroFoot","visualRing","visualOrbit","visualPanel","panelEyebrow","visualSymbol","panelFooter","floatingStatus","cardGlyph","featuredHeader","featureMain","featureSecondary","featureImage","featureInfo","projectPlaceholder"];
 const experienceImporters = ["PortfolioExperience.tsx", "ProjectExplorer.tsx", "ExperienceControls.tsx", "MobileNavigation.tsx"];
 const experienceSources = experienceImporters.map((file) => readFileSync(join(root, "app/experience", file), "utf8")).join(String.fromCharCode(10));
-const experienceCss = readFileSync(join(root, "app/experience/experience.module.css"), "utf8");
+const experienceCss = readFileSync(join(root, "app/experience/experience.module.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 for (const name of prunedExperienceClasses) {
   if (experienceSources.includes("styles." + name) ||
-      new RegExp("\\." + name + "(?=$|[^A-Za-z0-9_-])").test(
-        experienceCss.split("/*").map((part, index) => index === 0 ? part : part.slice(part.indexOf("*/") + 2)).join("/*")
-      )) {
+      new RegExp("\\." + name + "(?=$|[^A-Za-z0-9_-])").test(experienceCss)) {
     throw new Error("Retired experience CSS selector was reintroduced or still referenced: " + name);
   }
 }
