@@ -54,6 +54,34 @@ with sync_playwright() as pw:
                             assert all(abs(a)<=4 for a in angles) and any(abs(a)>.1 for a in angles)
                             page.wait_for_timeout(200)
                             assert depth.evaluate("(e)=>getComputedStyle(e).transform")!="none"
+                            # Dispatch a synchronous burst before the next frame.
+                            # The last sample must win, with at most one hero/stage
+                            # geometry read per frame and no synthetic touch response.
+                            burst=page.evaluate("""async () => {
+                              const hero=document.querySelector('[data-editorial-hero]');
+                              const stage=document.querySelector('[data-featured-showcase]');
+                              const scene=document.querySelector('[data-cinematic-scene]');
+                              const hr=hero.getBoundingClientRect(), sr=stage.getBoundingClientRect();
+                              const h=hero.getBoundingClientRect.bind(hero), s=stage.getBoundingClientRect.bind(stage);
+                              let heroReads=0, stageReads=0;
+                              hero.getBoundingClientRect=()=>{heroReads++;return h()};
+                              stage.getBoundingClientRect=()=>{stageReads++;return s()};
+                              try {
+                                for(let i=0;i<80;i++)hero.dispatchEvent(new PointerEvent('pointermove',{
+                                  pointerType:'mouse',clientX:sr.left+sr.width*(.2+i*.6/79),clientY:sr.top+sr.height*.4
+                                }));
+                                await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+                                const actual=parseFloat(scene.style.getPropertyValue('--cinema-x'));
+                                const expected=(sr.left+sr.width*.8-hr.left)/hr.width*100;
+                                hero.dispatchEvent(new PointerEvent('pointermove',{pointerType:'touch',clientX:0,clientY:0}));
+                                await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+                                return {heroReads,stageReads,actual,expected,afterTouch:parseFloat(scene.style.getPropertyValue('--cinema-x'))};
+                              } finally {delete hero.getBoundingClientRect;delete stage.getBoundingClientRect}
+                            }""")
+                            row["burst"]=burst
+                            assert burst["heroReads"]==1 and burst["stageReads"]==1,burst
+                            assert abs(burst["actual"]-burst["expected"])<=.5,burst
+                            assert burst["afterTouch"]==burst["actual"],burst
                             page.mouse.move(1,1)
                             page.wait_for_function("!document.querySelector('[data-cinematic-depth]').hasAttribute('data-depth-active')")
                         else:

@@ -4,8 +4,9 @@
   isolation:isolate; --cinema-x:65%; --cinema-y:45%;
 }
 .light {
-  position:absolute; inset:0;
-  background:radial-gradient(ellipse at var(--cinema-x) var(--cinema-y), var(--softGlow) 0%, transparent 54%);
+  position:absolute; inset:-50%;
+  background:radial-gradient(ellipse at center, var(--softGlow) 0%, transparent 45%);
+  transform:translate(calc((var(--cinema-x) - 50%) / 2),calc((var(--cinema-y) - 50%) / 2));
 }
 .orbits {
   position:absolute; width:min(94%,1060px); height:auto; inset-inline-end:-9%;
@@ -40,4 +41,9 @@
 }
 @media(prefers-reduced-motion:no-preference){
   :global([data-cinematic-motion="on"]) .corner{animation:corner-signature .8s ease-out both}
+}
+
+/* Keep the light texture stable; only its position changes on fine pointers. */
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  :global([data-cinematic-motion="on"]) .light{will-change:transform}
 }

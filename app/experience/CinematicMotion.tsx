@@ -50,6 +50,7 @@ export function CinematicControl({ locale }: { locale: Locale }) {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
     let frame = 0;
+    let pointerX = 0, pointerY = 0;
     let x = 65, y = 45;
     let rx = 0, ry = 0, shine = 50;
     let activeDepth = false;
@@ -63,26 +64,30 @@ export function CinematicControl({ locale }: { locale: Locale }) {
       scene.style.removeProperty("--cinema-x");
       scene.style.removeProperty("--cinema-y");
     };
+    // Pointer events can arrive faster than refresh rate. Read geometry and
+    // write visual state only once per frame, using the latest sample.
     const move = (event: PointerEvent) => {
-      if (!enabled || reduced.matches || !fine.matches) return;
-      const bounds = hero.getBoundingClientRect();
-      if (!bounds.width || !bounds.height) return;
-      x = Math.max(0, Math.min(100, (event.clientX - bounds.left) / bounds.width * 100));
-      y = Math.max(0, Math.min(100, (event.clientY - bounds.top) / bounds.height * 100));
-      const rect = stage?.getBoundingClientRect();
-      activeDepth = !!rect && rect.width > 0 && rect.height > 0 &&
-        window.innerWidth >= 821 && event.clientX >= rect.left && event.clientX <= rect.right &&
-        event.clientY >= rect.top && event.clientY <= rect.bottom;
-      if (activeDepth && rect) {
-        const u = (event.clientX - rect.left) / rect.width;
-        const v = (event.clientY - rect.top) / rect.height;
-        ry = (u - .5) * 8;
-        rx = (.5 - v) * 8;
-        shine = u * 100;
-      }
+      if (!enabled || reduced.matches || !fine.matches || event.pointerType === "touch") return;
+      pointerX = event.clientX;
+      pointerY = event.clientY;
       if (frame) return;
       frame = window.requestAnimationFrame(() => {
         frame = 0;
+        const bounds = hero.getBoundingClientRect();
+        if (!bounds.width || !bounds.height) return;
+        x = Math.max(0, Math.min(100, (pointerX - bounds.left) / bounds.width * 100));
+        y = Math.max(0, Math.min(100, (pointerY - bounds.top) / bounds.height * 100));
+        const rect = stage?.getBoundingClientRect();
+        activeDepth = !!rect && rect.width > 0 && rect.height > 0 &&
+          window.innerWidth >= 821 && pointerX >= rect.left && pointerX <= rect.right &&
+          pointerY >= rect.top && pointerY <= rect.bottom;
+        if (activeDepth && rect) {
+          const u = (pointerX - rect.left) / rect.width;
+          const v = (pointerY - rect.top) / rect.height;
+          ry = (u - .5) * 8;
+          rx = (.5 - v) * 8;
+          shine = u * 100;
+        }
         scene.style.setProperty("--cinema-x", x.toFixed(1) + "%");
         scene.style.setProperty("--cinema-y", y.toFixed(1) + "%");
         if (depth && activeDepth) {
@@ -130,6 +135,8 @@ export function CinematicControl({ locale }: { locale: Locale }) {
     fine.addEventListener("change", reset);
     hero.addEventListener("pointermove", move, { passive: true });
     hero.addEventListener("pointerleave", reset);
+    hero.addEventListener("pointercancel", reset);
+    window.addEventListener("resize", reset, { passive: true });
     window.addEventListener("blur", reset);
     document.addEventListener("visibilitychange", reset);
     return () => {
@@ -139,6 +146,8 @@ export function CinematicControl({ locale }: { locale: Locale }) {
       fine.removeEventListener("change", reset);
       hero.removeEventListener("pointermove", move);
       hero.removeEventListener("pointerleave", reset);
+      hero.removeEventListener("pointercancel", reset);
+      window.removeEventListener("resize", reset);
       window.removeEventListener("blur", reset);
       document.removeEventListener("visibilitychange", reset);
       delete page.dataset.cinematicMotion;
