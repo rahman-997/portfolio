@@ -959,3 +959,20 @@
 .projectEvidence .captureCaption{margin:0;font-size:.72rem;overflow-wrap:anywhere}
 .evidenceMark{flex:none;color:var(--accent);font-size:1rem;line-height:1}
 .projectGrid[data-project-layout="gallery"]>.project[data-project-media="text"]:last-child:nth-child(odd){grid-column:1/-1}
+
+/* V76: keep the primary mobile message and featured image together.
+   Supporting CV/social/proof links follow the showcase on narrow screens;
+   desktop remains a two-column editorial composition. */
+.heroText{grid-column:1;grid-row:1}
+.heroVisual{grid-column:2;grid-row:1 / span 2;align-self:stretch}
+.heroMeta{
+  grid-column:1;grid-row:2;min-width:0;display:flex;flex-direction:column;
+  align-items:flex-start;gap:.25rem;padding-inline-start:clamp(14px,2vw,26px)
+}
+.heroMeta .heroResume,.heroMeta .profileLinks,.heroMeta .heroProof{margin-block-start:0}
+.heroMeta .heroProof{margin-block-start:.45rem}
+@media(max-width:820px){
+  .heroText,.heroVisual,.heroMeta{grid-column:auto;grid-row:auto}
+  .heroVisual{align-self:stretch}
+  .heroMeta{padding-inline-start:12px}
+}
