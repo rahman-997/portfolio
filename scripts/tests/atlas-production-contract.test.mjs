@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { assertAtlasProductionContract } from '../atlas-production-contract.mjs';
 
 const nodeNames = ['Architecture', 'Interface', 'Backend', 'Data', 'AI / MCP', 'Async work', 'Verification', 'Delivery'];
-const nodeMarkup = nodeNames.map((name, index) => `<button aria-label="Explore ${name}" aria-pressed="${index === 0 ? 'true' : 'false'}">${name}</button>`).join('');
+const nodeIds = ['architecture', 'interface', 'backend', 'data', 'ai', 'async', 'quality', 'delivery'];
+const nodeMarkup = nodeNames.map((name, index) => `<button data-atlas-node="${nodeIds[index]}" aria-pressed="${index === 0 ? 'true' : 'false'}"><span>${name}</span></button>`).join('');
 const atlas = `<section id="ai-lab" aria-labelledby="ai-lab-heading">
   <h2 id="ai-lab-heading">Every system is a network of decisions.</h2>
   AH / SYSTEMS ATLAS
@@ -24,7 +25,7 @@ test('rejects a deploy missing the Atlas even when the homepage is healthy', () 
 });
 
 test('rejects a partially rendered Atlas with fewer than eight nodes', () => {
-  assert.throws(() => assertAtlasProductionContract(homepage(atlas.replace('aria-label="Explore Delivery"', 'aria-label="Missing Delivery"'))), /8 engineering nodes/);
+  assert.throws(() => assertAtlasProductionContract(homepage(atlas.replace('data-atlas-node="delivery"', 'data-missing="delivery"'))), /8 unique engineering nodes/);
 });
 
 test('rejects an inaccessible inspector without live updates', () => {
@@ -37,4 +38,15 @@ test('rejects a missing alternate visualization mode', () => {
 
 test('rejects missing hero navigation to AI Lab', () => {
   assert.throws(() => assertAtlasProductionContract(homepage().replace('href="#ai-lab"', 'href="#elsewhere"')), /AI Lab navigation/);
+});
+
+test('rejects duplicate discipline identifiers', () => {
+  assert.throws(() => assertAtlasProductionContract(homepage(atlas.replace('data-atlas-node="delivery"', 'data-atlas-node="architecture"'))), /8 unique engineering nodes/);
+});
+test('rejects overridden native button names and absent pressed states', () => {
+  assert.throws(() => assertAtlasProductionContract(homepage(atlas.replace('data-atlas-node="architecture"', 'data-atlas-node="architecture" aria-label="Unrelated"'))), /native visible text/);
+  assert.throws(() => assertAtlasProductionContract(homepage(atlas.replace('aria-pressed="true"', 'aria-pressed="unknown"'))), /pressed state/);
+});
+test('rejects multiple selected nodes', () => {
+  assert.throws(() => assertAtlasProductionContract(homepage(atlas.replace('aria-pressed="false"', 'aria-pressed="true"'))), /exactly one selected/);
 });
